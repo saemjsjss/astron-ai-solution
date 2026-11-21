@@ -216,6 +216,7 @@ const BUYER_SOLUTIONS = {
 
 const FAQ_ITEMS = [
   { q: 'Can Astron track DHL shipments and application deadlines?', a: 'Yes. Every DHL or courier shipment is logged on the student’s file with its AWB number, pickup cut-off and delivery status, and every intake deadline, visa appointment and payment due date sits on one calendar. Counselors get reminders 14, 7, 3 and 1 day before, and owners see what is overdue at a glance.' },
+  { q: 'Does the visa autopilot submit applications by itself?', a: 'No. It fills the Korea e-visa form from the student’s row in your Excel sheet, page by page. Your counselor always reviews the form, solves the CAPTCHA and presses submit, so nothing goes to the embassy without a person checking it.' },
   { q: 'Do we need our own BTRC licence for 096 calling?', a: 'No. Astron partners with BTRC-licensed IPTSPs. We provision your 096 number, SIP trunks, IVR and browser dialer during onboarding, so your team can make and record calls from day one.' },
   { q: 'Does the AI really understand Bangla and Banglish?', a: 'Yes. It is tuned on Bangladeshi customer conversations: native Bangla script, Romanized Banglish (for example, “vaiya IELTS chara Korea jawa jabe?”) and English, with a clean handoff to a counselor whenever needed.' },
   { q: 'Can we start with just the inbox and CRM?', a: 'Yes. Start on Starter (৳4,500/mo) for the WhatsApp / Messenger inbox and CRM, then move to Growth whenever you want 096 calling, AI replies and the deadline board with DHL and visa reminders.' },
@@ -392,6 +393,161 @@ const DeadlineBoard = () => {
           )}
         </div>
       </aside>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// Visa form autopilot: a student's Excel row fills the Korean e-visa form, page by page.
+// Sample students only. The counselor still reviews, solves the CAPTCHA and submits.
+// ---------------------------------------------------------------------------
+const AUTOPILOT_STUDENTS = [
+  {
+    row: 10,
+    name: 'Farhan Sadik',
+    page1: [
+      ['Surname', 'SADIK'], ['Given names', 'FARHAN'], ['Sex', 'Male'], ['Date of birth', '2003-05-14'],
+      ['Nationality', 'Bangladesh'], ['Passport no.', 'A01234567'], ['Passport expiry', '2032-03-08'], ['Mobile', '+880 1712 000 000']
+    ],
+    page2: [
+      ['Highest education', 'Bachelor’s'], ['Purpose of entry', 'Study (D-2)'], ['University', 'Hanyang University'],
+      ['Intended entry', '2027-02-20'], ['Funds available', 'USD 20,000'], ['Sponsor', 'Father']
+    ]
+  },
+  {
+    row: 11,
+    name: 'Sumaiya Akter',
+    page1: [
+      ['Surname', 'AKTER'], ['Given names', 'SUMAIYA'], ['Sex', 'Female'], ['Date of birth', '2004-02-09'],
+      ['Nationality', 'Bangladesh'], ['Passport no.', 'A07654321'], ['Passport expiry', '2033-07-21'], ['Mobile', '+880 1811 000 000']
+    ],
+    page2: [
+      ['Highest education', 'HSC'], ['Purpose of entry', 'Language study (D-4)'], ['University', 'Korea University, KLI'],
+      ['Intended entry', '2027-03-02'], ['Funds available', 'USD 12,000'], ['Sponsor', 'Mother']
+    ]
+  }
+];
+
+const VisaAutopilot = () => {
+  const [ref, inView] = useInView(0.15);
+  const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [k, setK] = useState(0); // which student
+  const [t, setT] = useState(reduce ? 999 : 0); // timeline tick
+  const st = AUTOPILOT_STUDENTS[k];
+  const P1 = st.page1.length;
+  const P2 = st.page2.length;
+  // timeline: 0-3 pick row, 4-6 typing row number, then page 1 fields, a page turn, page 2 fields, review hold
+  const START = 7;
+  const TURN = START + P1;
+  const P2START = TURN + 3;
+  const REVIEW = P2START + P2;
+  const END = REVIEW + 12;
+
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const id = setInterval(() => {
+      setT((x) => {
+        if (x >= END) { setK((y) => (y + 1) % AUTOPILOT_STUDENTS.length); return 0; }
+        return x + 1;
+      });
+    }, 330);
+    return () => clearInterval(id);
+  }, [inView, END]);
+
+  const onPage2 = t >= TURN + 2;
+  const filled1 = Math.max(0, Math.min(P1, t - START + 1));
+  const filled2 = Math.max(0, Math.min(P2, t - P2START + 1));
+  const total = P1 + P2;
+  const done = filled1 + filled2;
+  const reviewing = t >= REVIEW;
+  const typed = t >= 4 ? String(st.row).slice(0, Math.min(String(st.row).length, t - 3)) : '';
+  const fields = onPage2 ? st.page2 : st.page1;
+  const filled = onPage2 ? filled2 : filled1;
+
+  const log = [
+    ...st.page1.slice(0, filled1).map(([a, b]) => `ok | ${a} = ${b}`),
+    ...(onPage2 ? ['-- page 2 --'] : []),
+    ...st.page2.slice(0, filled2).map(([a, b]) => `ok | ${a} = ${b}`),
+    ...(reviewing ? ['>> Review page 2, solve the CAPTCHA, submit. Enter = next student'] : [])
+  ].slice(-7);
+
+  return (
+    <div ref={ref} className="relative rounded-[28px] bg-[#0A1430] text-white overflow-hidden ax-grain ring-1 ring-white/10 shadow-[0_40px_90px_-40px_rgba(10,20,48,.6)]">
+      <div className="ax-blob w-[420px] h-[420px] -right-24 -top-24 bg-[#D4AF37]/20" aria-hidden="true" />
+      <div className="relative grid lg:grid-cols-[360px_1fr]">
+        {/* left: Excel + terminal */}
+        <div className="p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col gap-5">
+          <div>
+            <div className="flex items-center justify-between text-[12px] text-slate-400">
+              <span>Students.xlsx</span>
+              <span className="inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#1FA88E] ax-live" /> Autopilot on</span>
+            </div>
+            <div className="mt-2 rounded-xl overflow-hidden ring-1 ring-white/10 text-[12.5px]">
+              {[9, 10, 11, 12].map((r) => {
+                const on = r === st.row && t >= 1;
+                const names = { 9: 'Rakib Hossain', 10: 'Farhan Sadik', 11: 'Sumaiya Akter', 12: 'Mehedi Hasan' };
+                return (
+                  <div key={r} className={`grid grid-cols-[34px_1fr_auto] items-center gap-3 px-3 h-9 border-b last:border-b-0 border-white/[.06] transition-colors duration-300 ${on ? 'bg-[#D4AF37]/20' : 'bg-white/[.02]'}`}>
+                    <span className="ax-num text-slate-500">{r}</span>
+                    <span className={on ? 'text-white font-medium' : 'text-slate-300'}>{names[r]}</span>
+                    <span className="text-slate-500">Korea</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex-1 rounded-xl bg-black/40 ring-1 ring-white/10 p-3.5 font-mono text-[11.5px] leading-[1.7] min-h-[210px]" aria-hidden="true">
+            <div className="text-slate-400">Type the student’s row number: <span className="text-white">{typed}</span>{t < 7 && <span className="ax-live text-[#D4AF37]">▍</span>}</div>
+            {log.map((line, i) => (
+              <div key={`${k}-${line}-${i}`} className={`ax-fadeup truncate ${line.startsWith('ok') ? 'text-[#7FE0CB]' : line.startsWith('>>') ? 'text-[#F0DC9A]' : 'text-slate-500'}`}>{line}</div>
+            ))}
+          </div>
+        </div>
+
+        {/* right: the e-visa form filling itself */}
+        <div className="p-5 sm:p-7">
+          <div className="rounded-2xl bg-white text-[#0A1430] overflow-hidden ring-1 ring-black/5">
+            <div className="h-10 px-4 flex items-center gap-3 bg-[#F4F6FA] border-b border-[#E2E6EE]">
+              <div className="flex gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#E2E6EE]" /><span className="w-2.5 h-2.5 rounded-full bg-[#E2E6EE]" /><span className="w-2.5 h-2.5 rounded-full bg-[#E2E6EE]" /></div>
+              <div className="flex-1 h-6 rounded-md bg-white ring-1 ring-[#E2E6EE] text-[11.5px] text-[#5A6478] flex items-center px-2.5 gap-1.5"><Lock className="w-3 h-3" /> Korea e-visa application</div>
+            </div>
+            <div className="p-5 sm:p-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <div className="text-[12px] text-[#5A6478]">{st.name}, Excel row {st.row}</div>
+                  <div key={onPage2 ? 'p2' : 'p1'} className="ax-arrive ax-display-sm text-[22px]">{onPage2 ? 'Visa application, step 2 of 2' : 'Visa application, step 1 of 2'}</div>
+                </div>
+                <div className="text-right">
+                  <div className="ax-num text-[13px] font-semibold">{done} / {total} fields</div>
+                  <div className="mt-1.5 w-40 h-1.5 rounded-full bg-[#E2E6EE] overflow-hidden"><div className="h-full bg-[#D4AF37] transition-[width] duration-300" style={{ width: `${(done / total) * 100}%` }} /></div>
+                </div>
+              </div>
+
+              <div className="mt-5 grid sm:grid-cols-2 gap-x-5 gap-y-3 content-start min-h-[584px] sm:min-h-[292px]">
+                {fields.map(([label, value], i) => {
+                  const isOn = i < filled;
+                  const justNow = i === filled - 1 && !reviewing;
+                  return (
+                    <div key={`${k}-${onPage2}-${label}`}>
+                      <div className="text-[11.5px] text-[#5A6478] mb-1">{label}</div>
+                      <div className={`h-10 px-3 rounded-lg flex items-center justify-between text-[13.5px] ring-1 ring-inset transition-colors duration-300 ${justNow ? 'bg-[#D4AF37]/15 ring-[#D4AF37]' : isOn ? 'bg-white ring-[#E2E6EE]' : 'bg-[#F4F6FA] ring-transparent'}`}>
+                        <span className={isOn ? 'font-medium' : 'text-transparent'}>{isOn ? value : '.'}</span>
+                        {isOn && <Check className="w-3.5 h-3.5 text-[#13836E] shrink-0" />}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className={`mt-5 rounded-xl px-4 py-3 text-[13.5px] flex items-center gap-3 transition-colors duration-300 ${reviewing ? 'bg-[#0A1430] text-white' : 'bg-[#F4F6FA] text-[#5A6478]'}`}>
+                <ShieldCheck className={`w-4 h-4 shrink-0 ${reviewing ? 'text-[#D4AF37]' : ''}`} />
+                {reviewing ? 'All fields filled. Counselor reviews, solves the CAPTCHA and submits.' : 'Filling from the student’s row. Nothing is submitted without your review.'}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
@@ -747,6 +903,7 @@ export default function App() {
 
   const navLinks = [
     { id: 'deadlines', label: 'Deadlines' },
+    { id: 'visa-autopilot', label: 'Visa autopilot' },
     { id: 'solutions', label: 'Solutions' },
     { id: 'capabilities', label: 'Platform' },
     { id: 'pricing', label: 'Pricing' },
@@ -1160,6 +1317,40 @@ export default function App() {
       </section>
 
       {/* ===================================================================
+          VISA FORM AUTOPILOT
+      =================================================================== */}
+      <section id="visa-autopilot" className="py-24 lg:py-32 bg-white border-y border-[#E2E6EE] scroll-mt-16">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
+          <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-20 items-end">
+            <Reveal className="ax-display text-[38px] sm:text-[54px] leading-[1.04] font-[620]" text="Korean e-visa forms, filled straight from your Excel sheet." />
+            <div>
+              <p className="text-[17px] leading-[1.65] text-[#5A6478] max-w-[520px]">
+                Type the student’s row number. Astron opens the Korea e-visa application and fills both pages: passport, contact, education, purpose of entry and funding. Your counselor only reviews, solves the CAPTCHA and submits.
+              </p>
+            </div>
+          </div>
+
+          <ol className="mt-10 grid sm:grid-cols-3 gap-3">
+            {[
+              ['Pick the row', 'Choose the student in your Excel sheet.'],
+              ['Astron fills the form', 'Every field on both pages, from the sheet.'],
+              ['You review and submit', 'Check, solve the CAPTCHA, then next student.']
+            ].map(([h, d], i) => (
+              <li key={h} className="flex gap-3.5 p-4 rounded-2xl bg-[#F4F6FA]">
+                <span className="ax-num w-8 h-8 rounded-full bg-[#0A1430] text-white grid place-items-center text-[13px] font-semibold shrink-0">{i + 1}</span>
+                <span><span className="block text-[15px] font-semibold">{h}</span><span className="block text-[13.5px] text-[#5A6478] mt-0.5">{d}</span></span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-8">
+            <VisaAutopilot />
+          </div>
+          <p className="mt-3 text-[12.5px] text-[#5A6478]">Sample students. Field names simplified for the demo.</p>
+        </div>
+      </section>
+
+      {/* ===================================================================
           SOLUTIONS
       =================================================================== */}
       <section id="solutions" className="py-24 lg:py-32 bg-white border-y border-[#E2E6EE] scroll-mt-16">
@@ -1335,7 +1526,7 @@ export default function App() {
               },
               {
                 name: 'Growth', for: 'Agencies and scaling teams', price: 11500, setup: '+ ৳15,000 onboarding, IVR and CRM migration', featured: true,
-                features: ['Up to 10 seats with supervisor KPI views', '096 call center, browser dialer and recording', 'Deadline board with DHL, visa and payment reminders', 'Bangla and Banglish AI replies with human handoff', 'Meta Conversions API, SSLCommerz and bKash links'],
+                features: ['Up to 10 seats with supervisor KPI views', '096 call center, browser dialer and recording', 'Deadline board with DHL, visa and payment reminders', 'Korean e-visa form autopilot from Excel', 'Bangla and Banglish AI replies with human handoff', 'Meta Conversions API, SSLCommerz and bKash links'],
                 cta: 'Book a Growth demo', onClick: () => openDemoWithContext(`Growth / Agency Pro (${formatPlanPrice(11500)}/mo)`, 'Study-Abroad Agency')
               },
               {
