@@ -8,7 +8,8 @@ Landing page for ASTRON: WhatsApp, Messenger, 096 cloud calling, Bangla AI and a
 |---|---|
 | Hero | Pill navbar, agency-focused headline, and a video screen with two HyperFrames films (Agencies, Businesses) |
 | Live workspace | Clickable demo for agencies, universities and online stores |
-| Deadline board | Interactive board for applications, DHL shipments, visa dates, payments and documents, plus a before / after table of agency daily tasks |
+| Deadlines | Admissions calendar (university windows as coloured bars, DHL / interview / follow-up events, reminders with % of window elapsed, closing-in-7-days in red) and a task list view, plus a before / after table of agency daily tasks |
+| Automation suite | Animated demos of the visa.go.kr form autopilot, university application autopilot, SWIFT payment-copy renamer and batch PDF editor |
 | Platform | Animated inbox scene, 096 call bars, count-up reports, cursor glow |
 | Pricing, FAQ, demo booking | Monthly / annual toggle, accordion FAQ, booking modal |
 

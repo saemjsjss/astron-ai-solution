@@ -29,7 +29,12 @@ import {
   Plane,
   CreditCard,
   FileText,
-  Users
+  Users,
+  FolderOpen,
+  Mic,
+  Download,
+  Upload,
+  Clock
 } from 'lucide-react';
 
 /* =============================================================================
@@ -217,6 +222,7 @@ const BUYER_SOLUTIONS = {
 const FAQ_ITEMS = [
   { q: 'Can Astron track DHL shipments and application deadlines?', a: 'Yes. Every DHL or courier shipment is logged on the student’s file with its AWB number, pickup cut-off and delivery status, and every intake deadline, visa appointment and payment due date sits on one calendar. Counselors get reminders 14, 7, 3 and 1 day before, and owners see what is overdue at a glance.' },
   { q: 'Does the visa autopilot submit applications by itself?', a: 'No. It fills the Korea e-visa form from the student’s row in your Excel sheet, page by page. Your counselor always reviews the form, solves the CAPTCHA and presses submit, so nothing goes to the embassy without a person checking it.' },
+  { q: 'Do the SWIFT renamer and PDF editor upload our files anywhere?', a: 'No. The SWIFT renamer runs on your office PC and works offline, and the batch PDF editor runs inside your browser. Payment copies and letters never leave your computer, and originals are never changed.' },
   { q: 'Do we need our own BTRC licence for 096 calling?', a: 'No. Astron partners with BTRC-licensed IPTSPs. We provision your 096 number, SIP trunks, IVR and browser dialer during onboarding, so your team can make and record calls from day one.' },
   { q: 'Does the AI really understand Bangla and Banglish?', a: 'Yes. It is tuned on Bangladeshi customer conversations: native Bangla script, Romanized Banglish (for example, “vaiya IELTS chara Korea jawa jabe?”) and English, with a clean handoff to a counselor whenever needed.' },
   { q: 'Can we start with just the inbox and CRM?', a: 'Yes. Start on Starter (৳4,500/mo) for the WhatsApp / Messenger inbox and CRM, then move to Growth whenever you want 096 calling, AI replies and the deadline board with DHL and visa reminders.' },
@@ -224,6 +230,254 @@ const FAQ_ITEMS = [
 ];
 
 const INTEGRATIONS = ['WhatsApp Cloud API', 'Messenger', 'Instagram', 'Pathao', 'Steadfast', 'RedX', 'bKash', 'SSLCommerz', 'Meta CAPI', 'BTRC 096 voice'];
+
+// ---------------------------------------------------------------------------
+// Admissions calendar (modelled on how agencies plan intakes): application windows as
+// coloured bars per university, DHL / interview / follow-up events, reminders with
+// "% of window elapsed", and windows closing within 7 days ending in red.
+// Sample data is placed relative to today so the demo always looks current.
+// ---------------------------------------------------------------------------
+const CAL_TYPES = {
+  application: { label: 'Application period', color: '#6C7BF2', icon: FileText },
+  dhl: { label: 'DHL to send', color: '#8B5CF6', icon: Truck },
+  interview: { label: 'Interview', color: '#1FA88E', icon: Users },
+  followup: { label: 'Follow-up', color: '#E39B2D', icon: MessageSquare },
+  other: { label: 'Other', color: '#8A94A6', icon: Calendar }
+};
+const CAL_EVENTS = [
+  { id: 1, title: 'Hanyang University', type: 'application', start: -12, end: 3, color: '#E5689F' },
+  { id: 2, title: 'Korea University, 2nd round', type: 'application', start: -2, end: 9, color: '#6C7BF2' },
+  { id: 3, title: 'Gachon University', type: 'application', start: 4, end: 17, color: '#1FA88E' },
+  { id: 4, title: 'Sejong University', type: 'application', start: -22, end: -7, color: '#E39B2D' },
+  { id: 5, title: 'DHL: Dankook University originals', type: 'dhl', start: 1, end: 2 },
+  { id: 6, title: 'DHL: Hansung University originals', type: 'dhl', start: 8, end: 9 },
+  { id: 7, title: 'Korea University online interview', type: 'interview', start: 5, end: 5 },
+  { id: 8, title: 'Follow up: 4 students missing bank solvency', type: 'followup', start: 0, end: 0 },
+  { id: 9, title: 'Korean Embassy visa interviews', type: 'interview', start: 11, end: 11 },
+  { id: 10, title: 'Partner meeting, Dhanmondi branch', type: 'other', start: 14, end: 14 }
+];
+const DAY = 86400000;
+const midnight = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const fmtShort = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+
+const AdmissionsCalendar = () => {
+  const today = midnight(new Date());
+  const events = CAL_EVENTS.map((e) => ({
+    ...e,
+    s: new Date(today.getTime() + e.start * DAY),
+    e: new Date(today.getTime() + e.end * DAY),
+    c: e.color || CAL_TYPES[e.type].color
+  }));
+  const [monthOffset, setMonthOffset] = useState(0);
+  const [filter, setFilter] = useState('all');
+  const [selected, setSelected] = useState(today.getTime());
+  const [done, setDone] = useState({ 4: true });
+
+  const first = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+  const gridStart = new Date(first.getTime() - first.getDay() * DAY);
+  const weeks = [];
+  for (let w = new Date(gridStart); w <= last; w = new Date(w.getTime() + 7 * DAY)) weeks.push(new Date(w));
+
+  const shown = events.filter((e) => filter === 'all' || e.type === filter);
+  const daysLeft = (e) => Math.round((e.e - today) / DAY);
+  const isOpen = (e) => e.s <= today && e.e >= today;
+  const closingSoon = (e) => !done[e.id] && daysLeft(e) >= 0 && daysLeft(e) <= 7;
+
+  const openNow = events.filter((e) => e.type === 'application' && isOpen(e) && !done[e.id]).length;
+  const closing7 = events.filter((e) => e.type === 'application' && closingSoon(e) && isOpen(e)).length;
+  const dhl7 = events.filter((e) => e.type === 'dhl' && !done[e.id] && daysLeft(e) >= 0 && (e.s - today) / DAY <= 7).length;
+  const int7 = events.filter((e) => e.type === 'interview' && !done[e.id] && daysLeft(e) >= 0 && (e.s - today) / DAY <= 7).length;
+
+  const reminders = events.filter((e) => isOpen(e) || (e.start === 0 && e.end === 0)).filter((e) => e.type !== 'other');
+  const sel = new Date(selected);
+  const onSelected = events.filter((e) => e.s <= sel && e.e >= sel);
+
+  return (
+    <div className="grid xl:grid-cols-[1fr_330px] rounded-[28px] bg-white ring-1 ring-[#E2E6EE] shadow-[0_40px_80px_-40px_rgba(10,20,48,.25)] overflow-hidden">
+      <div className="p-4 sm:p-7 min-w-0">
+        {/* header */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <button onClick={() => setMonthOffset((m) => m - 1)} aria-label="Previous month" className="w-9 h-9 rounded-full ring-1 ring-[#E2E6EE] grid place-items-center hover:bg-[#F4F6FA]"><ChevronRight className="w-4 h-4 rotate-180" /></button>
+            <div className="ax-display-sm text-[22px] w-[190px] text-center">{first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</div>
+            <button onClick={() => setMonthOffset((m) => m + 1)} aria-label="Next month" className="w-9 h-9 rounded-full ring-1 ring-[#E2E6EE] grid place-items-center hover:bg-[#F4F6FA]"><ChevronRight className="w-4 h-4" /></button>
+            {monthOffset !== 0 && <button onClick={() => { setMonthOffset(0); setSelected(today.getTime()); }} className="ml-1 h-9 px-3 rounded-full text-[13px] bg-[#F4F6FA] hover:bg-[#E9ECF2]">Today</button>}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {[['all', 'All', events.length], ...Object.entries(CAL_TYPES).map(([k, v]) => [k, v.label, events.filter((e) => e.type === k).length])].map(([k, label, n]) => (
+              <button
+                key={k}
+                onClick={() => setFilter(k)}
+                aria-pressed={filter === k}
+                className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-colors ${filter === k ? 'bg-[#0A1430] text-white' : 'bg-[#F4F6FA] text-[#5A6478] hover:text-[#0A1430]'}`}
+              >
+                {k !== 'all' && <span className="w-2 h-2 rounded-full" style={{ background: CAL_TYPES[k].color }} />}
+                {label} <span className={`ax-num text-[11px] ${filter === k ? 'text-slate-300' : 'text-[#8A94A6]'}`}>{n}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* month grid */}
+        <div className="mt-5 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="min-w-[640px] rounded-2xl ring-1 ring-[#E2E6EE] overflow-hidden">
+            <div className="grid grid-cols-7 bg-[#F4F6FA] text-[11.5px] text-[#5A6478]">
+              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <div key={d} className="px-2.5 py-2">{d}</div>)}
+            </div>
+            {weeks.map((ws) => {
+              const we = new Date(ws.getTime() + 6 * DAY);
+              const segs = shown
+                .filter((e) => e.s <= we && e.e >= ws)
+                .sort((a, b) => a.s - b.s || b.e - a.e)
+                .map((e) => ({ e, c0: Math.max(0, Math.round((e.s - ws) / DAY)), c1: Math.min(6, Math.round((e.e - ws) / DAY)) }));
+              const lanes = [];
+              segs.forEach((sg) => {
+                let li = lanes.findIndex((end) => end < sg.c0);
+                if (li === -1) { li = lanes.length; lanes.push(sg.c1); } else lanes[li] = sg.c1;
+                sg.lane = li;
+              });
+              const visibleSegs = segs.filter((sg) => sg.lane < 3);
+              const hidden = segs.length - visibleSegs.length;
+              return (
+                <div key={ws.getTime()} className="relative border-t border-[#E2E6EE]">
+                  <div className="grid grid-cols-7">
+                    {Array.from({ length: 7 }).map((_, i) => {
+                      const d = new Date(ws.getTime() + i * DAY);
+                      const inMonth = d.getMonth() === first.getMonth();
+                      const isToday = d.getTime() === today.getTime();
+                      const isSel = d.getTime() === selected;
+                      return (
+                        <button
+                          key={i}
+                          onClick={() => setSelected(d.getTime())}
+                          aria-label={`Show events on ${d.toDateString()}`}
+                          className={`h-[112px] flex flex-col items-start justify-start text-left px-2 pt-1.5 border-l first:border-l-0 border-[#EEF1F5] transition-colors ${isSel ? 'bg-[#D4AF37]/[.08]' : 'hover:bg-[#F8F9FB]'}`}
+                        >
+                          <span className={`ax-num inline-grid place-items-center w-6 h-6 rounded-full text-[12px] ${isToday ? 'bg-[#0A1430] text-white font-semibold' : inMonth ? 'text-[#0A1430]' : 'text-[#C2C8D2]'}`}>{d.getDate()}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="absolute inset-x-0 top-9 grid grid-cols-7 gap-y-1 px-1 pointer-events-none" style={{ gridAutoRows: '20px' }}>
+                    {visibleSegs.map((sg) => {
+                      const { e } = sg;
+                      const isDone = !!done[e.id];
+                      const endsHere = e.e <= we;
+                      const red = endsHere && closingSoon(e) && e.type === 'application';
+                      return (
+                        <div
+                          key={e.id}
+                          className={`h-5 mx-0.5 rounded-md text-[11px] font-semibold px-1.5 flex items-center truncate ${isDone ? 'line-through opacity-50' : ''}`}
+                          style={{
+                            gridColumn: `${sg.c0 + 1} / ${sg.c1 + 2}`,
+                            gridRow: sg.lane + 1,
+                            background: `${e.c}22`,
+                            color: '#0A1430',
+                            borderLeft: e.s >= ws ? `3px solid ${e.c}` : 'none',
+                            borderRight: red ? '3px solid #E11D48' : 'none'
+                          }}
+                          title={`${e.title}, ${fmtShort(e.s)}–${fmtShort(e.e)}`}
+                        >
+                          {e.title}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {hidden > 0 && <span className="absolute right-2 bottom-1 text-[11px] text-[#5A6478] bg-white px-1.5 rounded">+{hidden} more</span>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <p className="mt-3 text-[12.5px] text-[#5A6478]">Click a day to see everything on it. Windows closing within 7 days end in red. Each university keeps its own colour.</p>
+
+        {/* selected day */}
+        <div className="mt-5 rounded-2xl bg-[#F4F6FA] p-4">
+          <div className="text-[13px] font-semibold">{sel.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          {onSelected.length ? (
+            <ul className="mt-2 space-y-1.5">
+              {onSelected.map((e) => (
+                <li key={e.id} className="flex items-center gap-2.5 text-[13.5px]">
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: e.c }} />
+                  <span className="flex-1">{e.title}</span>
+                  <span className="text-[12px] text-[#5A6478]">{CAL_TYPES[e.type].label}, {fmtShort(e.s)}{e.end !== e.start ? `–${fmtShort(e.e)}` : ''}</span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mt-1 text-[13px] text-[#5A6478]">Nothing scheduled. A free day for follow-ups.</p>}
+        </div>
+      </div>
+
+      {/* sidebar */}
+      <aside className="relative bg-[#0A1430] text-white p-5 sm:p-7 flex flex-col gap-6 ax-grain overflow-hidden">
+        <div className="relative">
+          <div className="text-[13px] text-slate-400">At a glance</div>
+          <div className="mt-2 grid grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/[.08]">
+            {[
+              ['Open now', openNow, 'text-white'],
+              ['Closing in 7 days', closing7, closing7 ? 'text-rose-300' : 'text-white'],
+              ['DHL to send', dhl7, dhl7 ? 'text-[#C4B5FD]' : 'text-white'],
+              ['Interviews, 7 days', int7, 'text-white']
+            ].map(([k, v, cls]) => (
+              <div key={k} className="bg-[#0A1430] p-3.5">
+                <div className="text-[11.5px] text-slate-400">{k}</div>
+                <div className={`ax-num ax-display text-[30px] leading-none mt-1 ${cls}`}>{v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative">
+          <div className="text-[13px] text-slate-400">Reminders for today</div>
+          <ul className="mt-2 space-y-2.5">
+            {reminders.map((e) => {
+              const span = Math.max(1, Math.round((e.e - e.s) / DAY));
+              const pct = Math.min(100, Math.max(0, Math.round(((today - e.s) / DAY / span) * 100)));
+              const left = daysLeft(e);
+              const isDone = !!done[e.id];
+              return (
+                <li key={e.id} className={`rounded-2xl p-3.5 ring-1 transition-colors ${isDone ? 'bg-white/[.02] ring-white/[.06]' : 'bg-white/[.05] ring-white/10'}`}>
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-1 w-2.5 h-2.5 rounded-full shrink-0" style={{ background: e.c }} />
+                    <div className="flex-1 min-w-0">
+                      <div className={`text-[13.5px] font-semibold ${isDone ? 'line-through text-slate-500' : ''}`}>{e.title}</div>
+                      <div className="text-[12px] text-slate-400">{CAL_TYPES[e.type].label}, {fmtShort(e.s)}{e.end !== e.start ? `–${fmtShort(e.e)}` : ''}</div>
+                    </div>
+                    <button
+                      onClick={() => setDone((d) => ({ ...d, [e.id]: !d[e.id] }))}
+                      className={`shrink-0 h-7 px-2.5 rounded-full text-[11.5px] font-semibold transition-colors ${isDone ? 'bg-white/[.06] text-slate-300' : 'bg-[#1FA88E] text-white hover:bg-[#23BFA2]'}`}
+                    >
+                      {isDone ? 'Undo' : 'Complete'}
+                    </button>
+                  </div>
+                  {e.end !== e.start && !isDone && (
+                    <div className="mt-2.5">
+                      <div className="h-1 rounded-full bg-white/[.08] overflow-hidden"><div className="h-full rounded-full" style={{ width: `${pct}%`, background: left <= 7 ? '#F43F5E' : e.c }} /></div>
+                      <div className="mt-1 text-[11.5px] text-slate-400">{pct}% of window elapsed, {left} day{left === 1 ? '' : 's'} left</div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="relative mt-auto">
+          <div className="text-[13px] text-slate-400">Closing next</div>
+          <ul className="mt-2 space-y-1.5 text-[13px]">
+            {events.filter((e) => e.type === 'application' && daysLeft(e) >= 0 && !done[e.id]).sort((a, b) => a.e - b.e).slice(0, 3).map((e) => (
+              <li key={e.id} className="flex justify-between gap-3">
+                <span className="truncate">{e.title}</span>
+                <span className={`ax-num shrink-0 ${daysLeft(e) <= 7 ? 'text-rose-300' : 'text-slate-400'}`}>{daysLeft(e)} days</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  );
+};
 
 // Sample items for the deadline board (dates are worked out from today, so the demo never goes stale)
 const DEADLINE_ITEMS = [
@@ -552,6 +806,282 @@ const VisaAutopilot = () => {
   );
 };
 
+// ---------------------------------------------------------------------------
+// University application autopilot: one profile, filled into each university's online form
+// ---------------------------------------------------------------------------
+const UNI_APPS = [
+  { uni: 'Hanyang University', program: 'BBA, Spring 2027' },
+  { uni: 'Korea University', program: 'Business Administration, Spring 2027' },
+  { uni: 'Gachon University', program: 'MBA, Spring 2027' }
+];
+const UNI_SECTIONS = ['Personal details', 'Education', 'Documents uploaded', 'Study plan'];
+
+const UniversityAutopilot = () => {
+  const [ref, inView] = useInView(0.15);
+  const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [t, setT] = useState(reduce ? 999 : 0);
+  const SPAN = 10;
+  const END = 2 * 4 + SPAN + 14;
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const id = setInterval(() => setT((x) => (x >= END ? 0 : x + 1)), 300);
+    return () => clearInterval(id);
+  }, [inView]);
+  const prog = (i) => Math.max(0, Math.min(1, (t - 2 - i * 4) / SPAN));
+  const ready = UNI_APPS.filter((_, i) => prog(i) >= 1).length;
+
+  return (
+    <div ref={ref} className="relative rounded-[28px] bg-[#0A1430] text-white overflow-hidden ax-grain ring-1 ring-white/10">
+      <div className="ax-blob w-[380px] h-[380px] -left-20 -bottom-24 bg-[#2A4BA8]/30" aria-hidden="true" />
+      <div className="relative grid lg:grid-cols-[320px_1fr] gap-0">
+        <div className="p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-white/10">
+          <div className="text-[12px] text-slate-400">Student profile, entered once</div>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#F0DC9A] to-[#D4AF37] text-[#0A1430] grid place-items-center font-semibold">FS</div>
+            <div>
+              <div className="text-[15px] font-semibold">Farhan Sadik</div>
+              <div className="text-[12.5px] text-slate-400">CGPA 3.68, IELTS 6.5</div>
+            </div>
+          </div>
+          <div className="mt-5 space-y-2">
+            {['Passport.pdf', 'Transcripts.pdf', 'Photo.jpg', 'Study plan.docx'].map((f, i) => (
+              <div key={f} className="flex items-center gap-2.5 px-3 h-10 rounded-xl bg-white/[.05] ring-1 ring-white/10 text-[13px]">
+                <FileText className="w-4 h-4 text-[#D4AF37]" />
+                <span className="flex-1">{f}</span>
+                <Check className="w-3.5 h-3.5 text-[#7FE0CB]" />
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 rounded-xl bg-white/[.04] ring-1 ring-white/10 p-4">
+            <div className="text-[12px] text-slate-400">Applications ready</div>
+            <div className="ax-num ax-display text-[40px] leading-none mt-1">{ready}<span className="text-[18px] text-slate-500"> / {UNI_APPS.length}</span></div>
+          </div>
+        </div>
+
+        <div className="p-5 sm:p-7 space-y-3">
+          {UNI_APPS.map((a, i) => {
+            const p = prog(i);
+            const done = p >= 1;
+            return (
+              <div key={a.uni} className={`rounded-2xl p-4 sm:p-5 ring-1 transition-colors duration-500 ${done ? 'bg-[#1FA88E]/[.08] ring-[#1FA88E]/30' : p > 0 ? 'bg-white/[.06] ring-[#D4AF37]/40' : 'bg-white/[.02] ring-white/10'}`}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[15px] font-semibold">{a.uni}</div>
+                    <div className="text-[12.5px] text-slate-400">{a.program}, online application</div>
+                  </div>
+                  <span className={`text-[12px] font-semibold px-2.5 h-6 inline-flex items-center rounded-full ${done ? 'bg-[#1FA88E]/20 text-[#7FE0CB]' : p > 0 ? 'bg-[#D4AF37]/20 text-[#F0DC9A]' : 'bg-white/[.06] text-slate-400'}`}>
+                    {done ? 'Ready to pay and submit' : p > 0 ? 'Filling' : 'Queued'}
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {UNI_SECTIONS.map((sec, j) => {
+                    const on = p * UNI_SECTIONS.length > j + 0.5 || done;
+                    return (
+                      <div key={sec} className={`flex items-center gap-1.5 text-[12px] px-2.5 h-8 rounded-lg transition-colors duration-300 ${on ? 'bg-white/[.08] text-white' : 'bg-white/[.02] text-slate-500'}`}>
+                        {on ? <Check className="w-3.5 h-3.5 text-[#7FE0CB] shrink-0" /> : <span className="w-3.5 h-3.5 rounded-full ring-1 ring-white/20 shrink-0" />}
+                        <span className="truncate">{sec}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 h-1 rounded-full bg-white/[.06] overflow-hidden"><div className="h-full bg-[#D4AF37] transition-[width] duration-300" style={{ width: `${p * 100}%` }} /></div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// SWIFT Renamer: payment-copy PDFs renamed to STUDENT NAME_PASSPORT, unclear scans set aside
+// ---------------------------------------------------------------------------
+const SWIFT_FILES = [
+  { from: 'SR14 100226 6000.pdf', to: 'RAHIM UDDIN_A10000000.pdf', bank: 'MTB' },
+  { from: 'MT103_0045821.pdf', to: 'NUSRAT JAHAN_A20000000.pdf', bank: 'BRAC Bank' },
+  { from: 'CBL-SWIFT-2211.pdf', to: 'FARHAN SADIK_A01234567.pdf', bank: 'City Bank' },
+  { from: 'scan_0012.pdf', to: null, bank: 'Scanned copy' },
+  { from: 'pacs008_7731.pdf', to: 'AYESHA KHAN_A30000000.pdf', bank: 'ISO 20022' }
+];
+
+const SwiftRenamerDemo = () => {
+  const [ref, inView] = useInView(0.15);
+  const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [t, setT] = useState(reduce ? 999 : 0);
+  const START = 6;
+  const END = START + SWIFT_FILES.length * 2 + 14;
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const id = setInterval(() => setT((x) => (x >= END ? 0 : x + 1)), 320);
+    return () => clearInterval(id);
+  }, [inView]);
+  const doneCount = Math.max(0, Math.min(SWIFT_FILES.length, Math.floor((t - START) / 2) + 1));
+  const listening = t >= 2 && t < START;
+  const finished = doneCount >= SWIFT_FILES.length;
+  const renamed = SWIFT_FILES.slice(0, doneCount).filter((f) => f.to).length;
+  const checks = SWIFT_FILES.slice(0, doneCount).filter((f) => !f.to).length;
+
+  return (
+    <div ref={ref} className="relative rounded-[28px] bg-[#0A1430] text-white overflow-hidden ax-grain ring-1 ring-white/10">
+      <div className="ax-blob w-[380px] h-[380px] -right-20 -top-24 bg-[#D4AF37]/20" aria-hidden="true" />
+      <div className="relative p-5 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-[13px] text-slate-300">
+            <FolderOpen className="w-4 h-4 text-[#D4AF37]" /> Tuition payments, November
+          </div>
+          <div className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-[13px] transition-colors ${listening ? 'bg-[#D4AF37] text-[#0A1430] font-semibold' : t >= START ? 'bg-[#1FA88E]/15 text-[#7FE0CB]' : 'bg-white/[.06] text-slate-400'}`}>
+            <Mic className={`w-4 h-4 ${listening ? 'ax-live' : ''}`} />
+            {listening ? 'Say “Bismillah” to confirm' : t >= START ? 'Confirmed by voice' : 'Ready to rename'}
+          </div>
+        </div>
+
+        <div className="mt-5 rounded-2xl overflow-hidden ring-1 ring-white/10">
+          <div className="hidden sm:grid grid-cols-[1fr_24px_1.2fr_110px] gap-3 px-4 h-10 items-center bg-white/[.04] text-[12px] text-slate-400">
+            <span>Original file</span><span /><span>Saved as</span><span>Bank</span>
+          </div>
+          {SWIFT_FILES.map((f, i) => {
+            const on = i < doneCount;
+            return (
+              <div key={f.from} className={`grid sm:grid-cols-[1fr_24px_1.2fr_110px] gap-1 sm:gap-3 px-4 py-3 items-center border-t border-white/[.06] text-[13px] transition-colors duration-300 ${on && i === doneCount - 1 && !finished ? 'bg-[#D4AF37]/[.10]' : ''}`}>
+                <span className="font-mono text-[12px] text-slate-400 truncate">{f.from}</span>
+                <ArrowRight className={`hidden sm:block w-4 h-4 ${on ? 'text-[#D4AF37]' : 'text-slate-600'}`} />
+                <span className={`truncate transition-opacity duration-300 ${on ? 'opacity-100' : 'opacity-0'}`}>
+                  {f.to ? <span className="font-semibold text-white">{f.to}</span> : <span className="text-amber-300">Moved to Needs check</span>}
+                </span>
+                <span className={`text-[12px] transition-opacity duration-300 ${on ? 'opacity-100 text-slate-300' : 'opacity-0'}`}>{f.bank}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-5 grid grid-cols-3 gap-px rounded-2xl overflow-hidden bg-white/[.08]">
+          {[
+            ['Renamed', renamed, 'text-[#7FE0CB]'],
+            ['Needs check', checks, checks ? 'text-amber-300' : 'text-white'],
+            ['Log saved', finished ? 'CSV' : '–', 'text-white']
+          ].map(([k, v, cls]) => (
+            <div key={k} className="bg-[#0A1430] p-4">
+              <div className="text-[11.5px] text-slate-400">{k}</div>
+              <div className={`ax-num ax-display text-[28px] leading-none mt-1 ${cls}`}>{v}</div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-[12.5px] text-slate-400">Originals are never changed. Renamed copies go to the folder you choose. Works offline.</p>
+      </div>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// Batch PDF Editor: mark one edit on a template, apply it to every similar PDF, download a ZIP
+// ---------------------------------------------------------------------------
+const BatchPdfDemo = () => {
+  const [ref, inView] = useInView(0.15);
+  const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [t, setT] = useState(reduce ? 999 : 0);
+  const N = 24;
+  const START = 7;
+  const END = START + N + 12;
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const id = setInterval(() => setT((x) => (x >= END ? 0 : x + 1)), 170);
+    return () => clearInterval(id);
+  }, [inView]);
+  const boxOn = t >= 2;
+  const replaced = t >= 4;
+  const applied = Math.max(0, Math.min(N, t - START + 1));
+  const finished = applied >= N;
+
+  return (
+    <div ref={ref} className="relative rounded-[28px] bg-[#0A1430] text-white overflow-hidden ax-grain ring-1 ring-white/10">
+      <div className="ax-blob w-[380px] h-[380px] -left-24 -top-24 bg-[#E88BB5]/20" aria-hidden="true" />
+      <div className="relative grid lg:grid-cols-[1fr_1.1fr] gap-6 p-5 sm:p-7">
+        {/* template page */}
+        <div>
+          <div className="text-[12px] text-slate-400 mb-2">Template: Letter of Acceptance</div>
+          <div className="rounded-xl bg-white text-[#0A1430] p-6 aspect-[1/1.25] max-h-[420px] shadow-2xl flex flex-col gap-2.5">
+            <div className="h-3 w-24 rounded bg-[#0A1430]/80" />
+            <div className="text-[15px] font-semibold mt-3">Letter of Acceptance</div>
+            {[90, 75, 85].map((w, i) => <div key={i} className="h-2 rounded bg-[#E2E6EE]" style={{ width: `${w}%` }} />)}
+            <div className="mt-2 text-[12px] text-[#5A6478]">Tuition fee for the first semester</div>
+            <div className="relative self-start">
+              <div className={`text-[16px] font-semibold px-2 py-1 rounded transition-colors ${replaced ? 'text-[#0A1430]' : ''}`}>
+                {replaced ? 'KRW 4,350,000' : 'KRW 4,200,000'}
+              </div>
+              <span className={`absolute -inset-1 rounded-md border-2 border-dashed border-[#D4AF37] transition-opacity duration-300 ${boxOn ? 'opacity-100' : 'opacity-0'}`} />
+              {boxOn && <span className="ax-arrive absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap text-[11px] px-2 h-5 inline-flex items-center rounded bg-[#D4AF37] text-[#0A1430] font-semibold">{replaced ? 'Edit marked once' : 'Select text'}</span>}
+            </div>
+            {[80, 92, 60, 70].map((w, i) => <div key={`b${i}`} className="h-2 rounded bg-[#E2E6EE]" style={{ width: `${w}%` }} />)}
+            <div className="mt-auto flex justify-between items-end">
+              <div className="h-6 w-20 rounded bg-[#E2E6EE]" />
+              <div className="w-12 h-12 rounded-full ring-2 ring-[#0A1430]/20" />
+            </div>
+          </div>
+        </div>
+
+        {/* batch */}
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between text-[12px] text-slate-400 mb-2">
+            <span>Batch: {N} acceptance letters</span>
+            <span className="ax-num text-white text-[13px] font-semibold">{applied} / {N} updated</span>
+          </div>
+          <div className="grid grid-cols-6 gap-2">
+            {Array.from({ length: N }).map((_, i) => {
+              const on = i < applied;
+              return (
+                <div key={i} className={`relative aspect-[1/1.3] rounded-md transition-all duration-300 ${on ? 'bg-white' : 'bg-white/[.10]'} ${on && i === applied - 1 && !finished ? 'ring-2 ring-[#D4AF37] scale-105' : ''}`}>
+                  <div className="absolute inset-x-1.5 top-2 space-y-1">
+                    <div className={`h-[3px] rounded ${on ? 'bg-[#0A1430]/30' : 'bg-white/10'}`} />
+                    <div className={`h-[3px] w-3/4 rounded ${on ? 'bg-[#0A1430]/20' : 'bg-white/10'}`} />
+                    <div className={`h-[5px] w-1/2 rounded ${on ? 'bg-[#D4AF37]' : 'bg-white/15'}`} />
+                  </div>
+                  {on && <Check className="absolute bottom-1 right-1 w-3 h-3 text-[#13836E]" />}
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-4 h-1.5 rounded-full bg-white/[.08] overflow-hidden"><div className="h-full bg-[#D4AF37] transition-[width] duration-200" style={{ width: `${(applied / N) * 100}%` }} /></div>
+          <div className="mt-auto pt-5 flex flex-wrap items-center gap-3">
+            <span className={`inline-flex items-center gap-2 h-10 px-4 rounded-full text-[13.5px] font-semibold transition-colors ${finished ? 'bg-[#D4AF37] text-[#0A1430]' : 'bg-white/[.06] text-slate-400'}`}>
+              <Download className="w-4 h-4" /> Download all as ZIP
+            </span>
+            <span className="text-[12.5px] text-slate-400">Runs in your browser. Files never leave your computer.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const AUTOMATION_TOOLS = [
+  {
+    id: 'visa', label: 'Visa forms', icon: Plane,
+    title: 'Korean e-visa forms, filled straight from your Excel sheet',
+    desc: 'Type the student’s row number. Astron opens the Korea e-visa application and fills both pages: passport, contact, education, purpose of entry and funding. Your counselor only reviews, solves the CAPTCHA and submits.',
+    before: '≈ 40 min', after: 'Seconds', compare: 'per student, typing by hand vs Astron filling'
+  },
+  {
+    id: 'uni', label: 'University applications', icon: GraduationCap,
+    title: 'Enter a student once, apply to every university',
+    desc: 'Astron fills each university’s online application from one student profile and attaches the passport, transcripts, photo and study plan. Your counselor checks each one, pays the fee and submits.',
+    before: '≈ 1 hr', after: 'Minutes', compare: 'per university application'
+  },
+  {
+    id: 'swift', label: 'SWIFT renamer', icon: FileText,
+    title: 'Tuition payment copies, renamed and filed in one click',
+    desc: 'Drop a folder of SWIFT copies from MTB, BRAC Bank, City Bank or any SWIFT bank. Each copy is saved as STUDENT NAME_PASSPORT, unclear scans go to a Needs check folder, and a CSV log records every file.',
+    before: 'One by one', after: 'One click', compare: 'for a whole folder of payment copies'
+  },
+  {
+    id: 'pdf', label: 'Batch PDF editor', icon: Layers,
+    title: 'Fix one letter, update all of them',
+    desc: 'Mark a change once on a template, like a name, amount or date. Astron applies it in the same spot across every similar PDF, including Korean text, and gives you one ZIP. Files never leave your computer.',
+    before: '24 edits', after: '1 edit', compare: 'for a batch of 24 similar letters'
+  }
+];
+const AUTOMATION_DEMOS = { visa: VisaAutopilot, uni: UniversityAutopilot, swift: SwiftRenamerDemo, pdf: BatchPdfDemo };
+
 const ROLE_TABS = [
   { id: 'agencies', label: 'Agency' },
   { id: 'universities', label: 'University' },
@@ -829,6 +1359,8 @@ export default function App() {
   const [slaSeconds, setSlaSeconds] = useState(252);
 
   const [solutionTab, setSolutionTab] = useState('agencies');
+  const [automationTab, setAutomationTab] = useState('visa');
+  const [deadlineView, setDeadlineView] = useState('calendar');
   const [billingCycle, setBillingCycle] = useState('monthly');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
@@ -903,7 +1435,7 @@ export default function App() {
 
   const navLinks = [
     { id: 'deadlines', label: 'Deadlines' },
-    { id: 'visa-autopilot', label: 'Visa autopilot' },
+    { id: 'automation', label: 'Automation' },
     { id: 'solutions', label: 'Solutions' },
     { id: 'capabilities', label: 'Platform' },
     { id: 'pricing', label: 'Pricing' },
@@ -1291,8 +1823,24 @@ export default function App() {
             </p>
           </div>
 
-          <div className="mt-14">
-            <DeadlineBoard />
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
+            <div role="tablist" aria-label="Deadline view" className="inline-flex p-1 rounded-full bg-white ring-1 ring-[#E2E6EE]">
+              {[['calendar', 'Admissions calendar', Calendar], ['tasks', 'Task list', Layers]].map(([k, label, Icon]) => (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={deadlineView === k}
+                  onClick={() => setDeadlineView(k)}
+                  className={`h-10 px-4 rounded-full text-[14px] font-medium inline-flex items-center gap-2 transition-colors ${deadlineView === k ? 'bg-[#0A1430] text-white' : 'text-[#5A6478] hover:text-[#0A1430]'}`}
+                >
+                  <Icon className="w-4 h-4" /> {label}
+                </button>
+              ))}
+            </div>
+            <span className="text-[13px] text-[#5A6478]">Sample universities and students</span>
+          </div>
+          <div className="mt-5">
+            {deadlineView === 'calendar' ? <AdmissionsCalendar /> : <DeadlineBoard />}
           </div>
 
           <div className="mt-20">
@@ -1317,36 +1865,65 @@ export default function App() {
       </section>
 
       {/* ===================================================================
-          VISA FORM AUTOPILOT
+          AUTOMATION SUITE — visa forms, university applications, SWIFT renamer, batch PDF editor
       =================================================================== */}
-      <section id="visa-autopilot" className="py-24 lg:py-32 bg-white border-y border-[#E2E6EE] scroll-mt-16">
+      <section id="automation" className="py-24 lg:py-32 bg-white border-y border-[#E2E6EE] scroll-mt-16">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
           <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-20 items-end">
-            <Reveal className="ax-display text-[38px] sm:text-[54px] leading-[1.04] font-[620]" text="Korean e-visa forms, filled straight from your Excel sheet." />
-            <div>
-              <p className="text-[17px] leading-[1.65] text-[#5A6478] max-w-[520px]">
-                Type the student’s row number. Astron opens the Korea e-visa application and fills both pages: passport, contact, education, purpose of entry and funding. Your counselor only reviews, solves the CAPTCHA and submits.
-              </p>
-            </div>
+            <Reveal className="ax-display text-[38px] sm:text-[54px] leading-[1.04] font-[620]" text="The paperwork that eats your day, done in seconds." />
+            <p className="text-[17px] leading-[1.65] text-[#5A6478] max-w-[520px]">
+              Visa forms, university applications, tuition payment copies and letters used to mean hours of typing and renaming. Astron does the repetitive part. Your team checks the result and presses submit.
+            </p>
           </div>
 
-          <ol className="mt-10 grid sm:grid-cols-3 gap-3">
-            {[
-              ['Pick the row', 'Choose the student in your Excel sheet.'],
-              ['Astron fills the form', 'Every field on both pages, from the sheet.'],
-              ['You review and submit', 'Check, solve the CAPTCHA, then next student.']
-            ].map(([h, d], i) => (
-              <li key={h} className="flex gap-3.5 p-4 rounded-2xl bg-[#F4F6FA]">
-                <span className="ax-num w-8 h-8 rounded-full bg-[#0A1430] text-white grid place-items-center text-[13px] font-semibold shrink-0">{i + 1}</span>
-                <span><span className="block text-[15px] font-semibold">{h}</span><span className="block text-[13.5px] text-[#5A6478] mt-0.5">{d}</span></span>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-8">
-            <VisaAutopilot />
+          <div role="tablist" aria-label="Automation tools" className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-2">
+            {AUTOMATION_TOOLS.map((tool) => {
+              const on = automationTab === tool.id;
+              return (
+                <button
+                  key={tool.id}
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setAutomationTab(tool.id)}
+                  className={`text-left rounded-2xl p-4 ring-1 transition-colors ${on ? 'bg-[#0A1430] text-white ring-[#0A1430]' : 'bg-[#F4F6FA] ring-[#E2E6EE] hover:ring-[#0A1430]/30'}`}
+                >
+                  <tool.icon className={`w-5 h-5 ${on ? 'text-[#D4AF37]' : 'text-[#0A1430]'}`} />
+                  <div className="mt-3 text-[15px] font-semibold">{tool.label}</div>
+                  <div className={`mt-1 text-[12.5px] ${on ? 'text-slate-300' : 'text-[#5A6478]'}`}>{tool.before} → {tool.after}</div>
+                </button>
+              );
+            })}
           </div>
-          <p className="mt-3 text-[12.5px] text-[#5A6478]">Sample students. Field names simplified for the demo.</p>
+
+          {(() => {
+            const tool = AUTOMATION_TOOLS.find((x) => x.id === automationTab);
+            const Demo = AUTOMATION_DEMOS[tool.id];
+            return (
+              <div key={tool.id} className="ax-arrive mt-8">
+                <div className="grid lg:grid-cols-[1.4fr_1fr] gap-6 lg:gap-12 items-end">
+                  <div>
+                    <h3 className="ax-display-sm text-[26px] sm:text-[32px] leading-[1.15]">{tool.title}</h3>
+                    <p className="mt-3 text-[16px] leading-[1.65] text-[#5A6478] max-w-[640px]">{tool.desc}</p>
+                  </div>
+                  <div className="grid grid-cols-2 rounded-2xl ring-1 ring-[#E2E6EE] overflow-hidden">
+                    <div className="p-4 bg-[#F4F6FA]">
+                      <div className="text-[12px] text-[#5A6478] inline-flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> By hand</div>
+                      <div className="ax-display ax-num text-[30px] leading-none mt-1.5 text-[#5A6478] line-through decoration-rose-300 decoration-2">{tool.before}</div>
+                    </div>
+                    <div className="p-4 bg-[#0A1430] text-white">
+                      <div className="text-[12px] text-[#F0DC9A] inline-flex items-center gap-1.5"><Zap className="w-3.5 h-3.5" /> With Astron</div>
+                      <div className="ax-display ax-num text-[30px] leading-none mt-1.5">{tool.after}</div>
+                    </div>
+                    <div className="col-span-2 px-4 py-2 text-[12px] text-[#5A6478] border-t border-[#E2E6EE]">{tool.compare}</div>
+                  </div>
+                </div>
+                <div className="mt-6">
+                  <Demo />
+                </div>
+                <p className="mt-3 text-[12.5px] text-[#5A6478]">Sample students, banks and files. Times are typical estimates.</p>
+              </div>
+            );
+          })()}
         </div>
       </section>
 
@@ -1526,7 +2103,7 @@ export default function App() {
               },
               {
                 name: 'Growth', for: 'Agencies and scaling teams', price: 11500, setup: '+ ৳15,000 onboarding, IVR and CRM migration', featured: true,
-                features: ['Up to 10 seats with supervisor KPI views', '096 call center, browser dialer and recording', 'Deadline board with DHL, visa and payment reminders', 'Korean e-visa form autopilot from Excel', 'Bangla and Banglish AI replies with human handoff', 'Meta Conversions API, SSLCommerz and bKash links'],
+                features: ['Up to 10 seats with supervisor KPI views', '096 call center, browser dialer and recording', 'Deadline board with DHL, visa and payment reminders', 'Visa and university application autopilot', 'SWIFT renamer and batch PDF editor', 'Bangla and Banglish AI replies with human handoff', 'Meta Conversions API, SSLCommerz and bKash links'],
                 cta: 'Book a Growth demo', onClick: () => openDemoWithContext(`Growth / Agency Pro (${formatPlanPrice(11500)}/mo)`, 'Study-Abroad Agency')
               },
               {
