@@ -500,7 +500,7 @@ const VisaAutopilot = () => {
           <div className="flex-1 rounded-xl bg-black/40 ring-1 ring-white/10 p-3.5 font-mono text-[11.5px] leading-[1.7] min-h-[210px]" aria-hidden="true">
             <div className="text-slate-400">Type the student’s row number: <span className="text-white">{typed}</span>{t < 7 && <span className="ax-live text-[#D4AF37]">▍</span>}</div>
             {log.map((line, i) => (
-              <div key={`${k}-${line}-${i}`} className={`ax-fadeup truncate ${line.startsWith('ok') ? 'text-[#7FE0CB]' : line.startsWith('>>') ? 'text-[#F0DC9A]' : 'text-slate-500'}`}>{line}</div>
+              <div key={`${k}-${line}-${i}`} className={`ax-fadeup ${line.startsWith('>>') ? '' : 'truncate'} ${line.startsWith('ok') ? 'text-[#7FE0CB]' : line.startsWith('>>') ? 'text-[#F0DC9A]' : 'text-slate-500'}`}>{line}</div>
             ))}
           </div>
         </div>
