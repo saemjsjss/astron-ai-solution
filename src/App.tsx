@@ -24,7 +24,12 @@ import {
   Plus,
   Minus,
   Lock,
-  Zap
+  Zap,
+  Package,
+  Plane,
+  CreditCard,
+  FileText,
+  Users
 } from 'lucide-react';
 
 /* =============================================================================
@@ -97,7 +102,7 @@ const GlobalStyles = () => (
     .ax-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
     .ax-w > span { display: inline-block; transform: translateY(108%); transition: transform .85s cubic-bezier(.2,.7,.1,1); transition-delay: calc(var(--i) * 45ms); }
     .ax-in .ax-w > span { transform: none; }
-    /* drop-in cards with a springy settle (Students film) */
+    /* drop-in rows with a springy settle */
     @keyframes ax-drop { 0% { opacity: 0; transform: translateY(-26px) rotate(-1.5deg); } 70% { opacity: 1; transform: translateY(3px) rotate(.3deg); } 100% { opacity: 1; transform: none; } }
     .ax-drop { opacity: 0; }
     .ax-in .ax-drop { animation: ax-drop .7s cubic-bezier(.2,.7,.1,1) both; animation-delay: calc(var(--i) * 120ms + .15s); }
@@ -146,60 +151,23 @@ const AstronLogo = ({ darkText = false, size = 'md' }) => {
 /* =============================================================================
    DATA (unchanged content)
 ============================================================================= */
-const UNIVERSITY_DATABASE = {
-  'South Korea': [
-    { name: 'Hanyang University (Seoul / ERICA)', tier: 'Match', minCgpa: 3.3, tuitionBdt: '৳4.8L – ৳6.5L / yr', tuitionUsd: '$4,000 – $5,400 / yr', intake: 'Spring (Mar) / Fall (Sep)', scholarship: '30%–70% Global Merit Waiver' },
-    { name: 'Korea University (Seoul)', tier: 'Reach', minCgpa: 3.65, tuitionBdt: '৳5.5L – ৳7.8L / yr', tuitionUsd: '$4,500 – $6,400 / yr', intake: 'Fall 2027', scholarship: 'Up to 50% Tuition Grant' },
-    { name: 'Woosong University (SolBridge)', tier: 'Safe', minCgpa: 2.8, tuitionBdt: '৳3.9L – ৳5.2L / yr', tuitionUsd: '$3,200 – $4,300 / yr', intake: 'Rolling (Spring / Fall)', scholarship: '40%–100% Entry Scholarship' }
-  ],
-  'United Kingdom': [
-    { name: 'Queen Mary University of London', tier: 'Reach', minCgpa: 3.55, tuitionBdt: '৳28.5L – ৳34.0L / yr', tuitionUsd: '$23,500 – $28,000 / yr', intake: 'September 2027', scholarship: '£3,000 Regional Bursary' },
-    { name: 'University of Portsmouth', tier: 'Match', minCgpa: 3.0, tuitionBdt: '৳21.0L – ৳24.5L / yr', tuitionUsd: '$17,200 – $20,100 / yr', intake: 'Sep / Jan Intakes', scholarship: '£2,500 Vice-Chancellor Award' },
-    { name: 'University of Hertfordshire', tier: 'Safe', minCgpa: 2.75, tuitionBdt: '৳18.8L – ৳21.5L / yr', tuitionUsd: '$15,400 – $17,600 / yr', intake: 'Sep / Jan / May', scholarship: '£2,000 Early Payment Discount' }
-  ],
-  Canada: [
-    { name: 'University of Alberta', tier: 'Reach', minCgpa: 3.6, tuitionBdt: '৳26.0L – ৳32.0L / yr', tuitionUsd: '$21,300 – $26,200 / yr', intake: 'September 2027', scholarship: 'CAD $5,000 Entrance Award' },
-    { name: 'Memorial University of Newfoundland', tier: 'Match', minCgpa: 3.1, tuitionBdt: '৳14.5L – ৳18.0L / yr', tuitionUsd: '$11,900 – $14,800 / yr', intake: 'Sep / Jan Intakes', scholarship: 'Affordable Public Tuition' },
-    { name: 'University of Windsor', tier: 'Safe', minCgpa: 2.85, tuitionBdt: '৳17.5L – ৳21.0L / yr', tuitionUsd: '$14,300 – $17,200 / yr', intake: 'Sep / Jan / May', scholarship: 'CAD $2,500 International Grant' }
-  ],
-  Australia: [
-    { name: 'Monash University', tier: 'Reach', minCgpa: 3.55, tuitionBdt: '৳31.0L – ৳36.5L / yr', tuitionUsd: '$25,400 – $29,900 / yr', intake: 'Feb / Jul Intakes', scholarship: 'AUD $10,000 Study Grant' },
-    { name: 'Deakin University', tier: 'Match', minCgpa: 3.05, tuitionBdt: '৳24.0L – ৳28.5L / yr', tuitionUsd: '$19,700 – $23,400 / yr', intake: 'Mar / Jul / Nov', scholarship: '20%–25% STEM Bursary' },
-    { name: 'Torrens University Australia', tier: 'Safe', minCgpa: 2.75, tuitionBdt: '৳18.5L – ৳22.0L / yr', tuitionUsd: '$15,200 – $18,000 / yr', intake: 'Rolling Trimesters', scholarship: '30% South Asia Merit Waiver' }
-  ],
-  Malaysia: [
-    { name: 'University of Malaya (UM)', tier: 'Reach', minCgpa: 3.5, tuitionBdt: '৳5.8L – ৳7.5L / yr', tuitionUsd: '$4,800 – $6,200 / yr', intake: 'Oct / Mar Intakes', scholarship: 'Top-Ranked Public Research' },
-    { name: 'Taylor’s University', tier: 'Match', minCgpa: 3.0, tuitionBdt: '৳7.2L – ৳9.5L / yr', tuitionUsd: '$5,900 – $7,800 / yr', intake: 'Feb / Apr / Sep', scholarship: 'Up to RM 8,000 Merit Award' },
-    { name: 'Asia Pacific University (APU)', tier: 'Safe', minCgpa: 2.65, tuitionBdt: '৳5.2L – ৳6.8L / yr', tuitionUsd: '$4,300 – $5,600 / yr', intake: 'Monthly Intakes', scholarship: '20%–30% Tuition Rebate' }
-  ]
-};
-
-const DOCUMENT_CHECKLIST_ITEMS = [
-  { id: 'transcripts', label: 'Academic transcripts & certificates (SSC / HSC / Bachelors)', weight: 22, note: 'Board attested or apostille ready' },
-  { id: 'passport', label: 'Machine-readable or e-passport, 18+ months validity', weight: 20, note: 'Clear bio-page scan verified' },
-  { id: 'english', label: 'Language proof (IELTS, PTE, Duolingo, TOPIK or MOI)', weight: 18, note: 'Matches target university threshold' },
-  { id: 'sop', label: 'Statement of purpose, study plan & academic CV', weight: 14, note: 'Tailored to chosen degree and intake' },
-  { id: 'bank', label: 'Bank solvency certificate & 6-month sponsor statement', weight: 18, note: 'Meets embassy financial maintenance rules' },
-  { id: 'police', label: 'Police clearance & medical / TB screening', weight: 8, note: 'Required at the visa stage' }
-];
-
 const BUYER_SOLUTIONS = {
   agencies: {
     label: 'Agencies',
     audience: 'for study-abroad agencies',
     icon: GraduationCap,
-    title: 'Stop losing high-intent students to slow WhatsApp replies and messy Excel sheets.',
+    title: 'Stop running admissions from Excel sheets, WhatsApp groups and memory.',
     summary:
-      'Built from real Dhaka consultancy operations. Facebook and WhatsApp inquiries, 096 counselor calls, document checklists and verified leads from Astron’s free Student Portal, all in one place.',
+      'Built from real Dhaka consultancy operations. Every application, intake deadline, DHL shipment, visa date and payment sits on one board, next to your Facebook and WhatsApp inquiries and 096 counselor calls.',
     painPoints: [
-      'Counselors reply hours late to Meta ads while students message five competing agencies.',
-      'Passports, transcripts and bank statements get lost across personal WhatsApp chats.',
-      'No visibility into follow-up speed, installment collections or refund approvals.'
+      'Application status is scattered across Excel, Google Drive and five WhatsApp groups.',
+      'Intake cut-offs, DHL pickups and embassy dates are missed because nobody was reminded.',
+      'Owners can’t see which counselor is behind, or which installments are still unpaid.'
     ],
     outcomes: [
-      { icon: Sparkles, title: 'A feed of verified students', desc: 'Pre-qualified students from the free University Finder arrive with CGPA, budget and a Document Readiness Score already attached.' },
-      { icon: Zap, title: '15-minute counselor response, enforced', desc: 'Leads auto-assign to counselors with WhatsApp and 096 click-to-call. Supervisors are alerted the moment an inquiry sits idle.' },
-      { icon: ShieldCheck, title: 'Audit-ready visa and refund records', desc: 'Per-country document checklists, tuition receipts and a transparent trail for every refund approval.' }
+      { icon: Layers, title: 'Every application on one board', desc: 'Each student, each university, each stage, from documents collected to offer letter to visa granted.' },
+      { icon: Calendar, title: 'Deadlines that remind you first', desc: 'Intake cut-offs, DHL pickups, visa interviews and tuition deposits alert the right counselor 14, 7, 3 and 1 day before.' },
+      { icon: ShieldCheck, title: 'Audit-ready files and payments', desc: 'Per-country document checklists, installment receipts and a clear trail for every refund approval.' }
     ],
     statValue: '3.2×',
     statLabel: 'faster from first inquiry to opened file'
@@ -247,14 +215,186 @@ const BUYER_SOLUTIONS = {
 };
 
 const FAQ_ITEMS = [
-  { q: 'How does the free Student Portal send leads to agencies?', a: 'Students across Bangladesh use Astron’s free University Finder and Document Readiness Checker to check eligibility and prepare their files. When a student chooses to connect with an advisor, their structured profile (target country, CGPA, English / MOI status and readiness score) goes straight into a partner agency’s Astron Admit pipeline.' },
+  { q: 'Can Astron track DHL shipments and application deadlines?', a: 'Yes. Every DHL or courier shipment is logged on the student’s file with its AWB number, pickup cut-off and delivery status, and every intake deadline, visa appointment and payment due date sits on one calendar. Counselors get reminders 14, 7, 3 and 1 day before, and owners see what is overdue at a glance.' },
   { q: 'Do we need our own BTRC licence for 096 calling?', a: 'No. Astron partners with BTRC-licensed IPTSPs. We provision your 096 number, SIP trunks, IVR and browser dialer during onboarding, so your team can make and record calls from day one.' },
   { q: 'Does the AI really understand Bangla and Banglish?', a: 'Yes. It is tuned on Bangladeshi customer conversations: native Bangla script, Romanized Banglish (for example, “vaiya IELTS chara Korea jawa jabe?”) and English, with a clean handoff to a counselor whenever needed.' },
-  { q: 'Can we start with just the inbox and CRM?', a: 'Yes. Start on Starter (৳4,500/mo) for the WhatsApp / Messenger inbox and CRM, then move to Growth whenever you want 096 calling, AI replies and priority Student Portal leads.' },
+  { q: 'Can we start with just the inbox and CRM?', a: 'Yes. Start on Starter (৳4,500/mo) for the WhatsApp / Messenger inbox and CRM, then move to Growth whenever you want 096 calling, AI replies and the deadline board with DHL and visa reminders.' },
   { q: 'How is our data kept separate and secure?', a: 'Every workspace is isolated with PostgreSQL row-level security, encrypted document storage and role-based access. Student records, call recordings and customer lists are never visible to another organization.' }
 ];
 
 const INTEGRATIONS = ['WhatsApp Cloud API', 'Messenger', 'Instagram', 'Pathao', 'Steadfast', 'RedX', 'bKash', 'SSLCommerz', 'Meta CAPI', 'BTRC 096 voice'];
+
+// Sample items for the deadline board (dates are worked out from today, so the demo never goes stale)
+const DEADLINE_ITEMS = [
+  { id: 1, type: 'dhl', student: 'Nusrat Jahan', title: 'DHL pickup: original transcripts to Gachon University', detail: 'AWB 4829 1736 50, pickup cut-off 5:00 PM', days: 0, owner: 'SR' },
+  { id: 2, type: 'application', student: 'Rakib Hossain', title: 'Offer acceptance form not signed', detail: 'Monash University, waiting for student signature', days: -1, owner: 'TA' },
+  { id: 3, type: 'application', student: 'Farhan Sadik', title: 'Hanyang University application closes', detail: 'Spring 2027 intake, 2 documents still missing', days: 2, owner: 'SR' },
+  { id: 4, type: 'visa', student: 'Mehedi Hasan', title: 'Korean Embassy visa interview', detail: 'Gulshan, 10:30 AM, bring bank solvency and passport', days: 3, owner: 'RK' },
+  { id: 5, type: 'payment', student: 'Ayesha Khan', title: 'Tuition deposit due', detail: 'Deakin University, AUD 5,000, receipt to upload', days: 5, owner: 'TA' },
+  { id: 6, type: 'document', student: 'Tanvir Ahmed', title: 'Bank solvency certificate expires', detail: 'Needed for UK CAS, sponsor must renew', days: 6, owner: 'RK' },
+  { id: 7, type: 'dhl', student: 'Sumaiya Akter', title: 'DHL delivered to University of Portsmouth', detail: 'AWB 6610 2245 08, signed by admissions office', days: -2, owner: 'SR', done: true }
+];
+
+const DEADLINE_TYPES = {
+  application: { label: 'Applications', icon: FileText },
+  dhl: { label: 'DHL', icon: Package },
+  visa: { label: 'Visa', icon: Plane },
+  payment: { label: 'Payments', icon: CreditCard },
+  document: { label: 'Documents', icon: FileCheck }
+};
+
+const AGENCY_PAINS = [
+  { icon: Layers, task: 'Application status', before: '“Which stage is Farhan’s Hanyang file at?” gets asked in three WhatsApp groups.', after: 'Every student, every university, one pipeline from documents collected to visa granted.' },
+  { icon: Calendar, task: 'Intake deadlines', before: 'Spring and Fall cut-offs live in one person’s Excel sheet.', after: 'One deadline calendar, with reminders 14, 7, 3 and 1 day before.' },
+  { icon: Package, task: 'DHL shipments', before: 'AWB numbers get lost in chats and pickup cut-offs are missed.', after: 'Each shipment logged on the student’s file with AWB, cut-off reminder and delivery status.' },
+  { icon: MessageSquare, task: 'Chasing documents', before: 'Counselors phone each student about the same missing papers.', after: 'Automatic WhatsApp reminders with each student’s own checklist.' },
+  { icon: Plane, task: 'Visa appointments', before: 'Embassy dates sit on a wall calendar nobody updates.', after: 'Visa calendar with a prep checklist for the student and the counselor.' },
+  { icon: CreditCard, task: 'Payments and refunds', before: 'Installments, tuition deposits and refunds tracked on paper.', after: 'Payment schedule with receipts, due-date alerts and refund approvals.' }
+];
+
+const dayLabel = (days) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+};
+
+const urgency = (item) => {
+  if (item.done) return { text: 'Done', cls: 'bg-[#1FA88E]/10 text-[#13836E]' };
+  if (item.days < 0) return { text: `Overdue ${-item.days} day${item.days === -1 ? '' : 's'}`, cls: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200' };
+  if (item.days === 0) return { text: 'Today', cls: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200' };
+  if (item.days === 1) return { text: 'Tomorrow', cls: 'bg-amber-50 text-amber-800' };
+  return { text: `In ${item.days} days`, cls: 'bg-[#F4F6FA] text-[#5A6478]' };
+};
+
+// The key selling point: one board for every application, DHL shipment, visa date and payment.
+const DeadlineBoard = () => {
+  const [ref, inView] = useInView(0.05);
+  const [filter, setFilter] = useState('all');
+  const [items, setItems] = useState(DEADLINE_ITEMS);
+  const [lastDone, setLastDone] = useState(null);
+
+  const toggle = (id) => {
+    setItems((prev) => prev.map((it) => (it.id === id ? { ...it, done: !it.done } : it)));
+    const it = items.find((x) => x.id === id);
+    setLastDone(it && !it.done ? it : null);
+  };
+
+  const visible = items
+    .filter((it) => filter === 'all' || it.type === filter)
+    .sort((a, b) => Number(!!a.done) - Number(!!b.done) || a.days - b.days);
+  const open = items.filter((it) => !it.done);
+  const overdue = open.filter((it) => it.days < 0).length;
+  const today = open.filter((it) => it.days === 0).length;
+  const week = open.filter((it) => it.days > 0 && it.days <= 7).length;
+  const dhlPicked = !!(items.find((it) => it.id === 1) || {}).done;
+
+  return (
+    <div ref={ref} className={`grid lg:grid-cols-[1fr_340px] rounded-[28px] bg-white ring-1 ring-[#E2E6EE] shadow-[0_40px_80px_-40px_rgba(10,20,48,.25)] overflow-hidden ${inView ? 'ax-in' : ''}`}>
+      <div className="p-5 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="text-[13px] text-[#5A6478]">Deadline board, Dhanmondi branch</div>
+            <div className="ax-display-sm text-[22px]">{dayLabel(0)}</div>
+          </div>
+          <div role="tablist" aria-label="Filter deadlines" className="flex flex-wrap gap-1.5">
+            {[['all', 'All', Layers], ...Object.entries(DEADLINE_TYPES).map(([k, v]) => [k, v.label, v.icon])].map(([k, label, Icon]) => (
+              <button
+                key={k}
+                role="tab"
+                aria-selected={filter === k}
+                onClick={() => setFilter(k)}
+                className={`h-9 px-3.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+                  filter === k ? 'bg-[#0A1430] text-white' : 'bg-[#F4F6FA] text-[#5A6478] hover:text-[#0A1430]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" /> {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <ul className="mt-6 divide-y divide-[#E2E6EE] border-y border-[#E2E6EE]">
+          {visible.map((it, idx) => {
+            const T2 = DEADLINE_TYPES[it.type];
+            const u = urgency(it);
+            return (
+              <li key={`${filter}-${it.id}`} className="ax-drop py-4 flex items-start gap-4" style={{ '--i': idx }}>
+                <button
+                  role="checkbox"
+                  aria-checked={!!it.done}
+                  aria-label={`Mark ${it.title} as done`}
+                  onClick={() => toggle(it.id)}
+                  className={`mt-0.5 w-6 h-6 rounded-lg grid place-items-center shrink-0 transition-colors ${it.done ? 'bg-[#1FA88E] text-white' : 'ring-1 ring-inset ring-[#C9D0DC] hover:ring-[#0A1430]/50'}`}
+                >
+                  {it.done && <Check className="w-4 h-4" />}
+                </button>
+                <span className={`hidden sm:grid w-9 h-9 rounded-xl place-items-center shrink-0 ${it.type === 'dhl' ? 'bg-[#FFCC00]/25 text-[#8A6A00]' : 'bg-[#F4F6FA] text-[#0A1430]'}`}>
+                  <T2.icon className="w-4 h-4" />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className={`text-[15px] font-semibold ${it.done ? 'line-through text-[#5A6478]' : ''}`}>{it.title}</div>
+                  <div className="text-[13px] text-[#5A6478] mt-0.5">{it.student}. {it.detail}</div>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-[12px] font-semibold whitespace-nowrap ${u.cls}`}>{u.text}</span>
+                  <div className="ax-num text-[12px] text-[#5A6478] mt-1 whitespace-nowrap">{dayLabel(it.days)}</div>
+                </div>
+                <span className="hidden sm:grid w-8 h-8 rounded-full bg-[#0A1430] text-white text-[11px] font-semibold place-items-center shrink-0" title="Assigned counselor">{it.owner}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-3 text-[12.5px] text-[#5A6478]">Sample students and shipments. Tick an item to mark it done.</p>
+      </div>
+
+      <aside className="relative bg-[#0A1430] text-white p-6 sm:p-8 flex flex-col gap-6 ax-grain overflow-hidden">
+        <div className="relative grid grid-cols-3 gap-px rounded-2xl overflow-hidden bg-white/[.08]">
+          {[
+            ['Overdue', overdue, overdue ? 'text-rose-300' : 'text-white'],
+            ['Today', today, today ? 'text-[#F0DC9A]' : 'text-white'],
+            ['Next 7 days', week, 'text-white']
+          ].map(([k, v, cls]) => (
+            <div key={k} className="bg-[#0A1430] p-4">
+              <div className="text-[11.5px] text-slate-400">{k}</div>
+              <div className={`ax-num ax-display text-[34px] leading-none mt-1 ${cls}`}>{v}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="relative">
+          <div className="text-[13px] text-slate-400">Reminder sent on WhatsApp</div>
+          <div className="mt-2 px-4 py-3 rounded-2xl rounded-tl-md bg-white/[.06] ring-1 ring-white/10 text-[13.5px] leading-[1.55] text-slate-200">
+            Farhan, your Hanyang application closes on {dayLabel(2)}. Please send your IELTS certificate and bank solvency today.
+          </div>
+        </div>
+
+        <div className="relative">
+          <div className="text-[13px] text-slate-400">DHL tracking</div>
+          <div className="mt-2 space-y-2.5 text-[13px]">
+            {[
+              ['Booked, AWB 4829 1736 50', true],
+              [dhlPicked ? 'Picked up by DHL, on the way to Korea' : 'Pickup today before 5:00 PM', dhlPicked],
+              ['Delivered to Gachon admissions', false]
+            ].map(([t, on]) => (
+              <div key={t} className="flex items-center gap-2.5">
+                <span className={`w-2 h-2 rounded-full ${on ? 'bg-[#1FA88E]' : 'bg-white/20'}`} />
+                <span className={on ? 'text-white' : 'text-slate-400'}>{t}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative mt-auto text-[13px] min-h-[40px]" aria-live="polite">
+          {lastDone ? (
+            <span key={lastDone.id} className="ax-arrive inline-flex items-center gap-2 text-[#7FE0CB]"><Check className="w-4 h-4" /> Done. {lastDone.student}’s file updated and the owner notified.</span>
+          ) : (
+            <span className="text-slate-400">Owners see this board for every branch and counselor.</span>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+};
 
 const ROLE_TABS = [
   { id: 'agencies', label: 'Agency' },
@@ -264,9 +404,8 @@ const ROLE_TABS = [
 
 // The three hero films made with HyperFrames. Put the MP4s in /public/videos/ (or change these paths).
 const HERO_VIDEOS = [
-  { id: 'agency', label: 'Agencies', title: 'The live lead', desc: 'A portal lead answered inside the 15-minute window.', src: '/videos/astron-hero-agency.mp4', role: 'agencies', icon: GraduationCap },
-  { id: 'store', label: 'Online stores', title: 'Every channel, one inbox', desc: 'WhatsApp, Messenger and 096 calls, answered by Bangla AI.', src: '/videos/astron-hero-store.mp4', role: 'smes', icon: MessageSquare },
-  { id: 'student', label: 'Students', title: 'Find your university, free', desc: 'CGPA to shortlist to a 94% readiness score.', src: '/videos/astron-hero-student.mp4', role: 'agencies', icon: Search }
+  { id: 'agency', label: 'Agencies', title: 'The live lead', desc: 'A new inquiry answered inside the 15-minute window.', src: '/videos/astron-hero-agency.mp4', role: 'agencies', icon: GraduationCap },
+  { id: 'store', label: 'Businesses', title: 'Every channel, one inbox', desc: 'WhatsApp, Messenger and 096 calls, answered by Bangla AI.', src: '/videos/astron-hero-store.mp4', role: 'smes', icon: MessageSquare },
 ];
 
 // One screen, three tabs. Plays muted, advances when a film ends, has a pause control,
@@ -353,7 +492,7 @@ const HeroVideoStage = ({ onExplore }) => {
         </div>
       </div>
 
-      <div role="tablist" aria-label="Choose a film" className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+      <div role="tablist" aria-label="Choose a film" className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
         {HERO_VIDEOS.map((item, i) => {
           const on = i === active;
           return (
@@ -517,29 +656,6 @@ const btnOutline = `${btnBase} text-[#0A1430] ring-1 ring-inset ring-[#0A1430]/1
 
 const fieldDark =
   'w-full h-11 px-3.5 rounded-xl bg-white/[.04] ring-1 ring-inset ring-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-[#D4AF37]/70 transition';
-const fieldLight =
-  'w-full h-11 px-3.5 rounded-xl bg-white ring-1 ring-inset ring-[#E2E6EE] text-sm font-medium text-[#0A1430] focus:outline-none focus:ring-[#0A1430]/50 transition';
-
-const TIER_STYLE = {
-  Reach: 'bg-amber-50 text-amber-800 ring-amber-200',
-  Match: 'bg-indigo-50 text-indigo-800 ring-indigo-200',
-  Safe: 'bg-emerald-50 text-emerald-800 ring-emerald-200'
-};
-
-const ScoreRing = ({ value }) => {
-  const r = 52;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 120 120" className="w-36 h-36 -rotate-90" aria-hidden="true">
-      <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="8" />
-      <circle
-        cx="60" cy="60" r={r} fill="none" stroke={T.gold} strokeWidth="8" strokeLinecap="round"
-        strokeDasharray={c} strokeDashoffset={c - (c * value) / 100}
-        style={{ transition: 'stroke-dashoffset .6s cubic-bezier(.2,.7,.1,1)' }}
-      />
-    </svg>
-  );
-};
 
 /* =============================================================================
    APP
@@ -555,34 +671,6 @@ export default function App() {
   const [heroRole, setHeroRole] = useState('agencies');
   const [heroActionDone, setHeroActionDone] = useState(false);
   const [slaSeconds, setSlaSeconds] = useState(252);
-
-  const [portalTab, setPortalTab] = useState('finder');
-  const [studentDest, setStudentDest] = useState('South Korea');
-  const [studentDegree, setStudentDegree] = useState('Bachelors');
-  const [studentCgpa, setStudentCgpa] = useState(3.45);
-  const [studentEnglish, setStudentEnglish] = useState('IELTS 6.5 / TOPIK 4');
-  const [checkedDocs, setCheckedDocs] = useState({ transcripts: true, passport: true, english: true, sop: false, bank: true, police: false });
-  const [profileSentPreview, setProfileSentPreview] = useState(false);
-  const [portalRef, portalIn] = useInView(0.2);
-  const cgpaTouched = useRef(false);
-
-  // When the portal first scrolls into view, slide the CGPA from 2.50 to 3.45 (as in the Students film)
-  useEffect(() => {
-    if (!portalIn || cgpaTouched.current) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let raf;
-    const start = performance.now();
-    setStudentCgpa(2.5);
-    const tick = (now) => {
-      if (cgpaTouched.current) return;
-      const t = Math.min(1, (now - start) / 1600);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setStudentCgpa(Math.round((2.5 + 0.95 * eased) * 20) / 20);
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [portalIn]);
 
   const [solutionTab, setSolutionTab] = useState('agencies');
   const [billingCycle, setBillingCycle] = useState('monthly');
@@ -630,13 +718,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const readinessScore = DOCUMENT_CHECKLIST_ITEMS.reduce((total, item) => (checkedDocs[item.id] ? total + item.weight : total), 0);
-
-  const toggleDocItem = (id) => {
-    setProfileSentPreview(false);
-    setCheckedDocs((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
   const scrollToSection = (id) => {
     setMobileMenuOpen(false);
     const el = document.getElementById(id);
@@ -663,10 +744,9 @@ export default function App() {
 
   const sla = `${String(Math.floor(slaSeconds / 60)).padStart(2, '0')}:${String(slaSeconds % 60).padStart(2, '0')}`;
   const sol = BUYER_SOLUTIONS[solutionTab];
-  const cgpaPct = ((studentCgpa - 2.5) / 1.5) * 100;
 
   const navLinks = [
-    { id: 'student-portal', label: 'Student Portal' },
+    { id: 'deadlines', label: 'Deadlines' },
     { id: 'solutions', label: 'Solutions' },
     { id: 'capabilities', label: 'Platform' },
     { id: 'pricing', label: 'Pricing' },
@@ -701,8 +781,8 @@ export default function App() {
           </div>
 
           <div className="hidden sm:flex items-center gap-2 lg:ml-0 ml-auto">
-            <button onClick={() => scrollToSection('student-portal')} className="hidden md:block px-4 h-10 rounded-full text-[14px] text-slate-200 hover:bg-white/[.06] transition-colors">
-              Try the portal
+            <button onClick={() => scrollToSection('pricing')} className="hidden md:block px-4 h-10 rounded-full text-[14px] text-slate-200 hover:bg-white/[.06] transition-colors">
+              See pricing
             </button>
             <button onClick={() => openDemoWithContext()} className={`${btnGold} h-11 px-5 text-[14px]`}>
               Book a demo
@@ -772,15 +852,15 @@ export default function App() {
         <div className="relative min-h-[100svh] max-w-[1240px] mx-auto px-5 sm:px-8 pt-36 sm:pt-40 pb-16 flex flex-col items-center text-center">
           {/* badge */}
           <button
-            onClick={() => scrollToSection('student-portal')}
+            onClick={() => scrollToSection('deadlines')}
             className="ax-rise group inline-flex items-center gap-3 pl-1.5 pr-4 h-9 rounded-full border border-white/[.12] bg-white/[.03] text-[13px] text-slate-300 hover:border-[#D4AF37]/50 transition-colors"
             style={{ animationDelay: '.05s' }}
           >
             <span className="px-2.5 h-6 inline-flex items-center rounded-full bg-[#D4AF37] text-[#0A1430] text-[12px] font-semibold">New</span>
-            <span className="hidden sm:inline">Free Student Portal is live for Bangladeshi students</span>
-            <span className="sm:hidden">Free Student Portal is live</span>
+            <span className="hidden sm:inline">Deadline board for applications, DHL and visa dates</span>
+            <span className="sm:hidden">Deadline board is live</span>
             <span className="inline-flex items-center gap-1 text-white">
-              Try it <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              See it <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
             </span>
           </button>
 
@@ -788,11 +868,11 @@ export default function App() {
             className="ax-display ax-rise mt-8 max-w-[1000px] text-[42px] leading-[1.03] sm:text-[64px] lg:text-[80px] font-[650] bg-gradient-to-b from-white via-white to-slate-400 bg-clip-text text-transparent pb-2"
             style={{ animationDelay: '.15s' }}
           >
-            Every inquiry, call and application, turned into revenue you can measure.
+            Never miss an application, DHL cut-off or visa date again.
           </h1>
 
           <p className="ax-rise mt-6 max-w-[640px] text-[17px] sm:text-[19px] leading-[1.6] text-slate-400" style={{ animationDelay: '.25s' }}>
-            WhatsApp, Messenger, 096 cloud calling, Bangla AI and your admissions or order pipeline in one calm workspace, built in Dhaka.
+            The workspace for study-abroad agencies, universities and growing businesses. Applications, deadlines, documents, WhatsApp and 096 calls in one place, built in Dhaka.
           </p>
 
           <div className="ax-rise mt-9 flex flex-wrap justify-center gap-3" style={{ animationDelay: '.35s' }}>
@@ -887,14 +967,14 @@ export default function App() {
                                 <div className="text-[12.5px] text-slate-400">BSc Computer Science, Fall 2027</div>
                               </div>
                             </div>
-                            <span className="shrink-0 px-2.5 h-6 inline-flex items-center rounded-full bg-[#D4AF37]/15 text-[#F0DC9A] text-[11.5px] font-medium">New from portal</span>
+                            <span className="shrink-0 px-2.5 h-6 inline-flex items-center rounded-full bg-[#D4AF37]/15 text-[#F0DC9A] text-[11.5px] font-medium">New from Facebook ad</span>
                           </div>
 
                           <dl className="mt-6 grid grid-cols-3 gap-px rounded-xl overflow-hidden bg-white/[.06]">
                             {[
                               ['CGPA', '3.68'],
                               ['IELTS', '6.5'],
-                              ['Readiness', '94%']
+                              ['Documents', '6 / 8']
                             ].map(([k, v]) => (
                               <div key={k} className="bg-[#0B1533] px-3 py-3">
                                 <dt className="text-[11px] text-slate-500">{k}</dt>
@@ -931,7 +1011,7 @@ export default function App() {
                             <div className="mt-3 text-[12px] text-slate-500">Assigned to Sadia Rahman. Supervisor alerted at 0:00.</div>
                           </div>
                           <div className="rounded-2xl ring-1 ring-white/10 p-5 text-[12.5px] text-slate-400 space-y-2.5">
-                            {['Lead captured from University Finder', 'Profile matched to your Korea desk', heroActionDone ? 'Contacted, call auto-logged' : 'Waiting for first contact'].map((s, i) => (
+                            {['Inquiry captured from Facebook ad', 'Profile matched to your Korea desk', heroActionDone ? 'Contacted, call auto-logged' : 'Waiting for first contact'].map((s, i) => (
                               <div key={s} className="flex items-center gap-2.5">
                                 <span className={`w-1.5 h-1.5 rounded-full ${i < 2 || heroActionDone ? 'bg-[#1FA88E]' : 'bg-white/20'}`} />
                                 {s}
@@ -1043,192 +1123,38 @@ export default function App() {
       </section>
 
       {/* ===================================================================
-          STUDENT PORTAL
+          AGENCY DAY-TO-DAY — deadline board (the key selling point)
       =================================================================== */}
-      <section id="student-portal" className="py-24 lg:py-32 scroll-mt-16">
+      <section id="deadlines" className="py-24 lg:py-32 scroll-mt-16">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
           <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-20 items-end">
-            <Reveal className="ax-display text-[38px] sm:text-[54px] leading-[1.04] font-[620]" text="A free portal for students. A steady stream of ready applicants for you." />
+            <Reveal className="ax-display text-[38px] sm:text-[54px] leading-[1.04] font-[620]" text="Your agency runs on deadlines. Astron makes sure none of them slip." />
             <p className="text-[17px] leading-[1.65] text-[#5A6478] max-w-[520px]">
-              Students shortlist universities abroad and check their documents at no cost. When they ask for help, partner agencies and universities receive the full profile, already scored, inside Astron. Try both tools below.
+              Application cut-offs, DHL pickups for original documents, embassy interviews, tuition deposits. Today they live in Excel sheets, WhatsApp groups and someone’s memory. Astron puts them on one board and reminds the right counselor before anything is late.
             </p>
           </div>
 
-          <div ref={portalRef} className={`mt-14 rounded-[28px] bg-white ring-1 ring-[#E2E6EE] shadow-[0_40px_80px_-40px_rgba(10,20,48,.25)] overflow-hidden ${portalIn ? 'ax-in' : ''}`}>
-            <div className="px-5 sm:px-8 pt-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E6EE]">
-              <div role="tablist" className="flex gap-6 -mb-px">
-                {[
-                  { id: 'finder', label: 'University Finder', short: 'Finder', icon: Search },
-                  { id: 'checker', label: 'Document Readiness', short: 'Documents', icon: FileCheck }
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    role="tab"
-                    aria-selected={portalTab === t.id}
-                    onClick={() => setPortalTab(t.id)}
-                    className={`pb-4 inline-flex items-center gap-2 whitespace-nowrap text-[15px] font-medium border-b-2 transition-colors ${
-                      portalTab === t.id ? 'border-[#0A1430] text-[#0A1430]' : 'border-transparent text-[#5A6478] hover:text-[#0A1430]'
-                    }`}
-                  >
-                    <t.icon className="w-4 h-4" />
-                    <span className="sm:hidden">{t.short}</span>
-                    <span className="hidden sm:inline">{t.label}</span>
-                    {t.id === 'checker' && <span className="ax-num text-[12px] px-2 py-0.5 rounded-full bg-[#F4F6FA]">{readinessScore}%</span>}
-                  </button>
-                ))}
+          <div className="mt-14">
+            <DeadlineBoard />
+          </div>
+
+          <div className="mt-20">
+            <h3 className="ax-display-sm text-[26px] sm:text-[30px]">What changes for your counselors</h3>
+            <div className="mt-8 rounded-[24px] bg-white ring-1 ring-[#E2E6EE] overflow-hidden">
+              <div className="hidden md:grid grid-cols-[200px_1fr_1fr] px-7 py-4 border-b border-[#E2E6EE] text-[13px] text-[#5A6478]">
+                <span>Daily task</span><span>Today</span><span>With Astron</span>
               </div>
-              <span className="hidden sm:block pb-4 text-[13px] text-[#5A6478]">Free for students, always</span>
+              {AGENCY_PAINS.map((p) => (
+                <div key={p.task} className="grid md:grid-cols-[200px_1fr_1fr] gap-2 md:gap-6 px-5 sm:px-7 py-5 border-b last:border-b-0 border-[#E2E6EE]">
+                  <div className="flex items-center gap-2.5 font-semibold text-[15px]">
+                    <span className="w-8 h-8 rounded-xl bg-[#F4F6FA] grid place-items-center text-[#0A1430] shrink-0"><p.icon className="w-4 h-4" /></span>
+                    {p.task}
+                  </div>
+                  <p className="text-[14.5px] leading-[1.6] text-[#5A6478] flex gap-2"><X className="w-4 h-4 mt-0.5 shrink-0 text-rose-400" />{p.before}</p>
+                  <p className="text-[14.5px] leading-[1.6] text-[#0A1430] flex gap-2"><Check className="w-4 h-4 mt-0.5 shrink-0 text-[#13836E]" />{p.after}</p>
+                </div>
+              ))}
             </div>
-
-            {/* FINDER */}
-            {portalTab === 'finder' && (
-              <div className="grid lg:grid-cols-[380px_1fr]">
-                <div className="p-6 sm:p-8 bg-[#F4F6FA]/60 lg:border-r border-[#E2E6EE] space-y-6">
-                  <div>
-                    <label htmlFor="dest" className="block text-[13px] text-[#5A6478] mb-2">Where do you want to study?</label>
-                    <select id="dest" value={studentDest} onChange={(e) => setStudentDest(e.target.value)} className={fieldLight}>
-                      {Object.keys(UNIVERSITY_DATABASE).map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                  </div>
-                  <div className="grid grid-cols-[1fr_1.3fr] gap-3">
-                    <div>
-                      <label htmlFor="deg" className="block text-[13px] text-[#5A6478] mb-2">Degree</label>
-                      <select id="deg" value={studentDegree} onChange={(e) => setStudentDegree(e.target.value)} className={fieldLight}>
-                        <option value="Bachelors">Bachelors</option>
-                        <option value="Masters">Masters / MBA</option>
-                        <option value="Language / Pathway">Language / Foundation</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="eng" className="block text-[13px] text-[#5A6478] mb-2">Language test</label>
-                      <select id="eng" value={studentEnglish} onChange={(e) => setStudentEnglish(e.target.value)} className={fieldLight}>
-                        <option value="IELTS 6.5 / TOPIK 4">IELTS 6.5 / TOPIK 4</option>
-                        <option value="IELTS 6.0 / PTE 55">IELTS 6.0 / PTE 55</option>
-                        <option value="MOI Certificate">MOI certificate</option>
-                        <option value="Test Pending">Test pending</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex items-baseline justify-between mb-3">
-                      <label htmlFor="cgpa" className="text-[13px] text-[#5A6478]">Your CGPA</label>
-                      <span className="ax-num ax-display-sm text-[26px] text-[#0A1430]">{studentCgpa.toFixed(2)}<span className="text-[14px] text-[#5A6478]"> / 4.00</span></span>
-                    </div>
-                    <input
-                      id="cgpa" type="range" min="2.50" max="4.00" step="0.05" value={studentCgpa}
-                      onChange={(e) => { cgpaTouched.current = true; setStudentCgpa(parseFloat(e.target.value)); }}
-                      className="ax-range w-full" style={{ '--p': `${cgpaPct}%` }}
-                    />
-                    <div className="ax-num flex justify-between text-[11.5px] text-[#5A6478] mt-2"><span>2.50</span><span>3.25</span><span>4.00</span></div>
-                  </div>
-                  <button onClick={() => setPortalTab('checker')} className={`${btnInk} w-full h-12 text-[14px]`}>
-                    Check my documents next
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="p-6 sm:p-8">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="ax-display-sm text-[22px]">Your matches in {studentDest}</h3>
-                    <p className="text-[13px] text-[#5A6478]">{studentDegree}, CGPA {studentCgpa.toFixed(2)}, {studentEnglish}</p>
-                  </div>
-                  <ul className="mt-6 divide-y divide-[#E2E6EE] border-y border-[#E2E6EE]">
-                    {UNIVERSITY_DATABASE[studentDest].map((uni, idx) => {
-                      const eligible = studentCgpa >= uni.minCgpa;
-                      return (
-                        <li key={`${studentDest}-${uni.name}`} className="ax-drop py-5 grid sm:grid-cols-[1fr_auto] gap-3 sm:gap-8" style={{ '--i': idx }}>
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2.5">
-                              <h4 className="text-[16px] font-semibold">{uni.name}</h4>
-                              <span className={`ax-sticker px-2.5 h-6 items-center rounded-md text-[12px] font-semibold ring-1 ring-inset ${TIER_STYLE[uni.tier]}`} style={{ '--i': idx }}>{uni.tier}</span>
-                            </div>
-                            <div className="mt-1.5 text-[13px] text-[#5A6478]">
-                              {uni.intake}. <span className="text-[#0A1430]">{uni.scholarship}</span>
-                            </div>
-                            <div className={`mt-2 text-[13px] inline-flex items-center gap-1.5 ${eligible ? 'text-[#13836E]' : 'text-amber-700'}`}>
-                              {eligible ? <CheckCircle2 className="w-3.5 h-3.5" /> : <span className="w-3.5 h-3.5 rounded-full ring-1 ring-current" />}
-                              {eligible ? `Meets the ${uni.minCgpa.toFixed(2)} minimum CGPA` : `Needs ${uni.minCgpa.toFixed(2)} CGPA, consider a pathway`}
-                            </div>
-                          </div>
-                          <div className="sm:text-right">
-                            <div className="ax-num text-[15px] font-semibold">{uni.tuitionBdt}</div>
-                            <div className="ax-num text-[12.5px] text-[#5A6478]">{uni.tuitionUsd}</div>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <p className="mt-4 text-[12.5px] text-[#5A6478]">Guidance based on typical admission thresholds. The university makes the final decision.</p>
-                </div>
-              </div>
-            )}
-
-            {/* CHECKER */}
-            {portalTab === 'checker' && (
-              <div className="grid lg:grid-cols-[1fr_400px]">
-                <div className="p-6 sm:p-8">
-                  <h3 className="ax-display-sm text-[22px]">Documents for {studentDest}, {studentDegree}</h3>
-                  <p className="text-[13.5px] text-[#5A6478] mt-1">Tick what you already have. Your score updates instantly.</p>
-                  <div className="mt-6 space-y-2">
-                    {DOCUMENT_CHECKLIST_ITEMS.map((doc) => {
-                      const on = !!checkedDocs[doc.id];
-                      return (
-                        <button
-                          key={doc.id} type="button" role="checkbox" aria-checked={on}
-                          onClick={() => toggleDocItem(doc.id)}
-                          className={`w-full text-left px-4 py-3.5 rounded-2xl flex items-center gap-4 ring-1 ring-inset transition-colors ${
-                            on ? 'bg-[#1FA88E]/[.06] ring-[#1FA88E]/30' : 'bg-white ring-[#E2E6EE] hover:ring-[#0A1430]/25'
-                          }`}
-                        >
-                          <span className={`w-6 h-6 rounded-lg grid place-items-center shrink-0 transition-colors ${on ? 'bg-[#1FA88E] text-white' : 'ring-1 ring-inset ring-[#C9D0DC]'}`}>
-                            {on && <Check className="w-4 h-4" />}
-                          </span>
-                          <span className="flex-1 min-w-0">
-                            <span className="block text-[14.5px] font-medium">{doc.label}</span>
-                            <span className="block text-[12.5px] text-[#5A6478] mt-0.5">{doc.note}</span>
-                          </span>
-                          <span className="ax-num text-[13px] text-[#5A6478] shrink-0">+{doc.weight}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="relative bg-[#0A1430] text-white p-6 sm:p-8 flex flex-col ax-grain overflow-hidden">
-                  <div className="relative flex items-center gap-6">
-                    <div className="relative">
-                      <ScoreRing value={readinessScore} />
-                      <div className="absolute inset-0 grid place-items-center">
-                        <span className="ax-num ax-display text-[40px]">{readinessScore}<span className="text-[18px] text-slate-400">%</span></span>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[13px] text-slate-400">Readiness</div>
-                      <div className={`ax-display-sm text-[22px] mt-1 ${readinessScore >= 80 ? 'text-[#7FE0CB]' : 'text-[#F0DC9A]'}`}>
-                        {readinessScore >= 80 ? 'Ready to apply' : 'A few documents to go'}
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="relative mt-8 text-[14px] leading-[1.65] text-slate-300">
-                    When a student asks for help, Astron sends their {studentDest} shortlist, CGPA {studentCgpa.toFixed(2)} and {readinessScore}% readiness score straight to a verified partner agency’s queue.
-                  </p>
-
-                  <div className="relative mt-auto pt-8 space-y-3">
-                    <button onClick={() => setProfileSentPreview(true)} className={`${profileSentPreview ? `${btnBase} bg-[#1FA88E]/20 text-[#7FE0CB]` : btnGold} w-full h-12 text-[14px]`}>
-                      {profileSentPreview ? <><Check className="w-4 h-4" />Sent to partner agency</> : 'Preview the agency handoff'}
-                    </button>
-                    {profileSentPreview && (
-                      <p className="ax-arrive text-[13px] text-slate-300 text-center">
-                        Run an agency?{' '}
-                        <button onClick={() => openDemoWithContext()} className="text-white underline underline-offset-4 decoration-[#D4AF37]">Book a demo</button>{' '}
-                        to receive leads like this.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </section>
@@ -1409,7 +1335,7 @@ export default function App() {
               },
               {
                 name: 'Growth', for: 'Agencies and scaling teams', price: 11500, setup: '+ ৳15,000 onboarding, IVR and CRM migration', featured: true,
-                features: ['Up to 10 seats with supervisor KPI views', '096 call center, browser dialer and recording', 'Priority Student Portal leads', 'Bangla and Banglish AI replies with human handoff', 'Meta Conversions API, SSLCommerz and bKash links'],
+                features: ['Up to 10 seats with supervisor KPI views', '096 call center, browser dialer and recording', 'Deadline board with DHL, visa and payment reminders', 'Bangla and Banglish AI replies with human handoff', 'Meta Conversions API, SSLCommerz and bKash links'],
                 cta: 'Book a Growth demo', onClick: () => openDemoWithContext(`Growth / Agency Pro (${formatPlanPrice(11500)}/mo)`, 'Study-Abroad Agency')
               },
               {
@@ -1505,12 +1431,12 @@ export default function App() {
           <div className="relative grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
             <Reveal className="ax-display text-[40px] sm:text-[64px] leading-[1.02] font-[640]" text="See your own inquiries, calls and admissions in one place." />
             <div>
-              <p className="text-[16px] leading-[1.65] text-slate-300">A 15-minute walkthrough tailored to your agency, university or business. Or try the free Student Portal right now.</p>
+              <p className="text-[16px] leading-[1.65] text-slate-300">A 15-minute walkthrough tailored to your agency, university or business, using your own deadlines and intakes.</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <button onClick={() => openDemoWithContext()} className={`${btnGold} h-[52px] px-7 text-[15px]`}>
                   <Calendar className="w-4 h-4" /> Book a 15-minute demo
                 </button>
-                <button onClick={() => scrollToSection('student-portal')} className={`${btnGhostDark} h-[52px] px-6 text-[15px]`}>Open the portal</button>
+                <button onClick={() => scrollToSection('deadlines')} className={`${btnGhostDark} h-[52px] px-6 text-[15px]`}>See the deadline board</button>
               </div>
             </div>
           </div>
@@ -1525,7 +1451,7 @@ export default function App() {
           <div className="grid md:grid-cols-[1.4fr_1fr_1fr] gap-10 pb-12 border-b border-[#E2E6EE]">
             <div>
               <AstronLogo darkText size="sm" />
-              <p className="mt-4 max-w-[340px] leading-[1.65]">Messaging, 096 cloud calling, admissions CRM and a free student discovery portal. Built in Dhaka, Bangladesh.</p>
+              <p className="mt-4 max-w-[340px] leading-[1.65]">Applications, deadlines, DHL tracking, messaging and 096 cloud calling for agencies, universities and businesses. Built in Dhaka, Bangladesh.</p>
               <div className="mt-5 flex flex-wrap gap-2 text-[12.5px]">
                 <span className="px-3 h-7 inline-flex items-center rounded-full ring-1 ring-[#E2E6EE]">Meta Cloud API</span>
                 <span className="px-3 h-7 inline-flex items-center rounded-full ring-1 ring-[#E2E6EE]">BTRC-licensed IPTSP partner</span>
@@ -1535,7 +1461,7 @@ export default function App() {
               <div className="text-[#0A1430] font-medium">Products</div>
               <button onClick={() => scrollToSection('solutions')} className="block hover:text-[#0A1430]">Astron Admit, for agencies and universities</button>
               <button onClick={() => scrollToSection('solutions')} className="block hover:text-[#0A1430]">Astron Comm, for stores, clinics and SMEs</button>
-              <button onClick={() => scrollToSection('student-portal')} className="block hover:text-[#0A1430]">Free Student Portal</button>
+              <button onClick={() => scrollToSection('deadlines')} className="block hover:text-[#0A1430]">Deadline board, for applications, DHL and visas</button>
             </div>
             <div className="space-y-3">
               <div className="text-[#0A1430] font-medium">Dhaka office</div>
@@ -1649,12 +1575,12 @@ export default function App() {
               {(legalModal === 'privacy'
                 ? [
                     ['Tenant isolation', 'Every agency, university and SME workspace is isolated with PostgreSQL row-level security. Student files, call recordings and conversations belong only to your organization.'],
-                    ['Student Portal consent', 'Students using the University Finder and Document Readiness Checker control their profile. It is shared with a partner agency only when the student asks for a consultation.'],
+                    ['Student documents', 'Passports, transcripts and bank statements uploaded to a workspace are encrypted and visible only to that agency’s permitted staff.'],
                     ['Official APIs and telecom', 'WhatsApp Business Cloud API, Messenger, Instagram and 096 IPTSP telephony integrations follow Meta Platform Policies and BTRC regulations.']
                   ]
                 : [
                     ['Service scope', 'Astron provides cloud communication, workflow automation and admissions / order CRM software on monthly or annual plans.'],
-                    ['Student Portal guidance', 'University shortlists and readiness scores are guidance only, not a guarantee of admission or a visa.'],
+                    ['Reminders', 'Deadline, DHL and visa reminders help teams stay on time. Agencies remain responsible for meeting university and embassy deadlines.'],
                     ['Usage billing', 'Outgoing 096 minutes, masking SMS and Meta WhatsApp conversation charges are billed on actual monthly usage.']
                   ]
               ).map(([h, b]) => (
