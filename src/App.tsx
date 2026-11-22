@@ -1080,14 +1080,26 @@ const AUTOMATION_TOOLS = [
 ];
 const AUTOMATION_DEMOS = { visa: VisaAutopilot, uni: UniversityAutopilot, swift: SwiftRenamerDemo, pdf: BatchPdfDemo };
 
-// Integration tiles (generic icons, no third-party logos)
+// Integration tiles. Put each brand's official logo in /public/logos/ (file names below);
+// until a file is there, the tile shows a simple icon instead.
+const TileMark = ({ tile }) => {
+  const [failed, setFailed] = useState(false);
+  if (tile.logo && !failed) {
+    return <img src={`/logos/${tile.logo}`} alt="" className="w-12 h-12 object-contain" onError={() => setFailed(true)} />;
+  }
+  return (
+    <span className="w-14 h-14 rounded-2xl grid place-items-center" style={{ background: `${tile.color}18` }}>
+      <tile.icon className="w-7 h-7" style={{ color: tile.color }} />
+    </span>
+  );
+};
 const TOOL_TILES = [
-  { name: 'Excel and Google Sheets', desc: 'Student rows feed the visa and university form autopilots.', icon: Layers, color: '#1FA88E' },
-  { name: 'WhatsApp', desc: 'Inquiries and automatic document reminders to students.', icon: MessageSquare, color: '#25A35A' },
+  { name: 'Excel and Google Sheets', logo: 'excel.svg', desc: 'Student rows feed the visa and university form autopilots.', icon: Layers, color: '#1FA88E' },
+  { name: 'WhatsApp', logo: 'whatsapp.svg', desc: 'Inquiries and automatic document reminders to students.', icon: MessageSquare, color: '#25A35A' },
   { name: '096 cloud calls', desc: 'Browser dialer with recording, through a BTRC-licensed partner.', icon: PhoneCall, color: '#D9251C' },
-  { name: 'DHL', desc: 'AWB numbers, pickup cut-offs and delivery status on each student file.', icon: Package, color: '#E3B53C' },
-  { name: 'Messenger', desc: 'Facebook ad inquiries land in the same inbox as WhatsApp.', icon: MessageSquare, color: '#5227EB' },
-  { name: 'bKash and SSLCommerz', desc: 'Payment links and receipts recorded against each installment.', icon: CreditCard, color: '#E5689F' },
+  { name: 'DHL', logo: 'dhl.svg', desc: 'AWB numbers, pickup cut-offs and delivery status on each student file.', icon: Package, color: '#E3B53C' },
+  { name: 'Messenger', logo: 'messenger.svg', desc: 'Facebook ad inquiries land in the same inbox as WhatsApp.', icon: MessageSquare, color: '#5227EB' },
+  { name: 'bKash and SSLCommerz', logo: 'bkash.svg', desc: 'Payment links and receipts recorded against each installment.', icon: CreditCard, color: '#E5689F' },
   { name: 'Bank SWIFT copies', desc: 'MTB, BRAC Bank and City Bank copies renamed to student name and passport.', icon: FileText, color: '#30A4D3' }
 ];
 
@@ -1106,116 +1118,221 @@ const ROLE_TABS = [
   { id: 'smes', label: 'Online store' }
 ];
 
-// The three hero films made with HyperFrames. Put the MP4s in /public/videos/ (or change these paths).
-const HERO_VIDEOS = [
-  { id: 'agency', label: 'Agencies', title: 'The live lead', desc: 'A new inquiry answered inside the 15-minute window.', src: '/videos/astron-hero-agency.mp4', role: 'agencies', icon: GraduationCap },
-  { id: 'store', label: 'Businesses', title: 'Every channel, one inbox', desc: 'WhatsApp, Messenger and 096 calls, answered by Bangla AI.', src: '/videos/astron-hero-store.mp4', role: 'smes', icon: MessageSquare },
-];
+// ---------------------------------------------------------------------------
+// Two short "films" rebuilt as live animations in the white theme (no video files).
+// Each runs on a 12-second clock that the stage controls, so pause and tabs work.
+// ---------------------------------------------------------------------------
+const FILM_MS = 12000;
+const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+const fade = (t, a, b = a + 0.6) => ease((t - a) / (b - a));
 
-// One screen, three tabs. Plays muted, advances when a film ends, has a pause control,
-// and does not autoplay for people who ask their device to reduce motion.
-const HeroVideoStage = ({ onExplore }) => {
-  const videoRef = useRef(null);
-  const [active, setActive] = useState(0);
-  const [progress, setProgress] = useState(0);
-  const [failed, setFailed] = useState({});
-  const [playing, setPlaying] = useState(() =>
-    typeof window === 'undefined' || !window.matchMedia ? true : !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-  const v = HERO_VIDEOS[active];
-
-  // When a film is missing, advance on a 6-second timer so the tabs still move
-  useEffect(() => {
-    if (!failed[v.id] || !playing) return;
-    const start = performance.now();
-    const t = setInterval(() => {
-      const p = Math.min(1, (performance.now() - start) / 6000);
-      setProgress(p);
-      if (p >= 1) setActive((i) => (i + 1) % HERO_VIDEOS.length);
-    }, 100);
-    return () => clearInterval(t);
-  }, [failed, active, playing]);
-
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-    setProgress(0);
-    el.currentTime = 0;
-    if (playing) el.play().catch((err) => { if (err && err.name === 'NotAllowedError') setPlaying(false); });
-  }, [active]);
-
-  const togglePlay = () => {
-    const el = videoRef.current;
-    if (!el) return;
-    if (el.paused) { el.play().catch(() => {}); setPlaying(true); }
-    else { el.pause(); setPlaying(false); }
-  };
-
+const LeadFilm = ({ t }) => {
+  const phase2 = t >= 3;
+  const met = t >= 6.6;
+  const outro = t >= 9.2;
+  const secs = Math.max(0, 251 - Math.floor(Math.max(0, t - 3) * 18));
+  const clock = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  const pressed = t >= 6.2 && t < 6.6;
   return (
-    <div>
-      <div className="relative rounded-[28px] p-[1px] bg-black/[.06] shadow-[0_40px_100px_-40px_rgba(0,0,0,.35)]">
-        <div className="relative rounded-[27px] overflow-hidden bg-[#0B1533] aspect-video">
-          <video
-            key={v.id}
-            ref={videoRef}
-            src={v.src}
-            className="absolute inset-0 w-full h-full object-cover"
-            muted
-            playsInline
-            autoPlay={playing}
-            preload="auto"
-            aria-label={`${v.title}: ${v.desc}`}
-            onTimeUpdate={(e) => { const el = e.currentTarget; if (el.duration) setProgress(el.currentTime / el.duration); }}
-            onEnded={() => setActive((i) => (i + 1) % HERO_VIDEOS.length)}
-            onError={() => setFailed((f) => ({ ...f, [v.id]: true }))}
-          />
-          {failed[v.id] && (
-            <div className="absolute inset-0 grid place-items-center text-center px-6" style={{ background: 'radial-gradient(60% 60% at 50% 40%, rgba(212,175,55,.18), transparent 70%), #0B1533' }}>
-              <div key={v.id} className="ax-arrive">
-                <v.icon className="w-8 h-8 mx-auto text-[#D4AF37]" />
-                <div className="ax-display text-[32px] sm:text-[52px] leading-[1.05] text-white mt-4">{v.title}</div>
-                <p className="mt-3 text-[15px] sm:text-[17px] text-slate-300 max-w-[460px] mx-auto">{v.desc}</p>
+    <div className="absolute inset-0 bg-[#F7F7F8]">
+      <div className="absolute inset-0 grid place-items-center p-[5%] transition-opacity duration-500" style={{ opacity: outro ? 0 : 1 }}>
+        <div className="w-full max-w-[760px] grid grid-cols-[1.25fr_1fr] gap-[3%]">
+          {/* profile card */}
+          <div className="rounded-[22px] bg-white ring-1 ring-black/[.06] shadow-[0_20px_50px_-30px_rgba(0,0,0,.35)] p-[5%]" style={{ opacity: fade(t, 0.2), transform: `translateY(${(1 - fade(t, 0.2)) * 24}px)` }}>
+            <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-[#5227EB]/10 text-[#5227EB] text-[11px] font-semibold">New inquiry from Facebook ad</span>
+            <div className="mt-3 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-[#0A0908] text-white grid place-items-center text-[13px] font-semibold">FS</div>
+              <div className="text-left">
+                <div className="text-[15px] font-semibold">Farhan Sadik</div>
+                <div className="text-[12px] text-[#6B6B6B]">BSc Computer Science, Fall 2027</div>
               </div>
             </div>
-          )}
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05091A]/80 to-transparent pointer-events-none" />
-          <div className="absolute left-4 right-4 bottom-4 sm:left-6 sm:right-6 sm:bottom-5 flex items-end justify-between gap-4 text-left">
-            <div className="hidden sm:block">
-              <div className="text-[12px] text-[#F0DC9A]">{v.label}</div>
-              <div className="ax-display-sm text-[20px] text-white">{v.title}</div>
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              {[['CGPA', '3.68'], ['IELTS', '6.5'], ['Documents', '6 / 8']].map(([k, v2], i) => (
+                <div key={k} className="rounded-xl bg-[#F7F7F8] px-2.5 py-2 text-left" style={{ opacity: fade(t, 0.8 + i * 0.25) }}>
+                  <div className="text-[10.5px] text-[#6B6B6B]">{k}</div>
+                  <div className="ax-num ax-display text-[19px] font-semibold">{v2}</div>
+                </div>
+              ))}
             </div>
-            <div className="flex items-center gap-2 ml-auto">
-              <button onClick={() => onExplore(v.role)} className="h-10 px-4 rounded-full bg-white/10 backdrop-blur-md ring-1 ring-white/20 text-[13px] font-medium text-white hover:bg-white/20 transition-colors inline-flex items-center gap-1.5">
-                Try it live <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button onClick={togglePlay} aria-label={playing ? 'Pause video' : 'Play video'} className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md ring-1 ring-white/20 grid place-items-center text-white hover:bg-white/20 transition-colors">
-                {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 translate-x-[1px]" />}
-              </button>
+            <div className="mt-4 flex gap-2" style={{ opacity: fade(t, 1.6) }}>
+              <span className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-[12.5px] font-semibold transition-all duration-200 ${met ? 'bg-[#1FA88E]/15 text-[#13836E]' : 'bg-[#1FA88E] text-white'} ${pressed ? 'scale-95' : ''}`}>
+                {met ? <Check className="w-3.5 h-3.5" /> : <MessageSquare className="w-3.5 h-3.5" />} {met ? 'WhatsApp intro sent' : 'Send WhatsApp intro'}
+              </span>
+              <span className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-[12.5px] font-semibold ring-1 ring-black/10 bg-white"><PhoneCall className="w-3.5 h-3.5 text-[#D9251C]" /> Call on 096</span>
             </div>
+          </div>
+          {/* timer + timeline */}
+          <div className="flex flex-col gap-[6%]">
+            <div className="rounded-[22px] bg-white ring-1 ring-black/[.06] shadow-[0_20px_50px_-30px_rgba(0,0,0,.35)] p-[7%] text-left" style={{ opacity: fade(t, 2.6), transform: `translateY(${(1 - fade(t, 2.6)) * 24}px)` }}>
+              <div className="text-[11.5px] text-[#6B6B6B]">Response deadline</div>
+              <div className={`ax-num ax-display text-[40px] leading-none mt-1 font-semibold ${met ? 'text-[#13836E]' : ''}`}>{met ? 'Met' : phase2 ? clock : '04:11'}</div>
+              <div className="mt-3 h-1.5 rounded-full bg-black/[.06] overflow-hidden"><div className="h-full rounded-full bg-[#E3B53C]" style={{ width: met ? '100%' : `${(secs / 251) * 100}%`, background: met ? '#1FA88E' : '#E3B53C' }} /></div>
+              <div className="mt-2 text-[11.5px] text-[#6B6B6B]">Assigned to Sadia Rahman</div>
+            </div>
+            <div className="rounded-[22px] bg-white ring-1 ring-black/[.06] p-[7%] space-y-2 text-left" style={{ opacity: fade(t, 3.2) }}>
+              {[['Inquiry captured', 3.4], ['Matched to Korea desk', 4.2], ['Contacted, call auto-logged', 6.8]].map(([label, at]) => (
+                <div key={label} className="flex items-center gap-2 text-[12px]">
+                  <span className={`w-4 h-4 rounded-full grid place-items-center transition-colors duration-300 ${t >= at ? 'bg-[#1FA88E] text-white' : 'ring-1 ring-black/15'}`}>{t >= at && <Check className="w-2.5 h-2.5" />}</span>
+                  <span className={t >= at ? 'text-[#0A0908]' : 'text-[#9A9A9A]'}>{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      {/* outro */}
+      <div className="absolute inset-0 grid place-items-center text-center px-[8%] pointer-events-none" style={{ opacity: fade(t, 9.4, 10.2) }}>
+        <div>
+          <div className="ax-display text-[clamp(26px,4.4vw,52px)] leading-[1.02] font-semibold" style={{ transform: `translateY(${(1 - fade(t, 9.4, 10.4)) * 18}px)` }}>Never miss an application deadline again</div>
+          <div className="mt-5 flex justify-center" style={{ opacity: fade(t, 10.4) }}><AstronLogo darkText size="sm" /></div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const FILM_CHIPS = [
+  { ch: 'WhatsApp', msg: 'Korea e jete koto lagbe?', color: '#25A35A', from: [-150, -90, -10] },
+  { ch: 'Messenger', msg: 'Is the Jan intake still open?', color: '#5227EB', from: [160, -70, 8] },
+  { ch: 'Instagram', msg: 'Order #7790 kobe ashbe?', color: '#E5689F', from: [-170, 80, 7] },
+  { ch: '096 call', msg: 'Incoming call, Astron line', color: '#D9251C', from: [150, 95, -8] }
+];
+
+const InboxFilm = ({ t }) => {
+  const gather = ease((t - 2.6) / 1.4);
+  const chat = t >= 6;
+  const booked = t >= 10.2;
+  const showOrder = t >= 9;
+  return (
+    <div className="absolute inset-0 bg-[#F7F7F8]">
+      <div className="absolute inset-0 grid place-items-center p-[5%]">
+        <div className="w-full max-w-[780px] grid grid-cols-[1fr_1.05fr] gap-[3%] items-center">
+          {/* chips -> inbox */}
+          <div className="relative">
+            <div className="rounded-[22px] bg-white ring-1 ring-black/[.06] shadow-[0_20px_50px_-30px_rgba(0,0,0,.35)] p-[5%] transition-opacity duration-500" style={{ opacity: gather > 0.3 ? 1 : 0 }}>
+              <div className="text-[11.5px] text-[#6B6B6B] mb-2 text-left">Shared inbox</div>
+              <div className="h-[216px]" />
+            </div>
+            <div className="absolute inset-0 p-[5%] pt-[calc(5%+26px)] space-y-2">
+              {FILM_CHIPS.map((c, i) => {
+                const [x, y, r] = c.from;
+                const k = 1 - gather;
+                return (
+                  <div
+                    key={c.ch}
+                    className={`flex items-center gap-2.5 px-3 h-[48px] rounded-xl bg-white ring-1 text-left ${i === 0 && chat ? 'ring-[#E3B53C]' : 'ring-black/[.07]'} shadow-[0_10px_24px_-16px_rgba(0,0,0,.35)]`}
+                    style={{ transform: `translate(${x * k}px, ${y * k}px) rotate(${r * k}deg)`, opacity: fade(t, 0.2 + i * 0.25) }}
+                  >
+                    <span className="w-7 h-7 rounded-full grid place-items-center text-[10px] font-semibold text-white shrink-0" style={{ background: c.color }}>{c.ch[0]}</span>
+                    <div className="min-w-0">
+                      <div className="text-[10.5px] text-[#6B6B6B]">{c.ch}</div>
+                      <div className="text-[12.5px] truncate">{c.msg}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          {/* conversation + order */}
+          <div className="space-y-2.5 text-left">
+            <div className="px-3.5 py-2.5 rounded-2xl rounded-tl-md bg-white ring-1 ring-black/[.06] text-[12.5px] max-w-[92%]" style={{ opacity: fade(t, 6), transform: `translateY(${(1 - fade(t, 6)) * 12}px)` }}>
+              Vaiya, Uttara te ajke delivery hobe? Cash on delivery dite chai.
+            </div>
+            <div className="ml-auto px-3.5 py-2.5 rounded-2xl rounded-tr-md bg-[#FBF6E6] ring-1 ring-[#E3B53C]/40 text-[12.5px] max-w-[94%]" style={{ opacity: fade(t, 7), transform: `translateY(${(1 - fade(t, 7)) * 12}px)` }}>
+              <div className="text-[10.5px] text-[#9A7410] font-semibold mb-0.5">Astron AI replied in 0.8s</div>
+              Ji sir! Uttara te next-day COD delivery available (৳60). Order #7812 confirm korchi.
+            </div>
+            <div className="rounded-[20px] bg-white ring-1 ring-black/[.06] shadow-[0_20px_50px_-30px_rgba(0,0,0,.35)] p-4 flex items-center justify-between gap-3" style={{ opacity: showOrder ? 1 : 0, transform: `translateY(${showOrder ? 0 : 14}px)`, transition: 'opacity .5s, transform .6s' }}>
+              <div>
+                <div className="text-[11px] text-[#6B6B6B]">Order #7812</div>
+                <div className="ax-num ax-display text-[26px] font-semibold leading-none mt-0.5">৳3,200</div>
+              </div>
+              <span className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-[12px] font-semibold transition-colors duration-300 ${booked ? 'bg-[#1FA88E]/15 text-[#13836E]' : 'bg-[#0A0908] text-white'}`}>
+                <Truck className="w-3.5 h-3.5" /> {booked ? 'Booked, #SF-4092' : 'Book with Steadfast'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute inset-x-0 bottom-[6%] text-center px-6 pointer-events-none" style={{ opacity: fade(t, 10.8) }}>
+        <div className="text-[13px] sm:text-[15px] font-semibold">WhatsApp, Messenger, 096 calls and Bangla AI. One calm workspace.</div>
+      </div>
+    </div>
+  );
+};
+
+const HERO_FILMS = [
+  { id: 'agency', label: 'Agencies', title: 'The live lead', desc: 'A new inquiry answered inside the 15-minute window.', role: 'agencies', icon: GraduationCap, Film: LeadFilm },
+  { id: 'store', label: 'Businesses', title: 'Every channel, one inbox', desc: 'WhatsApp, Messenger and 096 calls, answered by Bangla AI.', role: 'smes', icon: MessageSquare, Film: InboxFilm }
+];
+
+// One screen, two tabs. Advances when a film ends, has a pause control,
+// and shows a still frame for people who ask their device to reduce motion.
+const HeroVideoStage = ({ onExplore }) => {
+  const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [active, setActive] = useState(0);
+  const [ms, setMs] = useState(reduce ? 8600 : 0);
+  const [playing, setPlaying] = useState(!reduce);
+  const [ref, inView] = useInView(0.2);
+  const f = HERO_FILMS[active];
+
+  useEffect(() => {
+    if (!playing || !inView) return;
+    let last = performance.now();
+    let raf;
+    const tick = (now) => {
+      const dt = now - last; last = now;
+      setMs((m) => {
+        const n = m + dt;
+        if (n >= FILM_MS) { setActive((i) => (i + 1) % HERO_FILMS.length); return 0; }
+        return n;
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, inView]);
+
+  const pick = (i) => { setActive(i); setMs(reduce ? 8600 : 0); };
+  const Film = f.Film;
+
+  return (
+    <div ref={ref}>
+      <div className="relative rounded-[28px] p-[1px] bg-black/[.06] shadow-[0_40px_100px_-40px_rgba(0,0,0,.35)]">
+        <div className="relative rounded-[27px] overflow-hidden aspect-[16/10] sm:aspect-video bg-[#F7F7F8]" role="img" aria-label={`${f.title}: ${f.desc}`}>
+          <div className="absolute inset-0 origin-top-left max-sm:scale-[.62] max-sm:w-[161%] max-sm:h-[161%]">
+            <Film key={f.id} t={ms / 1000} />
+          </div>
+          <div className="absolute right-2 bottom-2 sm:right-5 sm:bottom-5 flex items-center gap-2">
+            <button onClick={() => onExplore(f.role)} className="hidden sm:inline-flex h-9 px-3.5 rounded-xl bg-white ring-1 ring-black/10 text-[12.5px] font-semibold hover:ring-black/25 items-center gap-1.5 shadow-sm">
+              Try it live <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+            <button onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Pause film' : 'Play film'} className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/90 ring-1 ring-black/10 grid place-items-center hover:ring-black/25 shadow-sm">
+              {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 translate-x-[1px]" />}
+            </button>
           </div>
         </div>
       </div>
 
       <div role="tablist" aria-label="Choose a film" className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
-        {HERO_VIDEOS.map((item, i) => {
+        {HERO_FILMS.map((item, i) => {
           const on = i === active;
           return (
             <button
               key={item.id}
               role="tab"
               aria-selected={on}
-              onClick={() => setActive(i)}
-              className={`group relative text-left rounded-2xl px-3 py-3 sm:px-5 sm:py-4 overflow-hidden ring-1 transition-colors ${
-                on ? 'bg-white ring-black/10 shadow-sm' : 'bg-[#F7F7F8] ring-transparent hover:bg-white'
-              }`}
+              onClick={() => pick(i)}
+              className={`group relative text-left rounded-2xl px-3 py-3 sm:px-5 sm:py-4 overflow-hidden ring-1 transition-colors ${on ? 'bg-white ring-black/10 shadow-sm' : 'bg-[#EFEFF1] ring-transparent hover:bg-white'}`}
             >
               <div className="flex items-center gap-2.5">
                 <item.icon className={`w-4 h-4 shrink-0 ${on ? 'text-[#0A0908]' : 'text-[#8A8A8A]'}`} />
-                <span className={`text-[13px] sm:text-[14px] font-semibold ${on ? 'text-[#0A0908]' : 'text-[#6B6B6B] group-hover:text-[#0A0908]'}`}>{item.label}</span>
+                <span className={`text-[13px] sm:text-[14px] font-semibold ${on ? 'text-[#0A0908]' : 'text-[#6B6B6B] group-hover:text-[#0A0908]'}`}>{item.label}: {item.title}</span>
               </div>
               <p className={`hidden md:block mt-1.5 text-[12.5px] leading-snug ${on ? 'text-[#555]' : 'text-[#8A8A8A]'}`}>{item.desc}</p>
               <span className="absolute left-0 bottom-0 h-[2px] w-full bg-black/[.06]" />
-              <span className="absolute left-0 bottom-0 h-[2px] bg-[#0A0908]" style={{ width: on ? `${progress * 100}%` : '0%' }} />
+              <span className="absolute left-0 bottom-0 h-[2px] bg-[#0A0908]" style={{ width: on ? `${(ms / FILM_MS) * 100}%` : '0%' }} />
             </button>
           );
         })}
@@ -1601,7 +1718,7 @@ export default function App() {
         <div className="max-w-[1240px] mx-auto rounded-[32px] bg-[#F7F7F8] px-5 sm:px-10 py-14 sm:py-20">
           <div className="text-center">
             <Reveal className="ax-display text-[34px] sm:text-[48px] leading-[1.05] font-semibold" text="Watch Astron work" />
-            <p className="mt-3 text-[16px] text-[#6B6B6B]">Two short films: an agency inquiry handled on time, and every channel in one inbox.</p>
+            <p className="mt-3 text-[16px] text-[#6B6B6B]">Two short scenes: an agency inquiry answered on time, and every channel in one inbox.</p>
           </div>
           <div className="mt-10 max-w-[1000px] mx-auto">
             <HeroVideoStage onExplore={(role) => scrollToSection(role === 'smes' ? 'solutions' : 'deadlines')} />
@@ -1854,9 +1971,7 @@ export default function App() {
                     className={`ax-fan w-[120px] h-[120px] sm:w-[132px] sm:h-[132px] rounded-[28px] grid place-items-center ring-1 ring-black/[.05] ${on ? 'bg-white shadow-[0_30px_60px_-24px_rgba(0,0,0,.4)]' : 'bg-white/70 shadow-[0_16px_40px_-26px_rgba(0,0,0,.35)]'}`}
                     style={{ '--r': on ? '0deg' : `${off * 9}deg`, '--y': on ? '-18px' : `${Math.abs(off) * Math.abs(off) * 6}px` }}
                   >
-                    <span className="w-14 h-14 rounded-2xl grid place-items-center" style={{ background: `${t2.color}18` }}>
-                      <t2.icon className="w-7 h-7" style={{ color: t2.color }} />
-                    </span>
+                    <TileMark tile={t2} />
                   </div>
                 </button>
               );
