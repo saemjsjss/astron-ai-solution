@@ -44,14 +44,14 @@ import {
    Text:    Geist (quiet, precise)
 ============================================================================= */
 const T = {
-  ink: '#0A1430',
+  ink: '#0A0908',
   ink2: '#101D40',
   deep: '#060C1F',
-  paper: '#F4F6FA',
-  line: '#E2E6EE',
+  paper: '#F7F7F8',
+  line: '#EBEBEB',
   gold: '#D4AF37',
   goldSoft: '#F0DC9A',
-  muted: '#5A6478',
+  muted: '#6B6B6B',
   teal: '#1FA88E'
 };
 
@@ -60,10 +60,10 @@ const T = {
 const useTailwindSafetyNet = () => {
   useEffect(() => {
     const probe = document.createElement('div');
-    probe.className = 'bg-[#05091A]';
+    probe.className = 'bg-[#0A0908]';
     probe.style.display = 'none';
     document.body.appendChild(probe);
-    const ok = getComputedStyle(probe).backgroundColor === 'rgb(5, 9, 26)';
+    const ok = getComputedStyle(probe).backgroundColor === 'rgb(10, 9, 8)';
     probe.remove();
     if (ok || document.getElementById('ax-tw-runtime')) return;
     const sc = document.createElement('script');
@@ -75,12 +75,11 @@ const useTailwindSafetyNet = () => {
 
 const GlobalStyles = () => (
   <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Geist:wght@400..700&display=swap');
-    .ax-root { background: #F4F6FA; color: #0A1430; }
-    #top, #workspace { background-color: #05091A; }
+    @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap');
+    .ax-root { background: #FFFFFF; color: #0A0908; }
     .ax-root { font-family: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif; font-feature-settings: 'ss01', 'cv11'; }
-    .ax-display { font-family: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Geist', sans-serif; font-variation-settings: 'wdth' 88, 'opsz' 96; letter-spacing: -0.035em; }
-    .ax-display-sm { font-family: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Geist', sans-serif; font-variation-settings: 'wdth' 92, 'opsz' 32; letter-spacing: -0.02em; }
+    .ax-display { font-family: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.045em; }
+    .ax-display-sm { font-family: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; font-weight: 600; }
     .ax-num { font-variant-numeric: tabular-nums; }
     .ax-grain::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -94,6 +93,9 @@ const GlobalStyles = () => (
     input[type=range].ax-range { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 99px; background: linear-gradient(to right, ${T.ink} var(--p), ${T.line} var(--p)); }
     input[type=range].ax-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 6px solid ${T.ink}; box-shadow: 0 2px 8px rgba(10,20,48,.25); cursor: pointer; }
     input[type=range].ax-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 6px solid ${T.ink}; cursor: pointer; }
+    .ax-fan { transform: translateY(var(--y)) rotate(var(--r)); transition: transform .5s cubic-bezier(.2,.7,.1,1), box-shadow .3s; }
+    .group:hover .ax-fan, .group:focus-visible .ax-fan { transform: translateY(calc(var(--y) - 14px)) rotate(0deg); }
+    @media (max-width: 639px) { .ax-fan { transform: none; } }
     @keyframes ax-fadein { from { opacity: 0 } to { opacity: 1 } }
     .ax-fade { animation: ax-fadein .25s ease-out both; }
     @keyframes ax-bar { 0%,100% { transform: scaleY(.45) } 50% { transform: scaleY(1) } }
@@ -294,15 +296,15 @@ const AdmissionsCalendar = () => {
   const onSelected = events.filter((e) => e.s <= sel && e.e >= sel);
 
   return (
-    <div className="grid xl:grid-cols-[1fr_330px] rounded-[28px] bg-white ring-1 ring-[#E2E6EE] shadow-[0_40px_80px_-40px_rgba(10,20,48,.25)] overflow-hidden">
+    <div className="grid xl:grid-cols-[1fr_330px] rounded-[28px] bg-white ring-1 ring-[#EBEBEB] shadow-[0_40px_80px_-40px_rgba(10,20,48,.25)] overflow-hidden">
       <div className="p-4 sm:p-7 min-w-0">
         {/* header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <button onClick={() => setMonthOffset((m) => m - 1)} aria-label="Previous month" className="w-9 h-9 rounded-full ring-1 ring-[#E2E6EE] grid place-items-center hover:bg-[#F4F6FA]"><ChevronRight className="w-4 h-4 rotate-180" /></button>
+            <button onClick={() => setMonthOffset((m) => m - 1)} aria-label="Previous month" className="w-9 h-9 rounded-full ring-1 ring-[#EBEBEB] grid place-items-center hover:bg-[#F7F7F8]"><ChevronRight className="w-4 h-4 rotate-180" /></button>
             <div className="ax-display-sm text-[22px] w-[190px] text-center">{first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</div>
-            <button onClick={() => setMonthOffset((m) => m + 1)} aria-label="Next month" className="w-9 h-9 rounded-full ring-1 ring-[#E2E6EE] grid place-items-center hover:bg-[#F4F6FA]"><ChevronRight className="w-4 h-4" /></button>
-            {monthOffset !== 0 && <button onClick={() => { setMonthOffset(0); setSelected(today.getTime()); }} className="ml-1 h-9 px-3 rounded-full text-[13px] bg-[#F4F6FA] hover:bg-[#E9ECF2]">Today</button>}
+            <button onClick={() => setMonthOffset((m) => m + 1)} aria-label="Next month" className="w-9 h-9 rounded-full ring-1 ring-[#EBEBEB] grid place-items-center hover:bg-[#F7F7F8]"><ChevronRight className="w-4 h-4" /></button>
+            {monthOffset !== 0 && <button onClick={() => { setMonthOffset(0); setSelected(today.getTime()); }} className="ml-1 h-9 px-3 rounded-full text-[13px] bg-[#F7F7F8] hover:bg-[#E9ECF2]">Today</button>}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {[['all', 'All', events.length], ...Object.entries(CAL_TYPES).map(([k, v]) => [k, v.label, events.filter((e) => e.type === k).length])].map(([k, label, n]) => (
@@ -310,10 +312,10 @@ const AdmissionsCalendar = () => {
                 key={k}
                 onClick={() => setFilter(k)}
                 aria-pressed={filter === k}
-                className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-colors ${filter === k ? 'bg-[#0A1430] text-white' : 'bg-[#F4F6FA] text-[#5A6478] hover:text-[#0A1430]'}`}
+                className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-colors ${filter === k ? 'bg-[#0A0908] text-white' : 'bg-[#F7F7F8] text-[#6B6B6B] hover:text-[#0A0908]'}`}
               >
                 {k !== 'all' && <span className="w-2 h-2 rounded-full" style={{ background: CAL_TYPES[k].color }} />}
-                {label} <span className={`ax-num text-[11px] ${filter === k ? 'text-slate-300' : 'text-[#8A94A6]'}`}>{n}</span>
+                {label} <span className={`ax-num text-[11px] ${filter === k ? 'text-[#555]' : 'text-[#8A94A6]'}`}>{n}</span>
               </button>
             ))}
           </div>
@@ -321,8 +323,8 @@ const AdmissionsCalendar = () => {
 
         {/* month grid */}
         <div className="mt-5 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-          <div className="min-w-[640px] rounded-2xl ring-1 ring-[#E2E6EE] overflow-hidden">
-            <div className="grid grid-cols-7 bg-[#F4F6FA] text-[11.5px] text-[#5A6478]">
+          <div className="min-w-[640px] rounded-2xl ring-1 ring-[#EBEBEB] overflow-hidden">
+            <div className="grid grid-cols-7 bg-[#F7F7F8] text-[11.5px] text-[#6B6B6B]">
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <div key={d} className="px-2.5 py-2">{d}</div>)}
             </div>
             {weeks.map((ws) => {
@@ -340,7 +342,7 @@ const AdmissionsCalendar = () => {
               const visibleSegs = segs.filter((sg) => sg.lane < 3);
               const hidden = segs.length - visibleSegs.length;
               return (
-                <div key={ws.getTime()} className="relative border-t border-[#E2E6EE]">
+                <div key={ws.getTime()} className="relative border-t border-[#EBEBEB]">
                   <div className="grid grid-cols-7">
                     {Array.from({ length: 7 }).map((_, i) => {
                       const d = new Date(ws.getTime() + i * DAY);
@@ -354,7 +356,7 @@ const AdmissionsCalendar = () => {
                           aria-label={`Show events on ${d.toDateString()}`}
                           className={`h-[112px] flex flex-col items-start justify-start text-left px-2 pt-1.5 border-l first:border-l-0 border-[#EEF1F5] transition-colors ${isSel ? 'bg-[#D4AF37]/[.08]' : 'hover:bg-[#F8F9FB]'}`}
                         >
-                          <span className={`ax-num inline-grid place-items-center w-6 h-6 rounded-full text-[12px] ${isToday ? 'bg-[#0A1430] text-white font-semibold' : inMonth ? 'text-[#0A1430]' : 'text-[#C2C8D2]'}`}>{d.getDate()}</span>
+                          <span className={`ax-num inline-grid place-items-center w-6 h-6 rounded-full text-[12px] ${isToday ? 'bg-[#0A0908] text-white font-semibold' : inMonth ? 'text-[#0A0908]' : 'text-[#C2C8D2]'}`}>{d.getDate()}</span>
                         </button>
                       );
                     })}
@@ -373,7 +375,7 @@ const AdmissionsCalendar = () => {
                             gridColumn: `${sg.c0 + 1} / ${sg.c1 + 2}`,
                             gridRow: sg.lane + 1,
                             background: `${e.c}22`,
-                            color: '#0A1430',
+                            color: '#0A0908',
                             borderLeft: e.s >= ws ? `3px solid ${e.c}` : 'none',
                             borderRight: red ? '3px solid #E11D48' : 'none'
                           }}
@@ -384,16 +386,16 @@ const AdmissionsCalendar = () => {
                       );
                     })}
                   </div>
-                  {hidden > 0 && <span className="absolute right-2 bottom-1 text-[11px] text-[#5A6478] bg-white px-1.5 rounded">+{hidden} more</span>}
+                  {hidden > 0 && <span className="absolute right-2 bottom-1 text-[11px] text-[#6B6B6B] bg-white px-1.5 rounded">+{hidden} more</span>}
                 </div>
               );
             })}
           </div>
         </div>
-        <p className="mt-3 text-[12.5px] text-[#5A6478]">Click a day to see everything on it. Windows closing within 7 days end in red. Each university keeps its own colour.</p>
+        <p className="mt-3 text-[12.5px] text-[#6B6B6B]">Click a day to see everything on it. Windows closing within 7 days end in red. Each university keeps its own colour.</p>
 
         {/* selected day */}
-        <div className="mt-5 rounded-2xl bg-[#F4F6FA] p-4">
+        <div className="mt-5 rounded-2xl bg-[#F7F7F8] p-4">
           <div className="text-[13px] font-semibold">{sel.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
           {onSelected.length ? (
             <ul className="mt-2 space-y-1.5">
@@ -401,27 +403,27 @@ const AdmissionsCalendar = () => {
                 <li key={e.id} className="flex items-center gap-2.5 text-[13.5px]">
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: e.c }} />
                   <span className="flex-1">{e.title}</span>
-                  <span className="text-[12px] text-[#5A6478]">{CAL_TYPES[e.type].label}, {fmtShort(e.s)}{e.end !== e.start ? `–${fmtShort(e.e)}` : ''}</span>
+                  <span className="text-[12px] text-[#6B6B6B]">{CAL_TYPES[e.type].label}, {fmtShort(e.s)}{e.end !== e.start ? `–${fmtShort(e.e)}` : ''}</span>
                 </li>
               ))}
             </ul>
-          ) : <p className="mt-1 text-[13px] text-[#5A6478]">Nothing scheduled. A free day for follow-ups.</p>}
+          ) : <p className="mt-1 text-[13px] text-[#6B6B6B]">Nothing scheduled. A free day for follow-ups.</p>}
         </div>
       </div>
 
       {/* sidebar */}
-      <aside className="relative bg-[#0A1430] text-white p-5 sm:p-7 flex flex-col gap-6 ax-grain overflow-hidden">
+      <aside className="relative bg-[#F7F7F8] text-[#0A0908] p-5 sm:p-7 flex flex-col gap-6 overflow-hidden border-t xl:border-t-0 xl:border-l border-black/[.06]">
         <div className="relative">
-          <div className="text-[13px] text-slate-400">At a glance</div>
-          <div className="mt-2 grid grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/[.08]">
+          <div className="text-[13px] text-[#6B6B6B]">At a glance</div>
+          <div className="mt-2 grid grid-cols-2 gap-px rounded-2xl overflow-hidden bg-black/[.06]">
             {[
-              ['Open now', openNow, 'text-white'],
-              ['Closing in 7 days', closing7, closing7 ? 'text-rose-300' : 'text-white'],
-              ['DHL to send', dhl7, dhl7 ? 'text-[#C4B5FD]' : 'text-white'],
-              ['Interviews, 7 days', int7, 'text-white']
+              ['Open now', openNow, 'text-[#0A0908]'],
+              ['Closing in 7 days', closing7, closing7 ? 'text-rose-600' : 'text-[#0A0908]'],
+              ['DHL to send', dhl7, dhl7 ? 'text-[#6D28D9]' : 'text-[#0A0908]'],
+              ['Interviews, 7 days', int7, 'text-[#0A0908]']
             ].map(([k, v, cls]) => (
-              <div key={k} className="bg-[#0A1430] p-3.5">
-                <div className="text-[11.5px] text-slate-400">{k}</div>
+              <div key={k} className="bg-white p-3.5">
+                <div className="text-[11.5px] text-[#6B6B6B]">{k}</div>
                 <div className={`ax-num ax-display text-[30px] leading-none mt-1 ${cls}`}>{v}</div>
               </div>
             ))}
@@ -429,7 +431,7 @@ const AdmissionsCalendar = () => {
         </div>
 
         <div className="relative">
-          <div className="text-[13px] text-slate-400">Reminders for today</div>
+          <div className="text-[13px] text-[#6B6B6B]">Reminders for today</div>
           <ul className="mt-2 space-y-2.5">
             {reminders.map((e) => {
               const span = Math.max(1, Math.round((e.e - e.s) / DAY));
@@ -437,24 +439,24 @@ const AdmissionsCalendar = () => {
               const left = daysLeft(e);
               const isDone = !!done[e.id];
               return (
-                <li key={e.id} className={`rounded-2xl p-3.5 ring-1 transition-colors ${isDone ? 'bg-white/[.02] ring-white/[.06]' : 'bg-white/[.05] ring-white/10'}`}>
+                <li key={e.id} className={`rounded-2xl p-3.5 ring-1 transition-colors ${isDone ? 'bg-white ring-black/[.05]' : 'bg-white ring-black/[.06]'}`}>
                   <div className="flex items-start gap-2.5">
                     <span className="mt-1 w-2.5 h-2.5 rounded-full shrink-0" style={{ background: e.c }} />
                     <div className="flex-1 min-w-0">
-                      <div className={`text-[13.5px] font-semibold ${isDone ? 'line-through text-slate-500' : ''}`}>{e.title}</div>
-                      <div className="text-[12px] text-slate-400">{CAL_TYPES[e.type].label}, {fmtShort(e.s)}{e.end !== e.start ? `–${fmtShort(e.e)}` : ''}</div>
+                      <div className={`text-[13.5px] font-semibold ${isDone ? 'line-through text-[#8A8A8A]' : ''}`}>{e.title}</div>
+                      <div className="text-[12px] text-[#6B6B6B]">{CAL_TYPES[e.type].label}, {fmtShort(e.s)}{e.end !== e.start ? `–${fmtShort(e.e)}` : ''}</div>
                     </div>
                     <button
                       onClick={() => setDone((d) => ({ ...d, [e.id]: !d[e.id] }))}
-                      className={`shrink-0 h-7 px-2.5 rounded-full text-[11.5px] font-semibold transition-colors ${isDone ? 'bg-white/[.06] text-slate-300' : 'bg-[#1FA88E] text-white hover:bg-[#23BFA2]'}`}
+                      className={`shrink-0 h-7 px-2.5 rounded-full text-[11.5px] font-semibold transition-colors ${isDone ? 'bg-black/[.04] text-[#555]' : 'bg-[#1FA88E] text-white hover:bg-[#23BFA2]'}`}
                     >
                       {isDone ? 'Undo' : 'Complete'}
                     </button>
                   </div>
                   {e.end !== e.start && !isDone && (
                     <div className="mt-2.5">
-                      <div className="h-1 rounded-full bg-white/[.08] overflow-hidden"><div className="h-full rounded-full" style={{ width: `${pct}%`, background: left <= 7 ? '#F43F5E' : e.c }} /></div>
-                      <div className="mt-1 text-[11.5px] text-slate-400">{pct}% of window elapsed, {left} day{left === 1 ? '' : 's'} left</div>
+                      <div className="h-1 rounded-full bg-black/[.06] overflow-hidden"><div className="h-full rounded-full" style={{ width: `${pct}%`, background: left <= 7 ? '#F43F5E' : e.c }} /></div>
+                      <div className="mt-1 text-[11.5px] text-[#6B6B6B]">{pct}% of window elapsed, {left} day{left === 1 ? '' : 's'} left</div>
                     </div>
                   )}
                 </li>
@@ -464,12 +466,12 @@ const AdmissionsCalendar = () => {
         </div>
 
         <div className="relative mt-auto">
-          <div className="text-[13px] text-slate-400">Closing next</div>
+          <div className="text-[13px] text-[#6B6B6B]">Closing next</div>
           <ul className="mt-2 space-y-1.5 text-[13px]">
             {events.filter((e) => e.type === 'application' && daysLeft(e) >= 0 && !done[e.id]).sort((a, b) => a.e - b.e).slice(0, 3).map((e) => (
               <li key={e.id} className="flex justify-between gap-3">
                 <span className="truncate">{e.title}</span>
-                <span className={`ax-num shrink-0 ${daysLeft(e) <= 7 ? 'text-rose-300' : 'text-slate-400'}`}>{daysLeft(e)} days</span>
+                <span className={`ax-num shrink-0 ${daysLeft(e) <= 7 ? 'text-rose-600' : 'text-[#6B6B6B]'}`}>{daysLeft(e)} days</span>
               </li>
             ))}
           </ul>
@@ -518,7 +520,7 @@ const urgency = (item) => {
   if (item.days < 0) return { text: `Overdue ${-item.days} day${item.days === -1 ? '' : 's'}`, cls: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200' };
   if (item.days === 0) return { text: 'Today', cls: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200' };
   if (item.days === 1) return { text: 'Tomorrow', cls: 'bg-amber-50 text-amber-800' };
-  return { text: `In ${item.days} days`, cls: 'bg-[#F4F6FA] text-[#5A6478]' };
+  return { text: `In ${item.days} days`, cls: 'bg-[#F7F7F8] text-[#6B6B6B]' };
 };
 
 // The key selling point: one board for every application, DHL shipment, visa date and payment.
@@ -544,11 +546,11 @@ const DeadlineBoard = () => {
   const dhlPicked = !!(items.find((it) => it.id === 1) || {}).done;
 
   return (
-    <div ref={ref} className={`grid lg:grid-cols-[1fr_340px] rounded-[28px] bg-white ring-1 ring-[#E2E6EE] shadow-[0_40px_80px_-40px_rgba(10,20,48,.25)] overflow-hidden ${inView ? 'ax-in' : ''}`}>
+    <div ref={ref} className={`grid lg:grid-cols-[1fr_340px] rounded-[28px] bg-white ring-1 ring-[#EBEBEB] shadow-[0_40px_80px_-40px_rgba(10,20,48,.25)] overflow-hidden ${inView ? 'ax-in' : ''}`}>
       <div className="p-5 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-[13px] text-[#5A6478]">Deadline board, Dhanmondi branch</div>
+            <div className="text-[13px] text-[#6B6B6B]">Deadline board, Dhanmondi branch</div>
             <div className="ax-display-sm text-[22px]">{dayLabel(0)}</div>
           </div>
           <div role="tablist" aria-label="Filter deadlines" className="flex flex-wrap gap-1.5">
@@ -559,7 +561,7 @@ const DeadlineBoard = () => {
                 aria-selected={filter === k}
                 onClick={() => setFilter(k)}
                 className={`h-9 px-3.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors ${
-                  filter === k ? 'bg-[#0A1430] text-white' : 'bg-[#F4F6FA] text-[#5A6478] hover:text-[#0A1430]'
+                  filter === k ? 'bg-[#0A0908] text-white' : 'bg-[#F7F7F8] text-[#6B6B6B] hover:text-[#0A0908]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" /> {label}
@@ -568,7 +570,7 @@ const DeadlineBoard = () => {
           </div>
         </div>
 
-        <ul className="mt-6 divide-y divide-[#E2E6EE] border-y border-[#E2E6EE]">
+        <ul className="mt-6 divide-y divide-[#EBEBEB] border-y border-[#EBEBEB]">
           {visible.map((it, idx) => {
             const T2 = DEADLINE_TYPES[it.type];
             const u = urgency(it);
@@ -579,52 +581,52 @@ const DeadlineBoard = () => {
                   aria-checked={!!it.done}
                   aria-label={`Mark ${it.title} as done`}
                   onClick={() => toggle(it.id)}
-                  className={`mt-0.5 w-6 h-6 rounded-lg grid place-items-center shrink-0 transition-colors ${it.done ? 'bg-[#1FA88E] text-white' : 'ring-1 ring-inset ring-[#C9D0DC] hover:ring-[#0A1430]/50'}`}
+                  className={`mt-0.5 w-6 h-6 rounded-lg grid place-items-center shrink-0 transition-colors ${it.done ? 'bg-[#1FA88E] text-white' : 'ring-1 ring-inset ring-[#C9D0DC] hover:ring-[#0A0908]/50'}`}
                 >
                   {it.done && <Check className="w-4 h-4" />}
                 </button>
-                <span className={`hidden sm:grid w-9 h-9 rounded-xl place-items-center shrink-0 ${it.type === 'dhl' ? 'bg-[#FFCC00]/25 text-[#8A6A00]' : 'bg-[#F4F6FA] text-[#0A1430]'}`}>
+                <span className={`hidden sm:grid w-9 h-9 rounded-xl place-items-center shrink-0 ${it.type === 'dhl' ? 'bg-[#FFCC00]/25 text-[#8A6A00]' : 'bg-[#F7F7F8] text-[#0A0908]'}`}>
                   <T2.icon className="w-4 h-4" />
                 </span>
                 <div className="flex-1 min-w-0">
-                  <div className={`text-[15px] font-semibold ${it.done ? 'line-through text-[#5A6478]' : ''}`}>{it.title}</div>
-                  <div className="text-[13px] text-[#5A6478] mt-0.5">{it.student}. {it.detail}</div>
+                  <div className={`text-[15px] font-semibold ${it.done ? 'line-through text-[#6B6B6B]' : ''}`}>{it.title}</div>
+                  <div className="text-[13px] text-[#6B6B6B] mt-0.5">{it.student}. {it.detail}</div>
                 </div>
                 <div className="text-right shrink-0">
                   <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-[12px] font-semibold whitespace-nowrap ${u.cls}`}>{u.text}</span>
-                  <div className="ax-num text-[12px] text-[#5A6478] mt-1 whitespace-nowrap">{dayLabel(it.days)}</div>
+                  <div className="ax-num text-[12px] text-[#6B6B6B] mt-1 whitespace-nowrap">{dayLabel(it.days)}</div>
                 </div>
-                <span className="hidden sm:grid w-8 h-8 rounded-full bg-[#0A1430] text-white text-[11px] font-semibold place-items-center shrink-0" title="Assigned counselor">{it.owner}</span>
+                <span className="hidden sm:grid w-8 h-8 rounded-full bg-[#0A0908] text-white text-[11px] font-semibold place-items-center shrink-0" title="Assigned counselor">{it.owner}</span>
               </li>
             );
           })}
         </ul>
-        <p className="mt-3 text-[12.5px] text-[#5A6478]">Sample students and shipments. Tick an item to mark it done.</p>
+        <p className="mt-3 text-[12.5px] text-[#6B6B6B]">Sample students and shipments. Tick an item to mark it done.</p>
       </div>
 
-      <aside className="relative bg-[#0A1430] text-white p-6 sm:p-8 flex flex-col gap-6 ax-grain overflow-hidden">
-        <div className="relative grid grid-cols-3 gap-px rounded-2xl overflow-hidden bg-white/[.08]">
+      <aside className="relative bg-[#F7F7F8] text-[#0A0908] p-6 sm:p-8 flex flex-col gap-6 overflow-hidden border-t lg:border-t-0 lg:border-l border-black/[.06]">
+        <div className="relative grid grid-cols-3 gap-px rounded-2xl overflow-hidden bg-black/[.06]">
           {[
-            ['Overdue', overdue, overdue ? 'text-rose-300' : 'text-white'],
-            ['Today', today, today ? 'text-[#F0DC9A]' : 'text-white'],
-            ['Next 7 days', week, 'text-white']
+            ['Overdue', overdue, overdue ? 'text-rose-600' : 'text-[#0A0908]'],
+            ['Today', today, today ? 'text-[#9A7410]' : 'text-[#0A0908]'],
+            ['Next 7 days', week, 'text-[#0A0908]']
           ].map(([k, v, cls]) => (
-            <div key={k} className="bg-[#0A1430] p-4">
-              <div className="text-[11.5px] text-slate-400">{k}</div>
+            <div key={k} className="bg-white p-4">
+              <div className="text-[11.5px] text-[#6B6B6B]">{k}</div>
               <div className={`ax-num ax-display text-[34px] leading-none mt-1 ${cls}`}>{v}</div>
             </div>
           ))}
         </div>
 
         <div className="relative">
-          <div className="text-[13px] text-slate-400">Reminder sent on WhatsApp</div>
-          <div className="mt-2 px-4 py-3 rounded-2xl rounded-tl-md bg-white/[.06] ring-1 ring-white/10 text-[13.5px] leading-[1.55] text-slate-200">
+          <div className="text-[13px] text-[#6B6B6B]">Reminder sent on WhatsApp</div>
+          <div className="mt-2 px-4 py-3 rounded-2xl rounded-tl-md bg-black/[.04] ring-1 ring-black/[.06] text-[13.5px] leading-[1.55] text-[#333]">
             Farhan, your Hanyang application closes on {dayLabel(2)}. Please send your IELTS certificate and bank solvency today.
           </div>
         </div>
 
         <div className="relative">
-          <div className="text-[13px] text-slate-400">DHL tracking</div>
+          <div className="text-[13px] text-[#6B6B6B]">DHL tracking</div>
           <div className="mt-2 space-y-2.5 text-[13px]">
             {[
               ['Booked, AWB 4829 1736 50', true],
@@ -632,8 +634,8 @@ const DeadlineBoard = () => {
               ['Delivered to Gachon admissions', false]
             ].map(([t, on]) => (
               <div key={t} className="flex items-center gap-2.5">
-                <span className={`w-2 h-2 rounded-full ${on ? 'bg-[#1FA88E]' : 'bg-white/20'}`} />
-                <span className={on ? 'text-white' : 'text-slate-400'}>{t}</span>
+                <span className={`w-2 h-2 rounded-full ${on ? 'bg-[#1FA88E]' : 'bg-black/[.12]'}`} />
+                <span className={on ? 'text-[#0A0908]' : 'text-[#6B6B6B]'}>{t}</span>
               </div>
             ))}
           </div>
@@ -641,9 +643,9 @@ const DeadlineBoard = () => {
 
         <div className="relative mt-auto text-[13px] min-h-[40px]" aria-live="polite">
           {lastDone ? (
-            <span key={lastDone.id} className="ax-arrive inline-flex items-center gap-2 text-[#7FE0CB]"><Check className="w-4 h-4" /> Done. {lastDone.student}’s file updated and the owner notified.</span>
+            <span key={lastDone.id} className="ax-arrive inline-flex items-center gap-2 text-[#13836E]"><Check className="w-4 h-4" /> Done. {lastDone.student}’s file updated and the owner notified.</span>
           ) : (
-            <span className="text-slate-400">Owners see this board for every branch and counselor.</span>
+            <span className="text-[#6B6B6B]">Owners see this board for every branch and counselor.</span>
           )}
         </div>
       </aside>
@@ -726,32 +728,31 @@ const VisaAutopilot = () => {
   ].slice(-7);
 
   return (
-    <div ref={ref} className="relative rounded-[28px] bg-[#0A1430] text-white overflow-hidden ax-grain ring-1 ring-white/10 shadow-[0_40px_90px_-40px_rgba(10,20,48,.6)]">
-      <div className="ax-blob w-[420px] h-[420px] -right-24 -top-24 bg-[#D4AF37]/20" aria-hidden="true" />
+    <div ref={ref} className="relative rounded-[28px] bg-[#F7F7F8] text-[#0A0908] overflow-hidden ring-1 ring-black/[.06] shadow-[0_40px_90px_-40px_rgba(10,20,48,.6)]">
       <div className="relative grid lg:grid-cols-[360px_1fr]">
         {/* left: Excel + terminal */}
-        <div className="p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col gap-5">
+        <div className="p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-black/[.06] flex flex-col gap-5">
           <div>
-            <div className="flex items-center justify-between text-[12px] text-slate-400">
+            <div className="flex items-center justify-between text-[12px] text-[#6B6B6B]">
               <span>Students.xlsx</span>
               <span className="inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#1FA88E] ax-live" /> Autopilot on</span>
             </div>
-            <div className="mt-2 rounded-xl overflow-hidden ring-1 ring-white/10 text-[12.5px]">
+            <div className="mt-2 rounded-xl overflow-hidden ring-1 ring-black/[.06] text-[12.5px]">
               {[9, 10, 11, 12].map((r) => {
                 const on = r === st.row && t >= 1;
                 const names = { 9: 'Rakib Hossain', 10: 'Farhan Sadik', 11: 'Sumaiya Akter', 12: 'Mehedi Hasan' };
                 return (
-                  <div key={r} className={`grid grid-cols-[34px_1fr_auto] items-center gap-3 px-3 h-9 border-b last:border-b-0 border-white/[.06] transition-colors duration-300 ${on ? 'bg-[#D4AF37]/20' : 'bg-white/[.02]'}`}>
-                    <span className="ax-num text-slate-500">{r}</span>
-                    <span className={on ? 'text-white font-medium' : 'text-slate-300'}>{names[r]}</span>
-                    <span className="text-slate-500">Korea</span>
+                  <div key={r} className={`grid grid-cols-[34px_1fr_auto] items-center gap-3 px-3 h-9 border-b last:border-b-0 border-black/[.06] transition-colors duration-300 ${on ? 'bg-[#D4AF37]/20' : 'bg-white'}`}>
+                    <span className="ax-num text-[#8A8A8A]">{r}</span>
+                    <span className={on ? 'text-[#0A0908] font-medium' : 'text-[#555]'}>{names[r]}</span>
+                    <span className="text-[#8A8A8A]">Korea</span>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          <div className="flex-1 rounded-xl bg-black/40 ring-1 ring-white/10 p-3.5 font-mono text-[11.5px] leading-[1.7] min-h-[210px]" aria-hidden="true">
+          <div className="flex-1 rounded-xl bg-[#0A0908] text-white ring-1 ring-black/10 p-3.5 font-mono text-[11.5px] leading-[1.7] min-h-[210px]" aria-hidden="true">
             <div className="text-slate-400">Type the student’s row number: <span className="text-white">{typed}</span>{t < 7 && <span className="ax-live text-[#D4AF37]">▍</span>}</div>
             {log.map((line, i) => (
               <div key={`${k}-${line}-${i}`} className={`ax-fadeup ${line.startsWith('>>') ? '' : 'truncate'} ${line.startsWith('ok') ? 'text-[#7FE0CB]' : line.startsWith('>>') ? 'text-[#F0DC9A]' : 'text-slate-500'}`}>{line}</div>
@@ -761,20 +762,20 @@ const VisaAutopilot = () => {
 
         {/* right: the e-visa form filling itself */}
         <div className="p-5 sm:p-7">
-          <div className="rounded-2xl bg-white text-[#0A1430] overflow-hidden ring-1 ring-black/5">
-            <div className="h-10 px-4 flex items-center gap-3 bg-[#F4F6FA] border-b border-[#E2E6EE]">
-              <div className="flex gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#E2E6EE]" /><span className="w-2.5 h-2.5 rounded-full bg-[#E2E6EE]" /><span className="w-2.5 h-2.5 rounded-full bg-[#E2E6EE]" /></div>
-              <div className="flex-1 h-6 rounded-md bg-white ring-1 ring-[#E2E6EE] text-[11.5px] text-[#5A6478] flex items-center px-2.5 gap-1.5"><Lock className="w-3 h-3" /> Korea e-visa application</div>
+          <div className="rounded-2xl bg-white text-[#0A0908] overflow-hidden ring-1 ring-black/5">
+            <div className="h-10 px-4 flex items-center gap-3 bg-[#F7F7F8] border-b border-[#EBEBEB]">
+              <div className="flex gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#EBEBEB]" /><span className="w-2.5 h-2.5 rounded-full bg-[#EBEBEB]" /><span className="w-2.5 h-2.5 rounded-full bg-[#EBEBEB]" /></div>
+              <div className="flex-1 h-6 rounded-md bg-white ring-1 ring-[#EBEBEB] text-[11.5px] text-[#6B6B6B] flex items-center px-2.5 gap-1.5"><Lock className="w-3 h-3" /> Korea e-visa application</div>
             </div>
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <div className="text-[12px] text-[#5A6478]">{st.name}, Excel row {st.row}</div>
+                  <div className="text-[12px] text-[#6B6B6B]">{st.name}, Excel row {st.row}</div>
                   <div key={onPage2 ? 'p2' : 'p1'} className="ax-arrive ax-display-sm text-[22px]">{onPage2 ? 'Visa application, step 2 of 2' : 'Visa application, step 1 of 2'}</div>
                 </div>
                 <div className="text-right">
                   <div className="ax-num text-[13px] font-semibold">{done} / {total} fields</div>
-                  <div className="mt-1.5 w-40 h-1.5 rounded-full bg-[#E2E6EE] overflow-hidden"><div className="h-full bg-[#D4AF37] transition-[width] duration-300" style={{ width: `${(done / total) * 100}%` }} /></div>
+                  <div className="mt-1.5 w-40 h-1.5 rounded-full bg-[#EBEBEB] overflow-hidden"><div className="h-full bg-[#D4AF37] transition-[width] duration-300" style={{ width: `${(done / total) * 100}%` }} /></div>
                 </div>
               </div>
 
@@ -784,8 +785,8 @@ const VisaAutopilot = () => {
                   const justNow = i === filled - 1 && !reviewing;
                   return (
                     <div key={`${k}-${onPage2}-${label}`}>
-                      <div className="text-[11.5px] text-[#5A6478] mb-1">{label}</div>
-                      <div className={`h-10 px-3 rounded-lg flex items-center justify-between text-[13.5px] ring-1 ring-inset transition-colors duration-300 ${justNow ? 'bg-[#D4AF37]/15 ring-[#D4AF37]' : isOn ? 'bg-white ring-[#E2E6EE]' : 'bg-[#F4F6FA] ring-transparent'}`}>
+                      <div className="text-[11.5px] text-[#6B6B6B] mb-1">{label}</div>
+                      <div className={`h-10 px-3 rounded-lg flex items-center justify-between text-[13.5px] ring-1 ring-inset transition-colors duration-300 ${justNow ? 'bg-[#D4AF37]/15 ring-[#D4AF37]' : isOn ? 'bg-white ring-[#EBEBEB]' : 'bg-[#F7F7F8] ring-transparent'}`}>
                         <span className={isOn ? 'font-medium' : 'text-transparent'}>{isOn ? value : '.'}</span>
                         {isOn && <Check className="w-3.5 h-3.5 text-[#13836E] shrink-0" />}
                       </div>
@@ -794,7 +795,7 @@ const VisaAutopilot = () => {
                 })}
               </div>
 
-              <div className={`mt-5 rounded-xl px-4 py-3 text-[13.5px] flex items-center gap-3 transition-colors duration-300 ${reviewing ? 'bg-[#0A1430] text-white' : 'bg-[#F4F6FA] text-[#5A6478]'}`}>
+              <div className={`mt-5 rounded-xl px-4 py-3 text-[13.5px] flex items-center gap-3 transition-colors duration-300 ${reviewing ? 'bg-[#0A0908] text-white' : 'bg-[#F7F7F8] text-[#6B6B6B]'}`}>
                 <ShieldCheck className={`w-4 h-4 shrink-0 ${reviewing ? 'text-[#D4AF37]' : ''}`} />
                 {reviewing ? 'All fields filled. Counselor reviews, solves the CAPTCHA and submits.' : 'Filling from the student’s row. Nothing is submitted without your review.'}
               </div>
@@ -831,30 +832,29 @@ const UniversityAutopilot = () => {
   const ready = UNI_APPS.filter((_, i) => prog(i) >= 1).length;
 
   return (
-    <div ref={ref} className="relative rounded-[28px] bg-[#0A1430] text-white overflow-hidden ax-grain ring-1 ring-white/10">
-      <div className="ax-blob w-[380px] h-[380px] -left-20 -bottom-24 bg-[#2A4BA8]/30" aria-hidden="true" />
+    <div ref={ref} className="relative rounded-[28px] bg-[#F7F7F8] text-[#0A0908] overflow-hidden ring-1 ring-black/[.06]">
       <div className="relative grid lg:grid-cols-[320px_1fr] gap-0">
-        <div className="p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-white/10">
-          <div className="text-[12px] text-slate-400">Student profile, entered once</div>
+        <div className="p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-black/[.06]">
+          <div className="text-[12px] text-[#6B6B6B]">Student profile, entered once</div>
           <div className="mt-3 flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#F0DC9A] to-[#D4AF37] text-[#0A1430] grid place-items-center font-semibold">FS</div>
+            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#F0DC9A] to-[#D4AF37] text-[#0A0908] grid place-items-center font-semibold">FS</div>
             <div>
               <div className="text-[15px] font-semibold">Farhan Sadik</div>
-              <div className="text-[12.5px] text-slate-400">CGPA 3.68, IELTS 6.5</div>
+              <div className="text-[12.5px] text-[#6B6B6B]">CGPA 3.68, IELTS 6.5</div>
             </div>
           </div>
           <div className="mt-5 space-y-2">
             {['Passport.pdf', 'Transcripts.pdf', 'Photo.jpg', 'Study plan.docx'].map((f, i) => (
-              <div key={f} className="flex items-center gap-2.5 px-3 h-10 rounded-xl bg-white/[.05] ring-1 ring-white/10 text-[13px]">
+              <div key={f} className="flex items-center gap-2.5 px-3 h-10 rounded-xl bg-white ring-1 ring-black/[.06] text-[13px]">
                 <FileText className="w-4 h-4 text-[#D4AF37]" />
                 <span className="flex-1">{f}</span>
-                <Check className="w-3.5 h-3.5 text-[#7FE0CB]" />
+                <Check className="w-3.5 h-3.5 text-[#13836E]" />
               </div>
             ))}
           </div>
-          <div className="mt-5 rounded-xl bg-white/[.04] ring-1 ring-white/10 p-4">
-            <div className="text-[12px] text-slate-400">Applications ready</div>
-            <div className="ax-num ax-display text-[40px] leading-none mt-1">{ready}<span className="text-[18px] text-slate-500"> / {UNI_APPS.length}</span></div>
+          <div className="mt-5 rounded-xl bg-white ring-1 ring-black/[.06] p-4">
+            <div className="text-[12px] text-[#6B6B6B]">Applications ready</div>
+            <div className="ax-num ax-display text-[40px] leading-none mt-1">{ready}<span className="text-[18px] text-[#8A8A8A]"> / {UNI_APPS.length}</span></div>
           </div>
         </div>
 
@@ -863,13 +863,13 @@ const UniversityAutopilot = () => {
             const p = prog(i);
             const done = p >= 1;
             return (
-              <div key={a.uni} className={`rounded-2xl p-4 sm:p-5 ring-1 transition-colors duration-500 ${done ? 'bg-[#1FA88E]/[.08] ring-[#1FA88E]/30' : p > 0 ? 'bg-white/[.06] ring-[#D4AF37]/40' : 'bg-white/[.02] ring-white/10'}`}>
+              <div key={a.uni} className={`rounded-2xl p-4 sm:p-5 ring-1 transition-colors duration-500 ${done ? 'bg-[#1FA88E]/[.08] ring-[#1FA88E]/30' : p > 0 ? 'bg-black/[.04] ring-[#D4AF37]/40' : 'bg-white ring-black/[.06]'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-[15px] font-semibold">{a.uni}</div>
-                    <div className="text-[12.5px] text-slate-400">{a.program}, online application</div>
+                    <div className="text-[12.5px] text-[#6B6B6B]">{a.program}, online application</div>
                   </div>
-                  <span className={`text-[12px] font-semibold px-2.5 h-6 inline-flex items-center rounded-full ${done ? 'bg-[#1FA88E]/20 text-[#7FE0CB]' : p > 0 ? 'bg-[#D4AF37]/20 text-[#F0DC9A]' : 'bg-white/[.06] text-slate-400'}`}>
+                  <span className={`text-[12px] font-semibold px-2.5 h-6 inline-flex items-center rounded-full ${done ? 'bg-[#1FA88E]/20 text-[#13836E]' : p > 0 ? 'bg-[#D4AF37]/20 text-[#9A7410]' : 'bg-black/[.04] text-[#6B6B6B]'}`}>
                     {done ? 'Ready to pay and submit' : p > 0 ? 'Filling' : 'Queued'}
                   </span>
                 </div>
@@ -877,14 +877,14 @@ const UniversityAutopilot = () => {
                   {UNI_SECTIONS.map((sec, j) => {
                     const on = p * UNI_SECTIONS.length > j + 0.5 || done;
                     return (
-                      <div key={sec} className={`flex items-center gap-1.5 text-[12px] px-2.5 h-8 rounded-lg transition-colors duration-300 ${on ? 'bg-white/[.08] text-white' : 'bg-white/[.02] text-slate-500'}`}>
-                        {on ? <Check className="w-3.5 h-3.5 text-[#7FE0CB] shrink-0" /> : <span className="w-3.5 h-3.5 rounded-full ring-1 ring-white/20 shrink-0" />}
+                      <div key={sec} className={`flex items-center gap-1.5 text-[12px] px-2.5 h-8 rounded-lg transition-colors duration-300 ${on ? 'bg-black/[.06] text-[#0A0908]' : 'bg-white text-[#8A8A8A]'}`}>
+                        {on ? <Check className="w-3.5 h-3.5 text-[#13836E] shrink-0" /> : <span className="w-3.5 h-3.5 rounded-full ring-1 ring-black/10 shrink-0" />}
                         <span className="truncate">{sec}</span>
                       </div>
                     );
                   })}
                 </div>
-                <div className="mt-3 h-1 rounded-full bg-white/[.06] overflow-hidden"><div className="h-full bg-[#D4AF37] transition-[width] duration-300" style={{ width: `${p * 100}%` }} /></div>
+                <div className="mt-3 h-1 rounded-full bg-black/[.04] overflow-hidden"><div className="h-full bg-[#D4AF37] transition-[width] duration-300" style={{ width: `${p * 100}%` }} /></div>
               </div>
             );
           })}
@@ -923,51 +923,50 @@ const SwiftRenamerDemo = () => {
   const checks = SWIFT_FILES.slice(0, doneCount).filter((f) => !f.to).length;
 
   return (
-    <div ref={ref} className="relative rounded-[28px] bg-[#0A1430] text-white overflow-hidden ax-grain ring-1 ring-white/10">
-      <div className="ax-blob w-[380px] h-[380px] -right-20 -top-24 bg-[#D4AF37]/20" aria-hidden="true" />
+    <div ref={ref} className="relative rounded-[28px] bg-[#F7F7F8] text-[#0A0908] overflow-hidden ring-1 ring-black/[.06]">
       <div className="relative p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-[13px] text-slate-300">
+          <div className="flex items-center gap-2.5 text-[13px] text-[#555]">
             <FolderOpen className="w-4 h-4 text-[#D4AF37]" /> Tuition payments, November
           </div>
-          <div className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-[13px] transition-colors ${listening ? 'bg-[#D4AF37] text-[#0A1430] font-semibold' : t >= START ? 'bg-[#1FA88E]/15 text-[#7FE0CB]' : 'bg-white/[.06] text-slate-400'}`}>
+          <div className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-[13px] transition-colors ${listening ? 'bg-[#D4AF37] text-[#0A0908] font-semibold' : t >= START ? 'bg-[#1FA88E]/15 text-[#13836E]' : 'bg-black/[.04] text-[#6B6B6B]'}`}>
             <Mic className={`w-4 h-4 ${listening ? 'ax-live' : ''}`} />
             {listening ? 'Say “Bismillah” to confirm' : t >= START ? 'Confirmed by voice' : 'Ready to rename'}
           </div>
         </div>
 
-        <div className="mt-5 rounded-2xl overflow-hidden ring-1 ring-white/10">
-          <div className="hidden sm:grid grid-cols-[1fr_24px_1.2fr_110px] gap-3 px-4 h-10 items-center bg-white/[.04] text-[12px] text-slate-400">
+        <div className="mt-5 rounded-2xl overflow-hidden ring-1 ring-black/[.06]">
+          <div className="hidden sm:grid grid-cols-[1fr_24px_1.2fr_110px] gap-3 px-4 h-10 items-center bg-white text-[12px] text-[#6B6B6B]">
             <span>Original file</span><span /><span>Saved as</span><span>Bank</span>
           </div>
           {SWIFT_FILES.map((f, i) => {
             const on = i < doneCount;
             return (
-              <div key={f.from} className={`grid sm:grid-cols-[1fr_24px_1.2fr_110px] gap-1 sm:gap-3 px-4 py-3 items-center border-t border-white/[.06] text-[13px] transition-colors duration-300 ${on && i === doneCount - 1 && !finished ? 'bg-[#D4AF37]/[.10]' : ''}`}>
-                <span className="font-mono text-[12px] text-slate-400 truncate">{f.from}</span>
-                <ArrowRight className={`hidden sm:block w-4 h-4 ${on ? 'text-[#D4AF37]' : 'text-slate-600'}`} />
+              <div key={f.from} className={`grid sm:grid-cols-[1fr_24px_1.2fr_110px] gap-1 sm:gap-3 px-4 py-3 items-center border-t border-black/[.06] text-[13px] transition-colors duration-300 ${on && i === doneCount - 1 && !finished ? 'bg-[#D4AF37]/[.10]' : ''}`}>
+                <span className="font-mono text-[12px] text-[#6B6B6B] truncate">{f.from}</span>
+                <ArrowRight className={`hidden sm:block w-4 h-4 ${on ? 'text-[#D4AF37]' : 'text-[#B0B0B0]'}`} />
                 <span className={`truncate transition-opacity duration-300 ${on ? 'opacity-100' : 'opacity-0'}`}>
-                  {f.to ? <span className="font-semibold text-white">{f.to}</span> : <span className="text-amber-300">Moved to Needs check</span>}
+                  {f.to ? <span className="font-semibold text-[#0A0908]">{f.to}</span> : <span className="text-amber-700">Moved to Needs check</span>}
                 </span>
-                <span className={`text-[12px] transition-opacity duration-300 ${on ? 'opacity-100 text-slate-300' : 'opacity-0'}`}>{f.bank}</span>
+                <span className={`text-[12px] transition-opacity duration-300 ${on ? 'opacity-100 text-[#555]' : 'opacity-0'}`}>{f.bank}</span>
               </div>
             );
           })}
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-px rounded-2xl overflow-hidden bg-white/[.08]">
+        <div className="mt-5 grid grid-cols-3 gap-px rounded-2xl overflow-hidden bg-black/[.06]">
           {[
-            ['Renamed', renamed, 'text-[#7FE0CB]'],
-            ['Needs check', checks, checks ? 'text-amber-300' : 'text-white'],
-            ['Log saved', finished ? 'CSV' : '–', 'text-white']
+            ['Renamed', renamed, 'text-[#13836E]'],
+            ['Needs check', checks, checks ? 'text-amber-700' : 'text-[#0A0908]'],
+            ['Log saved', finished ? 'CSV' : '–', 'text-[#0A0908]']
           ].map(([k, v, cls]) => (
-            <div key={k} className="bg-[#0A1430] p-4">
-              <div className="text-[11.5px] text-slate-400">{k}</div>
+            <div key={k} className="bg-white p-4">
+              <div className="text-[11.5px] text-[#6B6B6B]">{k}</div>
               <div className={`ax-num ax-display text-[28px] leading-none mt-1 ${cls}`}>{v}</div>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[12.5px] text-slate-400">Originals are never changed. Renamed copies go to the folder you choose. Works offline.</p>
+        <p className="mt-3 text-[12.5px] text-[#6B6B6B]">Originals are never changed. Renamed copies go to the folder you choose. Works offline.</p>
       </div>
     </div>
   );
@@ -994,59 +993,58 @@ const BatchPdfDemo = () => {
   const finished = applied >= N;
 
   return (
-    <div ref={ref} className="relative rounded-[28px] bg-[#0A1430] text-white overflow-hidden ax-grain ring-1 ring-white/10">
-      <div className="ax-blob w-[380px] h-[380px] -left-24 -top-24 bg-[#E88BB5]/20" aria-hidden="true" />
+    <div ref={ref} className="relative rounded-[28px] bg-[#F7F7F8] text-[#0A0908] overflow-hidden ring-1 ring-black/[.06]">
       <div className="relative grid lg:grid-cols-[1fr_1.1fr] gap-6 p-5 sm:p-7">
         {/* template page */}
         <div>
-          <div className="text-[12px] text-slate-400 mb-2">Template: Letter of Acceptance</div>
-          <div className="rounded-xl bg-white text-[#0A1430] p-6 aspect-[1/1.25] max-h-[420px] shadow-2xl flex flex-col gap-2.5">
-            <div className="h-3 w-24 rounded bg-[#0A1430]/80" />
+          <div className="text-[12px] text-[#6B6B6B] mb-2">Template: Letter of Acceptance</div>
+          <div className="rounded-xl bg-white text-[#0A0908] p-6 aspect-[1/1.25] max-h-[420px] shadow-2xl flex flex-col gap-2.5">
+            <div className="h-3 w-24 rounded bg-[#0A0908]/80" />
             <div className="text-[15px] font-semibold mt-3">Letter of Acceptance</div>
-            {[90, 75, 85].map((w, i) => <div key={i} className="h-2 rounded bg-[#E2E6EE]" style={{ width: `${w}%` }} />)}
-            <div className="mt-2 text-[12px] text-[#5A6478]">Tuition fee for the first semester</div>
+            {[90, 75, 85].map((w, i) => <div key={i} className="h-2 rounded bg-[#EBEBEB]" style={{ width: `${w}%` }} />)}
+            <div className="mt-2 text-[12px] text-[#6B6B6B]">Tuition fee for the first semester</div>
             <div className="relative self-start">
-              <div className={`text-[16px] font-semibold px-2 py-1 rounded transition-colors ${replaced ? 'text-[#0A1430]' : ''}`}>
+              <div className={`text-[16px] font-semibold px-2 py-1 rounded transition-colors ${replaced ? 'text-[#0A0908]' : ''}`}>
                 {replaced ? 'KRW 4,350,000' : 'KRW 4,200,000'}
               </div>
               <span className={`absolute -inset-1 rounded-md border-2 border-dashed border-[#D4AF37] transition-opacity duration-300 ${boxOn ? 'opacity-100' : 'opacity-0'}`} />
-              {boxOn && <span className="ax-arrive absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap text-[11px] px-2 h-5 inline-flex items-center rounded bg-[#D4AF37] text-[#0A1430] font-semibold">{replaced ? 'Edit marked once' : 'Select text'}</span>}
+              {boxOn && <span className="ax-arrive absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap text-[11px] px-2 h-5 inline-flex items-center rounded bg-[#D4AF37] text-[#0A0908] font-semibold">{replaced ? 'Edit marked once' : 'Select text'}</span>}
             </div>
-            {[80, 92, 60, 70].map((w, i) => <div key={`b${i}`} className="h-2 rounded bg-[#E2E6EE]" style={{ width: `${w}%` }} />)}
+            {[80, 92, 60, 70].map((w, i) => <div key={`b${i}`} className="h-2 rounded bg-[#EBEBEB]" style={{ width: `${w}%` }} />)}
             <div className="mt-auto flex justify-between items-end">
-              <div className="h-6 w-20 rounded bg-[#E2E6EE]" />
-              <div className="w-12 h-12 rounded-full ring-2 ring-[#0A1430]/20" />
+              <div className="h-6 w-20 rounded bg-[#EBEBEB]" />
+              <div className="w-12 h-12 rounded-full ring-2 ring-[#0A0908]/20" />
             </div>
           </div>
         </div>
 
         {/* batch */}
         <div className="flex flex-col">
-          <div className="flex items-center justify-between text-[12px] text-slate-400 mb-2">
+          <div className="flex items-center justify-between text-[12px] text-[#6B6B6B] mb-2">
             <span>Batch: {N} acceptance letters</span>
-            <span className="ax-num text-white text-[13px] font-semibold">{applied} / {N} updated</span>
+            <span className="ax-num text-[#0A0908] text-[13px] font-semibold">{applied} / {N} updated</span>
           </div>
           <div className="grid grid-cols-6 gap-2">
             {Array.from({ length: N }).map((_, i) => {
               const on = i < applied;
               return (
-                <div key={i} className={`relative aspect-[1/1.3] rounded-md transition-all duration-300 ${on ? 'bg-white' : 'bg-white/[.10]'} ${on && i === applied - 1 && !finished ? 'ring-2 ring-[#D4AF37] scale-105' : ''}`}>
+                <div key={i} className={`relative aspect-[1/1.3] rounded-md transition-all duration-300 ${on ? 'bg-white shadow-sm ring-1 ring-black/[.06]' : 'bg-black/[.06]'} ${on && i === applied - 1 && !finished ? 'ring-2 ring-[#D4AF37] scale-105' : ''}`}>
                   <div className="absolute inset-x-1.5 top-2 space-y-1">
-                    <div className={`h-[3px] rounded ${on ? 'bg-[#0A1430]/30' : 'bg-white/10'}`} />
-                    <div className={`h-[3px] w-3/4 rounded ${on ? 'bg-[#0A1430]/20' : 'bg-white/10'}`} />
-                    <div className={`h-[5px] w-1/2 rounded ${on ? 'bg-[#D4AF37]' : 'bg-white/15'}`} />
+                    <div className={`h-[3px] rounded ${on ? 'bg-[#0A0908]/30' : 'bg-black/[.06]'}`} />
+                    <div className={`h-[3px] w-3/4 rounded ${on ? 'bg-[#0A0908]/20' : 'bg-black/[.06]'}`} />
+                    <div className={`h-[5px] w-1/2 rounded ${on ? 'bg-[#D4AF37]' : 'bg-black/[.08]'}`} />
                   </div>
                   {on && <Check className="absolute bottom-1 right-1 w-3 h-3 text-[#13836E]" />}
                 </div>
               );
             })}
           </div>
-          <div className="mt-4 h-1.5 rounded-full bg-white/[.08] overflow-hidden"><div className="h-full bg-[#D4AF37] transition-[width] duration-200" style={{ width: `${(applied / N) * 100}%` }} /></div>
+          <div className="mt-4 h-1.5 rounded-full bg-black/[.06] overflow-hidden"><div className="h-full bg-[#D4AF37] transition-[width] duration-200" style={{ width: `${(applied / N) * 100}%` }} /></div>
           <div className="mt-auto pt-5 flex flex-wrap items-center gap-3">
-            <span className={`inline-flex items-center gap-2 h-10 px-4 rounded-full text-[13.5px] font-semibold transition-colors ${finished ? 'bg-[#D4AF37] text-[#0A1430]' : 'bg-white/[.06] text-slate-400'}`}>
+            <span className={`inline-flex items-center gap-2 h-10 px-4 rounded-full text-[13.5px] font-semibold transition-colors ${finished ? 'bg-[#D4AF37] text-[#0A0908]' : 'bg-black/[.04] text-[#6B6B6B]'}`}>
               <Download className="w-4 h-4" /> Download all as ZIP
             </span>
-            <span className="text-[12.5px] text-slate-400">Runs in your browser. Files never leave your computer.</span>
+            <span className="text-[12.5px] text-[#6B6B6B]">Runs in your browser. Files never leave your computer.</span>
           </div>
         </div>
       </div>
@@ -1081,6 +1079,26 @@ const AUTOMATION_TOOLS = [
   }
 ];
 const AUTOMATION_DEMOS = { visa: VisaAutopilot, uni: UniversityAutopilot, swift: SwiftRenamerDemo, pdf: BatchPdfDemo };
+
+// Integration tiles (generic icons, no third-party logos)
+const TOOL_TILES = [
+  { name: 'Excel and Google Sheets', desc: 'Student rows feed the visa and university form autopilots.', icon: Layers, color: '#1FA88E' },
+  { name: 'WhatsApp', desc: 'Inquiries and automatic document reminders to students.', icon: MessageSquare, color: '#25A35A' },
+  { name: '096 cloud calls', desc: 'Browser dialer with recording, through a BTRC-licensed partner.', icon: PhoneCall, color: '#D9251C' },
+  { name: 'DHL', desc: 'AWB numbers, pickup cut-offs and delivery status on each student file.', icon: Package, color: '#E3B53C' },
+  { name: 'Messenger', desc: 'Facebook ad inquiries land in the same inbox as WhatsApp.', icon: MessageSquare, color: '#5227EB' },
+  { name: 'bKash and SSLCommerz', desc: 'Payment links and receipts recorded against each installment.', icon: CreditCard, color: '#E5689F' },
+  { name: 'Bank SWIFT copies', desc: 'MTB, BRAC Bank and City Bank copies renamed to student name and passport.', icon: FileText, color: '#30A4D3' }
+];
+
+// Hero fan: one card per product module; each opens its section
+const MODULE_CARDS = [
+  { icon: FileText, title: 'SWIFT renamer', note: 'Payment copies named in one click', tint: '#30A4D3', target: 'automation', tab: 'swift' },
+  { icon: Plane, title: 'Visa autopilot', note: 'e-visa form filled in seconds', tint: '#D9251C', target: 'automation', tab: 'visa' },
+  { icon: Calendar, title: 'Admissions calendar', note: 'Every intake window and DHL date', tint: '#5227EB', target: 'deadlines' },
+  { icon: GraduationCap, title: 'University applications', note: 'One profile, every university', tint: '#1FA88E', target: 'automation', tab: 'uni' },
+  { icon: Layers, title: 'Batch PDF editor', note: 'Fix one letter, update all', tint: '#E3B53C', target: 'automation', tab: 'pdf' }
+];
 
 const ROLE_TABS = [
   { id: 'agencies', label: 'Agency' },
@@ -1135,7 +1153,7 @@ const HeroVideoStage = ({ onExplore }) => {
 
   return (
     <div>
-      <div className="relative rounded-[28px] p-[1px] bg-gradient-to-b from-white/25 via-white/10 to-white/[.02] shadow-[0_40px_120px_-30px_rgba(212,175,55,.35)]">
+      <div className="relative rounded-[28px] p-[1px] bg-black/[.06] shadow-[0_40px_100px_-40px_rgba(0,0,0,.35)]">
         <div className="relative rounded-[27px] overflow-hidden bg-[#0B1533] aspect-video">
           <video
             key={v.id}
@@ -1188,16 +1206,16 @@ const HeroVideoStage = ({ onExplore }) => {
               aria-selected={on}
               onClick={() => setActive(i)}
               className={`group relative text-left rounded-2xl px-3 py-3 sm:px-5 sm:py-4 overflow-hidden ring-1 transition-colors ${
-                on ? 'bg-white/[.07] ring-white/20' : 'bg-white/[.02] ring-white/[.08] hover:bg-white/[.05]'
+                on ? 'bg-white ring-black/10 shadow-sm' : 'bg-[#F7F7F8] ring-transparent hover:bg-white'
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <item.icon className={`w-4 h-4 shrink-0 ${on ? 'text-[#D4AF37]' : 'text-slate-500'}`} />
-                <span className={`text-[13px] sm:text-[14px] font-semibold ${on ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}`}>{item.label}</span>
+                <item.icon className={`w-4 h-4 shrink-0 ${on ? 'text-[#0A0908]' : 'text-[#8A8A8A]'}`} />
+                <span className={`text-[13px] sm:text-[14px] font-semibold ${on ? 'text-[#0A0908]' : 'text-[#6B6B6B] group-hover:text-[#0A0908]'}`}>{item.label}</span>
               </div>
-              <p className={`hidden md:block mt-1.5 text-[12.5px] leading-snug ${on ? 'text-slate-300' : 'text-slate-500'}`}>{item.desc}</p>
-              <span className="absolute left-0 bottom-0 h-[2px] w-full bg-white/[.06]" />
-              <span className="absolute left-0 bottom-0 h-[2px] bg-[#D4AF37]" style={{ width: on ? `${progress * 100}%` : '0%' }} />
+              <p className={`hidden md:block mt-1.5 text-[12.5px] leading-snug ${on ? 'text-[#555]' : 'text-[#8A8A8A]'}`}>{item.desc}</p>
+              <span className="absolute left-0 bottom-0 h-[2px] w-full bg-black/[.06]" />
+              <span className="absolute left-0 bottom-0 h-[2px] bg-[#0A0908]" style={{ width: on ? `${progress * 100}%` : '0%' }} />
             </button>
           );
         })}
@@ -1335,13 +1353,14 @@ const onSpotMove = (e) => {
 ============================================================================= */
 const btnBase =
   'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[background,color,box-shadow,transform] duration-200 active:scale-[.98] disabled:opacity-50';
-const btnGold = `${btnBase} bg-[#D4AF37] text-[#0A1430] hover:bg-[#E2C25A] shadow-[0_10px_30px_-10px_rgba(212,175,55,.7),inset_0_1px_0_rgba(255,255,255,.45)]`;
-const btnGhostDark = `${btnBase} text-white ring-1 ring-inset ring-white/15 hover:ring-white/35 hover:bg-white/[.04]`;
-const btnInk = `${btnBase} bg-[#0A1430] text-white hover:bg-[#16244D]`;
-const btnOutline = `${btnBase} text-[#0A1430] ring-1 ring-inset ring-[#0A1430]/15 hover:ring-[#0A1430]/40 bg-white`;
+const btnGold = `${btnBase} bg-[#0A0908] text-white hover:bg-[#2A2A2A] shadow-[0_10px_24px_-10px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.12)]`;
+const btnWhite = `${btnBase} bg-white text-[#0A0908] hover:bg-[#F2F2F2]`;
+const btnGhostDark = `${btnBase} bg-white text-[#0A0908] ring-1 ring-inset ring-black/10 hover:ring-black/25 shadow-[0_1px_2px_rgba(0,0,0,.05)]`;
+const btnInk = `${btnBase} bg-[#0A0908] text-white hover:bg-[#2A2A2A]`;
+const btnOutline = `${btnBase} text-[#0A0908] ring-1 ring-inset ring-black/10 hover:ring-black/30 bg-white`;
 
 const fieldDark =
-  'w-full h-11 px-3.5 rounded-xl bg-white/[.04] ring-1 ring-inset ring-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-[#D4AF37]/70 transition';
+  'w-full h-11 px-3.5 rounded-xl bg-[#F7F7F8] ring-1 ring-inset ring-black/[.06] text-sm text-[#0A0908] placeholder-[#9A9A9A] focus:outline-none focus:ring-[#0A0908]/40 transition';
 
 /* =============================================================================
    APP
@@ -1361,6 +1380,7 @@ export default function App() {
   const [solutionTab, setSolutionTab] = useState('agencies');
   const [automationTab, setAutomationTab] = useState('visa');
   const [deadlineView, setDeadlineView] = useState('calendar');
+  const [activeTile, setActiveTile] = useState(3);
   const [billingCycle, setBillingCycle] = useState('monthly');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
@@ -1437,50 +1457,50 @@ export default function App() {
     { id: 'deadlines', label: 'Deadlines' },
     { id: 'automation', label: 'Automation' },
     { id: 'solutions', label: 'Solutions' },
-    { id: 'capabilities', label: 'Platform' },
+    { id: 'capabilities', label: 'Integrations' },
     { id: 'pricing', label: 'Pricing' },
     { id: 'faq', label: 'FAQ' }
   ];
 
   return (
-    <div className="ax-root min-h-screen bg-[#F4F6FA] text-[#0A1430] antialiased selection:bg-[#D4AF37] selection:text-[#0A1430]">
+    <div className="ax-root min-h-screen bg-white text-[#0A0908] antialiased selection:bg-[#0A0908] selection:text-white">
       <GlobalStyles />
 
       {/* ===================================================================
-          NAVIGATION — floating pill, slide-up link hover, full-screen mobile menu
+          NAVIGATION — white floating pill, black CTA
       =================================================================== */}
       <header className="fixed inset-x-0 top-0 z-40 px-4 sm:px-6 pt-4">
         <nav
           aria-label="Main"
-          className={`mx-auto max-w-[1180px] h-[60px] pl-5 pr-2 flex items-center justify-between rounded-full border text-white transition-[background,border-color,box-shadow] duration-300 ${
-            scrolled ? 'bg-[#070D22]/90 backdrop-blur-xl border-white/10 shadow-[0_10px_40px_-12px_rgba(0,0,0,.6)]' : 'bg-white/[.02] backdrop-blur-sm border-white/[.09]'
+          className={`mx-auto max-w-[1100px] h-[60px] pl-5 pr-2 flex items-center justify-between rounded-2xl bg-white/85 backdrop-blur-xl ring-1 transition-shadow duration-300 ${
+            scrolled ? 'ring-black/[.08] shadow-[0_12px_40px_-16px_rgba(0,0,0,.25)]' : 'ring-black/[.05] shadow-[0_4px_20px_-12px_rgba(0,0,0,.15)]'
           }`}
         >
           <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="Astron home">
-            <AstronLogo size="sm" />
+            <AstronLogo darkText size="sm" />
           </a>
 
-          <div className="hidden lg:flex items-center gap-8 text-[14px] text-slate-300">
+          <div className="hidden lg:flex items-center gap-7 text-[14px] text-[#555]">
             {navLinks.map((l) => (
               <button key={l.id} onClick={() => scrollToSection(l.id)} className="group relative h-5 overflow-hidden">
                 <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-full">{l.label}</span>
-                <span aria-hidden="true" className="absolute inset-0 translate-y-full text-[#F0DC9A] transition-transform duration-300 ease-out group-hover:translate-y-0">{l.label}</span>
+                <span aria-hidden="true" className="absolute inset-0 translate-y-full text-[#0A0908] transition-transform duration-300 ease-out group-hover:translate-y-0">{l.label}</span>
               </button>
             ))}
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 lg:ml-0 ml-auto">
-            <button onClick={() => scrollToSection('pricing')} className="hidden md:block px-4 h-10 rounded-full text-[14px] text-slate-200 hover:bg-white/[.06] transition-colors">
+          <div className="hidden sm:flex items-center gap-2 ml-auto lg:ml-0">
+            <button onClick={() => scrollToSection('pricing')} className="hidden md:block px-4 h-10 rounded-xl text-[14px] text-[#0A0908] ring-1 ring-black/10 hover:ring-black/25 transition">
               See pricing
             </button>
-            <button onClick={() => openDemoWithContext()} className={`${btnGold} h-11 px-5 text-[14px]`}>
+            <button onClick={() => openDemoWithContext()} className={`${btnGold} !rounded-xl h-10 px-5 text-[14px]`}>
               Book a demo
             </button>
           </div>
 
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="lg:hidden ml-2 w-11 h-11 grid place-items-center rounded-full bg-white/[.06]"
+            className="lg:hidden ml-2 w-11 h-11 grid place-items-center rounded-xl bg-[#F2F2F2] text-[#0A0908]"
             aria-label="Open menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -1490,299 +1510,101 @@ export default function App() {
       </header>
 
       {mobileMenuOpen && (
-        <div className="ax-fade fixed inset-0 z-50 bg-[#05091A]/95 backdrop-blur-xl text-white flex flex-col lg:hidden" role="dialog" aria-modal="true">
+        <div className="ax-fade fixed inset-0 z-50 bg-white/95 backdrop-blur-xl text-[#0A0908] flex flex-col lg:hidden" role="dialog" aria-modal="true">
           <div className="px-6 pt-7 flex items-center justify-between">
-            <AstronLogo size="sm" />
-            <button onClick={() => setMobileMenuOpen(false)} className="w-11 h-11 grid place-items-center rounded-full bg-white/[.06]" aria-label="Close menu">
+            <AstronLogo darkText size="sm" />
+            <button onClick={() => setMobileMenuOpen(false)} className="w-11 h-11 grid place-items-center rounded-xl bg-[#F2F2F2]" aria-label="Close menu">
               <X className="w-5 h-5" />
             </button>
           </div>
           <div className="flex-1 flex flex-col justify-center px-8 gap-2">
             {navLinks.map((l, i) => (
-              <button
-                key={l.id}
-                onClick={() => scrollToSection(l.id)}
-                className="ax-rise text-left ax-display text-[40px] leading-[1.2] text-white/90 hover:text-[#F0DC9A]"
-                style={{ animationDelay: `${0.05 + i * 0.05}s` }}
-              >
+              <button key={l.id} onClick={() => scrollToSection(l.id)} className="ax-rise text-left ax-display text-[40px] leading-[1.2] font-semibold" style={{ animationDelay: `${0.05 + i * 0.05}s` }}>
                 {l.label}
               </button>
             ))}
           </div>
           <div className="p-6">
-            <button onClick={() => { setMobileMenuOpen(false); openDemoWithContext(); }} className={`${btnGold} w-full h-14 text-[16px]`}>
-              Book a 15-minute demo
-            </button>
+            <button onClick={() => { setMobileMenuOpen(false); openDemoWithContext(); }} className={`${btnGold} w-full h-14 text-[16px]`}>Book a 15-minute demo</button>
           </div>
         </div>
       )}
 
       {/* ===================================================================
-          HERO — centered: badge, gradient headline, two pills, video stage
+          HERO — white, big tight headline, fanned module cards
       =================================================================== */}
-      <section id="top" className="relative overflow-hidden bg-[#05091A] text-white ax-grain">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 50% 0%, rgba(212,175,55,.20), transparent 70%), radial-gradient(40% 40% at 15% 70%, rgba(48,74,160,.28), transparent 70%), radial-gradient(40% 40% at 85% 75%, rgba(31,168,142,.14), transparent 70%)'
-          }}
-        />
-        <div
-          className="absolute inset-0 pointer-events-none opacity-60"
-          style={{
-            backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px)',
-            backgroundSize: '64px 64px',
-            maskImage: 'radial-gradient(ellipse 60% 50% at 50% 30%, black, transparent)',
-            WebkitMaskImage: 'radial-gradient(ellipse 60% 50% at 50% 30%, black, transparent)'
-          }}
-        />
-
-        <div className="relative min-h-[100svh] max-w-[1240px] mx-auto px-5 sm:px-8 pt-36 sm:pt-40 pb-16 flex flex-col items-center text-center">
-          {/* badge */}
+      <section id="top" className="relative overflow-hidden bg-white">
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(60% 50% at 50% 0%, #F2F2F4 0%, #FFFFFF 70%)' }} />
+        <div className="relative max-w-[1240px] mx-auto px-5 sm:px-8 pt-32 sm:pt-36 pb-6 flex flex-col items-center text-center">
           <button
             onClick={() => scrollToSection('deadlines')}
-            className="ax-rise group inline-flex items-center gap-3 pl-1.5 pr-4 h-9 rounded-full border border-white/[.12] bg-white/[.03] text-[13px] text-slate-300 hover:border-[#D4AF37]/50 transition-colors"
+            className="ax-rise group inline-flex items-center gap-2.5 pl-1.5 pr-3.5 h-8 rounded-full bg-white ring-1 ring-black/[.08] shadow-[0_1px_2px_rgba(0,0,0,.04)] text-[13px] text-[#555] hover:ring-black/20 transition"
             style={{ animationDelay: '.05s' }}
           >
-            <span className="px-2.5 h-6 inline-flex items-center rounded-full bg-[#D4AF37] text-[#0A1430] text-[12px] font-semibold">New</span>
-            <span className="hidden sm:inline">Deadline board for applications, DHL and visa dates</span>
-            <span className="sm:hidden">Deadline board is live</span>
-            <span className="inline-flex items-center gap-1 text-white">
-              See it <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-            </span>
+            <span className="px-2 h-5 inline-flex items-center rounded-full bg-[#0A0908] text-white text-[11.5px] font-semibold">New</span>
+            Admissions calendar and visa autopilot
+            <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </button>
 
-          <h1
-            className="ax-display ax-rise mt-8 max-w-[1000px] text-[42px] leading-[1.03] sm:text-[64px] lg:text-[80px] font-[650] bg-gradient-to-b from-white via-white to-slate-400 bg-clip-text text-transparent pb-2"
-            style={{ animationDelay: '.15s' }}
-          >
-            Never miss an application, DHL cut-off or visa date again.
+          <h1 className="ax-display ax-rise mt-6 max-w-[1080px] text-[44px] leading-[1] sm:text-[64px] lg:text-[80px] font-semibold text-[#0A0908]" style={{ animationDelay: '.15s' }}>
+            Never miss an application deadline again
           </h1>
 
-          <p className="ax-rise mt-6 max-w-[640px] text-[17px] sm:text-[19px] leading-[1.6] text-slate-400" style={{ animationDelay: '.25s' }}>
-            The workspace for study-abroad agencies, universities and growing businesses. Applications, deadlines, documents, WhatsApp and 096 calls in one place, built in Dhaka.
+          <p className="ax-rise mt-6 max-w-[560px] text-[17px] sm:text-[18px] leading-[1.6] text-[#6B6B6B]" style={{ animationDelay: '.25s' }}>
+            Astron runs the busy side of a study-abroad agency: intake calendars, DHL cut-offs, visa and university forms, payment copies and letters. Built in Dhaka.
           </p>
 
           <div className="ax-rise mt-9 flex flex-wrap justify-center gap-3" style={{ animationDelay: '.35s' }}>
-            <button onClick={() => openDemoWithContext()} className={`${btnGold} h-[52px] px-7 text-[15px]`}>
-              Book a live demo
-            </button>
-            <button onClick={() => scrollToSection('workspace')} className={`${btnGhostDark} h-[52px] pl-6 pr-5 text-[15px] bg-white/[.04] backdrop-blur`}>
-              See it in action <ChevronRight className="w-4 h-4" />
-            </button>
+            <button onClick={() => openDemoWithContext()} className={`${btnGold} !rounded-xl h-12 px-6 text-[15px]`}>Book a live demo</button>
+            <button onClick={() => scrollToSection('automation')} className={`${btnGhostDark} !rounded-xl h-12 px-6 text-[15px]`}>See how it works</button>
           </div>
 
-          {/* video stage — the three HyperFrames hero films, one per audience */}
-          <div className="ax-rise mt-14 sm:mt-16 w-full max-w-[1080px]" style={{ animationDelay: '.5s' }}>
-            <HeroVideoStage onExplore={(role) => { setHeroRole(role); setHeroActionDone(false); scrollToSection('workspace'); }} />
+          {/* fanned module cards */}
+          <div className="mt-12 sm:mt-14 w-full">
+            <div className="flex sm:justify-center items-end gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 pb-10 pt-6 sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ perspective: '1200px' }}>
+              {MODULE_CARDS.map((c, i) => {
+                const mid = (MODULE_CARDS.length - 1) / 2;
+                const off = i - mid;
+                const isMid = off === 0;
+                return (
+                  <button
+                    key={c.title}
+                    onClick={() => { if (c.tab) setAutomationTab(c.tab); scrollToSection(c.target); }}
+                    className="ax-rise group snap-center shrink-0"
+                    style={{ animationDelay: `${0.5 + Math.abs(off) * 0.08}s`, zIndex: 10 - Math.abs(off) }}
+                    aria-label={`${c.title}: ${c.note}`}
+                  >
+                    <div
+                      className="ax-fan w-[180px] sm:w-[196px] rounded-[26px] bg-white p-4 text-left ring-1 ring-black/[.06] shadow-[0_24px_60px_-28px_rgba(0,0,0,.35)] group-hover:shadow-[0_30px_70px_-28px_rgba(0,0,0,.45)]"
+                      style={{ '--r': `${off * 5}deg`, '--y': `${Math.abs(off) * Math.abs(off) * 9 + (isMid ? -6 : 0)}px` }}
+                    >
+                      <div className="aspect-[4/3] rounded-2xl grid place-items-center" style={{ background: `${c.tint}14` }}>
+                        <span className="w-14 h-14 rounded-2xl bg-white grid place-items-center shadow-[0_8px_20px_-8px_rgba(0,0,0,.25)]">
+                          <c.icon className="w-7 h-7" style={{ color: c.tint }} />
+                        </span>
+                      </div>
+                      <div className="mt-3.5 text-[15px] font-semibold text-[#0A0908]">{c.title}</div>
+                      <div className="text-[12.5px] text-[#6B6B6B] mt-0.5">{c.note}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
       {/* ===================================================================
-          LIVE WORKSPACE
+          SEE IT WORK — the two hero films in a light frame
       =================================================================== */}
-      <section id="workspace" className="relative bg-[#05091A] text-white scroll-mt-20">
-        <div className="relative max-w-[1240px] mx-auto px-5 sm:px-8 pt-10">
+      <section id="workspace" className="px-4 sm:px-6 pb-6 scroll-mt-20">
+        <div className="max-w-[1240px] mx-auto rounded-[32px] bg-[#F7F7F8] px-5 sm:px-10 py-14 sm:py-20">
           <div className="text-center">
-            <h2 className="ax-display text-[32px] sm:text-[44px] leading-[1.08] font-[620] bg-gradient-to-b from-white to-slate-400 bg-clip-text text-transparent">Click around. It works.</h2>
-            <p className="mt-3 text-[16px] text-slate-400">Pick your business and try the buttons in the workspace.</p>
+            <Reveal className="ax-display text-[34px] sm:text-[48px] leading-[1.05] font-semibold" text="Watch Astron work" />
+            <p className="mt-3 text-[16px] text-[#6B6B6B]">Two short films: an agency inquiry handled on time, and every channel in one inbox.</p>
           </div>
-          <div className="relative mt-8">
-            <div className="flex justify-center mb-5">
-              <div role="tablist" aria-label="Preview workspace for" className="relative inline-flex p-1 rounded-full bg-white/[.05] ring-1 ring-white/10 backdrop-blur">
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 bottom-1 rounded-full bg-white shadow transition-[left] duration-300 ease-out"
-                  style={{ width: 'calc((100% - 8px) / 3)', left: `calc(4px + ${ROLE_TABS.findIndex((t) => t.id === heroRole)} * (100% - 8px) / 3)` }}
-                />
-                {ROLE_TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    role="tab"
-                    aria-selected={heroRole === tab.id}
-                    onClick={() => { setHeroRole(tab.id); setHeroActionDone(false); }}
-                    className={`relative z-10 w-[104px] sm:w-[120px] h-9 rounded-full text-[13px] font-medium transition-colors ${heroRole === tab.id ? 'text-[#0A1430]' : 'text-slate-300 hover:text-white'}`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="relative rounded-t-[22px] p-[1px] bg-gradient-to-b from-white/25 via-white/10 to-transparent">
-              <div className="rounded-t-[21px] bg-[#0B1533]/95 backdrop-blur-xl overflow-hidden shadow-[0_-30px_120px_-20px_rgba(212,175,55,.25)]">
-                {/* window chrome */}
-                <div className="h-11 px-4 flex items-center gap-3 border-b border-white/[.06]">
-                  <div className="flex gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                  </div>
-                  <div className="mx-auto px-3 h-6 rounded-md bg-white/[.04] text-[11px] text-slate-400 flex items-center gap-1.5">
-                    <Lock className="w-3 h-3" /> workspace.astron.systems
-                  </div>
-                  <div className="w-12" />
-                </div>
-
-                <div className="grid lg:grid-cols-[220px_1fr]">
-                  {/* sidebar */}
-                  <aside className="hidden lg:block border-r border-white/[.06] p-4 space-y-1 text-[13px] text-slate-400">
-                    {[
-                      { icon: MessageSquare, label: 'Inbox', count: 14 },
-                      { icon: Layers, label: heroRole === 'smes' ? 'Orders' : 'Pipeline', active: true },
-                      { icon: PhoneCall, label: '096 Calls', count: 3 },
-                      { icon: Sparkles, label: 'AI replies' },
-                      { icon: BarChart3, label: 'Reports' }
-                    ].map((item) => (
-                      <div key={item.label} className={`flex items-center gap-2.5 px-2.5 h-9 rounded-lg ${item.active ? 'bg-white/[.06] text-white' : ''}`}>
-                        <item.icon className="w-4 h-4" />
-                        <span className="flex-1">{item.label}</span>
-                        {item.count && <span className="ax-num text-[11px] text-slate-500">{item.count}</span>}
-                      </div>
-                    ))}
-                  </aside>
-
-                  <div className="p-5 sm:p-8 min-h-[360px]">
-                    {/* ---------- AGENCIES ---------- */}
-                    {heroRole === 'agencies' && (
-                      <div key="ag" className="grid xl:grid-cols-[1.25fr_1fr] gap-5">
-                        <div className="ax-arrive rounded-2xl bg-gradient-to-b from-white/[.07] to-white/[.02] ring-1 ring-white/10 p-5 sm:p-6">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-3">
-                              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#F0DC9A] to-[#D4AF37] text-[#0A1430] grid place-items-center font-semibold">FS</div>
-                              <div>
-                                <div className="text-[15px] font-semibold text-white">Farhan Sadik</div>
-                                <div className="text-[12.5px] text-slate-400">BSc Computer Science, Fall 2027</div>
-                              </div>
-                            </div>
-                            <span className="shrink-0 px-2.5 h-6 inline-flex items-center rounded-full bg-[#D4AF37]/15 text-[#F0DC9A] text-[11.5px] font-medium">New from Facebook ad</span>
-                          </div>
-
-                          <dl className="mt-6 grid grid-cols-3 gap-px rounded-xl overflow-hidden bg-white/[.06]">
-                            {[
-                              ['CGPA', '3.68'],
-                              ['IELTS', '6.5'],
-                              ['Documents', '6 / 8']
-                            ].map(([k, v]) => (
-                              <div key={k} className="bg-[#0B1533] px-3 py-3">
-                                <dt className="text-[11px] text-slate-500">{k}</dt>
-                                <dd className="ax-num ax-display-sm text-[22px] text-white mt-0.5">{v}</dd>
-                              </div>
-                            ))}
-                          </dl>
-
-                          <div className="mt-4 text-[12.5px] text-slate-400 leading-relaxed">
-                            Shortlisted Hanyang University, South Korea. Bank solvency verified at ৳18.5L.
-                          </div>
-
-                          <div className="mt-5 flex flex-wrap gap-2">
-                            <button onClick={() => setHeroActionDone(true)} className={`${btnBase} h-9 px-4 text-[13px] ${heroActionDone ? 'bg-[#1FA88E]/20 text-[#7FE0CB]' : 'bg-[#1FA88E] text-white hover:bg-[#23BFA2]'}`}>
-                              {heroActionDone ? <Check className="w-3.5 h-3.5" /> : <MessageSquare className="w-3.5 h-3.5" />}
-                              {heroActionDone ? 'WhatsApp intro sent' : 'Send WhatsApp intro'}
-                            </button>
-                            <button onClick={() => setHeroActionDone(true)} className={`${btnGhostDark} h-9 px-4 text-[13px]`}>
-                              <PhoneCall className="w-3.5 h-3.5 text-[#D4AF37]" />
-                              Call on 096
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="space-y-4">
-                          <div className="rounded-2xl ring-1 ring-white/10 p-5">
-                            <div className="text-[12px] text-slate-400">Response deadline</div>
-                            <div className={`ax-num ax-display mt-1 text-[48px] leading-none ${heroActionDone ? 'text-[#7FE0CB]' : 'text-white'}`}>
-                              {heroActionDone ? 'Met' : sla}
-                            </div>
-                            <div className="mt-3 h-1 rounded-full bg-white/[.06] overflow-hidden">
-                              <div className="h-full bg-[#D4AF37] transition-[width] duration-1000 ease-linear" style={{ width: heroActionDone ? '100%' : `${(slaSeconds / 900) * 100}%` }} />
-                            </div>
-                            <div className="mt-3 text-[12px] text-slate-500">Assigned to Sadia Rahman. Supervisor alerted at 0:00.</div>
-                          </div>
-                          <div className="rounded-2xl ring-1 ring-white/10 p-5 text-[12.5px] text-slate-400 space-y-2.5">
-                            {['Inquiry captured from Facebook ad', 'Profile matched to your Korea desk', heroActionDone ? 'Contacted, call auto-logged' : 'Waiting for first contact'].map((s, i) => (
-                              <div key={s} className="flex items-center gap-2.5">
-                                <span className={`w-1.5 h-1.5 rounded-full ${i < 2 || heroActionDone ? 'bg-[#1FA88E]' : 'bg-white/20'}`} />
-                                {s}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* ---------- UNIVERSITIES ---------- */}
-                    {heroRole === 'universities' && (
-                      <div key="un" className="ax-arrive space-y-5">
-                        <div className="flex flex-wrap items-end justify-between gap-3">
-                          <div>
-                            <div className="text-[12px] text-slate-400">Fall 2027 intake</div>
-                            <div className="ax-display-sm text-[22px] text-white">Admissions funnel, 3 campuses</div>
-                          </div>
-                          <span className="text-[12px] text-[#7FE0CB] inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#1FA88E]" />Synced</span>
-                        </div>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                          {[
-                            { stage: 'Inquiries', count: '1,240', w: 100 },
-                            { stage: 'Docs verified', count: '618', w: 50, active: true },
-                            { stage: 'Offers issued', count: '412', w: 33 },
-                            { stage: 'Tuition paid', count: '329', w: 27 }
-                          ].map((st) => (
-                            <div key={st.stage} className={`rounded-2xl p-4 ring-1 ${st.active ? 'ring-[#D4AF37]/60 bg-[#D4AF37]/[.08]' : 'ring-white/10'}`}>
-                              <div className="text-[12px] text-slate-400">{st.stage}</div>
-                              <div className="ax-num ax-display text-[34px] text-white mt-1">{st.count}</div>
-                              <div className="mt-3 h-1 rounded-full bg-white/[.06]"><div className="h-full rounded-full bg-[#D4AF37]" style={{ width: `${st.w}%` }} /></div>
-                            </div>
-                          ))}
-                        </div>
-                        <div className="rounded-2xl ring-1 ring-white/10 p-5 flex flex-wrap items-center justify-between gap-4">
-                          <div>
-                            <div className="text-[14px] font-semibold text-white">Nusrat Jahan, BBA Honours</div>
-                            <div className="text-[12.5px] text-slate-400 mt-0.5">Dhanmondi campus. Officer M. Karim, average response 9 minutes.</div>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span className="text-[12.5px] text-[#7FE0CB] inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" />Transcripts verified</span>
-                            <button onClick={() => setHeroActionDone(true)} className={`${heroActionDone ? `${btnBase} bg-[#1FA88E]/20 text-[#7FE0CB]` : btnGold} h-9 px-4 text-[13px]`}>
-                              {heroActionDone ? 'Offer letter sent' : 'Send offer letter'}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* ---------- SMES ---------- */}
-                    {heroRole === 'smes' && (
-                      <div key="sm" className="ax-arrive grid xl:grid-cols-[1.3fr_1fr] gap-5">
-                        <div className="rounded-2xl ring-1 ring-white/10 p-5 space-y-3 text-[13.5px]">
-                          <div className="flex items-center justify-between text-[12px] text-slate-400">
-                            <span>WhatsApp, Uttara customer</span>
-                            <span className="inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#1FA88E]" />096-11-880210 live</span>
-                          </div>
-                          <div className="bg-white/[.06] text-slate-200 px-4 py-3 rounded-2xl rounded-tl-md max-w-[85%]">
-                            Vaiya, Uttara te ajke delivery hobe? Cash on delivery dite chai.
-                          </div>
-                          <div className="ml-auto max-w-[88%] bg-[#D4AF37]/[.12] ring-1 ring-[#D4AF37]/25 text-slate-100 px-4 py-3 rounded-2xl rounded-tr-md">
-                            <div className="text-[11px] text-[#F0DC9A] mb-1">Astron AI replied in 0.8s</div>
-                            Ji sir! Uttara te next-day COD delivery available (৳60). Apnar order #7812 confirm kore Steadfast-e book korchi.
-                          </div>
-                        </div>
-                        <div className="rounded-2xl ring-1 ring-white/10 p-5 flex flex-col justify-between gap-5">
-                          <div>
-                            <div className="text-[12px] text-slate-400">Order #7812</div>
-                            <div className="ax-num ax-display text-[44px] leading-none text-white mt-1">৳3,200</div>
-                            <div className="text-[12.5px] text-slate-400 mt-2">Cash on delivery. Linked to the Meta ad that brought this customer.</div>
-                          </div>
-                          <button onClick={() => setHeroActionDone(true)} className={`${heroActionDone ? `${btnBase} bg-[#1FA88E]/20 text-[#7FE0CB]` : btnGold} h-11 px-5 text-[13.5px] w-full`}>
-                            <Truck className="w-4 h-4" />
-                            {heroActionDone ? 'Booked, Steadfast #SF-4092' : 'Book with Steadfast'}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div className="mt-10 max-w-[1000px] mx-auto">
+            <HeroVideoStage onExplore={(role) => scrollToSection(role === 'smes' ? 'solutions' : 'deadlines')} />
           </div>
         </div>
       </section>
@@ -1790,22 +1612,22 @@ export default function App() {
       {/* ===================================================================
           INTEGRATIONS + PROOF
       =================================================================== */}
-      <section className="bg-white border-b border-[#E2E6EE]">
+      <section className="bg-white border-b border-[#EBEBEB]">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8 py-10 flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-12">
-          <p className="text-[14px] text-[#5A6478] shrink-0 max-w-[220px]">Works with the tools Bangladeshi teams already use</p>
+          <p className="text-[14px] text-[#6B6B6B] shrink-0 max-w-[220px]">Works with the tools Bangladeshi teams already use</p>
           <div className="ax-marquee-wrap relative flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]">
-            <div className="ax-marquee flex w-max gap-12 text-[17px] font-semibold text-[#0A1430]/70 ax-display-sm">
+            <div className="ax-marquee flex w-max gap-12 text-[17px] font-semibold text-[#0A0908]/70 ax-display-sm">
               {[...INTEGRATIONS, ...INTEGRATIONS].map((n, i) => (
-                <span key={i} aria-hidden={i >= INTEGRATIONS.length} className="whitespace-nowrap hover:text-[#0A1430] transition-colors">{n}</span>
+                <span key={i} aria-hidden={i >= INTEGRATIONS.length} className="whitespace-nowrap hover:text-[#0A0908] transition-colors">{n}</span>
               ))}
             </div>
           </div>
         </div>
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 grid sm:grid-cols-3 border-t border-[#E2E6EE]">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 grid sm:grid-cols-3 border-t border-[#EBEBEB]">
           {Object.values(BUYER_SOLUTIONS).map((s, i) => (
-            <div key={s.label} className={`py-10 sm:py-14 ${i > 0 ? 'sm:pl-10 sm:border-l border-t sm:border-t-0 border-[#E2E6EE]' : ''}`}>
-              <div className="ax-display ax-num text-[56px] sm:text-[64px] leading-none text-[#0A1430]"><CountUp value={s.statValue} /></div>
-              <div className="mt-3 text-[15px] text-[#5A6478] max-w-[260px]">{s.statLabel}, {s.audience}</div>
+            <div key={s.label} className={`py-10 sm:py-14 ${i > 0 ? 'sm:pl-10 sm:border-l border-t sm:border-t-0 border-[#EBEBEB]' : ''}`}>
+              <div className="ax-display ax-num text-[56px] sm:text-[64px] leading-none text-[#0A0908]"><CountUp value={s.statValue} /></div>
+              <div className="mt-3 text-[15px] text-[#6B6B6B] max-w-[260px]">{s.statLabel}, {s.audience}</div>
             </div>
           ))}
         </div>
@@ -1818,26 +1640,26 @@ export default function App() {
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
           <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-20 items-end">
             <Reveal className="ax-display text-[38px] sm:text-[54px] leading-[1.04] font-[620]" text="Your agency runs on deadlines. Astron makes sure none of them slip." />
-            <p className="text-[17px] leading-[1.65] text-[#5A6478] max-w-[520px]">
+            <p className="text-[17px] leading-[1.65] text-[#6B6B6B] max-w-[520px]">
               Application cut-offs, DHL pickups for original documents, embassy interviews, tuition deposits. Today they live in Excel sheets, WhatsApp groups and someone’s memory. Astron puts them on one board and reminds the right counselor before anything is late.
             </p>
           </div>
 
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
-            <div role="tablist" aria-label="Deadline view" className="inline-flex p-1 rounded-full bg-white ring-1 ring-[#E2E6EE]">
+            <div role="tablist" aria-label="Deadline view" className="inline-flex p-1 rounded-full bg-white ring-1 ring-[#EBEBEB]">
               {[['calendar', 'Admissions calendar', Calendar], ['tasks', 'Task list', Layers]].map(([k, label, Icon]) => (
                 <button
                   key={k}
                   role="tab"
                   aria-selected={deadlineView === k}
                   onClick={() => setDeadlineView(k)}
-                  className={`h-10 px-4 rounded-full text-[14px] font-medium inline-flex items-center gap-2 transition-colors ${deadlineView === k ? 'bg-[#0A1430] text-white' : 'text-[#5A6478] hover:text-[#0A1430]'}`}
+                  className={`h-10 px-4 rounded-full text-[14px] font-medium inline-flex items-center gap-2 transition-colors ${deadlineView === k ? 'bg-[#0A0908] text-white' : 'text-[#6B6B6B] hover:text-[#0A0908]'}`}
                 >
                   <Icon className="w-4 h-4" /> {label}
                 </button>
               ))}
             </div>
-            <span className="text-[13px] text-[#5A6478]">Sample universities and students</span>
+            <span className="text-[13px] text-[#6B6B6B]">Sample universities and students</span>
           </div>
           <div className="mt-5">
             {deadlineView === 'calendar' ? <AdmissionsCalendar /> : <DeadlineBoard />}
@@ -1845,18 +1667,18 @@ export default function App() {
 
           <div className="mt-20">
             <h3 className="ax-display-sm text-[26px] sm:text-[30px]">What changes for your counselors</h3>
-            <div className="mt-8 rounded-[24px] bg-white ring-1 ring-[#E2E6EE] overflow-hidden">
-              <div className="hidden md:grid grid-cols-[200px_1fr_1fr] px-7 py-4 border-b border-[#E2E6EE] text-[13px] text-[#5A6478]">
+            <div className="mt-8 rounded-[24px] bg-white ring-1 ring-[#EBEBEB] overflow-hidden">
+              <div className="hidden md:grid grid-cols-[200px_1fr_1fr] px-7 py-4 border-b border-[#EBEBEB] text-[13px] text-[#6B6B6B]">
                 <span>Daily task</span><span>Today</span><span>With Astron</span>
               </div>
               {AGENCY_PAINS.map((p) => (
-                <div key={p.task} className="grid md:grid-cols-[200px_1fr_1fr] gap-2 md:gap-6 px-5 sm:px-7 py-5 border-b last:border-b-0 border-[#E2E6EE]">
+                <div key={p.task} className="grid md:grid-cols-[200px_1fr_1fr] gap-2 md:gap-6 px-5 sm:px-7 py-5 border-b last:border-b-0 border-[#EBEBEB]">
                   <div className="flex items-center gap-2.5 font-semibold text-[15px]">
-                    <span className="w-8 h-8 rounded-xl bg-[#F4F6FA] grid place-items-center text-[#0A1430] shrink-0"><p.icon className="w-4 h-4" /></span>
+                    <span className="w-8 h-8 rounded-xl bg-[#F7F7F8] grid place-items-center text-[#0A0908] shrink-0"><p.icon className="w-4 h-4" /></span>
                     {p.task}
                   </div>
-                  <p className="text-[14.5px] leading-[1.6] text-[#5A6478] flex gap-2"><X className="w-4 h-4 mt-0.5 shrink-0 text-rose-400" />{p.before}</p>
-                  <p className="text-[14.5px] leading-[1.6] text-[#0A1430] flex gap-2"><Check className="w-4 h-4 mt-0.5 shrink-0 text-[#13836E]" />{p.after}</p>
+                  <p className="text-[14.5px] leading-[1.6] text-[#6B6B6B] flex gap-2"><X className="w-4 h-4 mt-0.5 shrink-0 text-rose-400" />{p.before}</p>
+                  <p className="text-[14.5px] leading-[1.6] text-[#0A0908] flex gap-2"><Check className="w-4 h-4 mt-0.5 shrink-0 text-[#13836E]" />{p.after}</p>
                 </div>
               ))}
             </div>
@@ -1867,11 +1689,11 @@ export default function App() {
       {/* ===================================================================
           AUTOMATION SUITE — visa forms, university applications, SWIFT renamer, batch PDF editor
       =================================================================== */}
-      <section id="automation" className="py-24 lg:py-32 bg-white border-y border-[#E2E6EE] scroll-mt-16">
+      <section id="automation" className="py-24 lg:py-32 bg-white border-y border-[#EBEBEB] scroll-mt-16">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
           <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-20 items-end">
             <Reveal className="ax-display text-[38px] sm:text-[54px] leading-[1.04] font-[620]" text="The paperwork that eats your day, done in seconds." />
-            <p className="text-[17px] leading-[1.65] text-[#5A6478] max-w-[520px]">
+            <p className="text-[17px] leading-[1.65] text-[#6B6B6B] max-w-[520px]">
               Visa forms, university applications, tuition payment copies and letters used to mean hours of typing and renaming. Astron does the repetitive part. Your team checks the result and presses submit.
             </p>
           </div>
@@ -1885,11 +1707,11 @@ export default function App() {
                   role="tab"
                   aria-selected={on}
                   onClick={() => setAutomationTab(tool.id)}
-                  className={`text-left rounded-2xl p-4 ring-1 transition-colors ${on ? 'bg-[#0A1430] text-white ring-[#0A1430]' : 'bg-[#F4F6FA] ring-[#E2E6EE] hover:ring-[#0A1430]/30'}`}
+                  className={`text-left rounded-2xl p-4 ring-1 transition-colors ${on ? 'bg-[#0A0908] text-white ring-[#0A0908]' : 'bg-[#F7F7F8] ring-[#EBEBEB] hover:ring-[#0A0908]/30'}`}
                 >
-                  <tool.icon className={`w-5 h-5 ${on ? 'text-[#D4AF37]' : 'text-[#0A1430]'}`} />
+                  <tool.icon className={`w-5 h-5 ${on ? 'text-[#D4AF37]' : 'text-[#0A0908]'}`} />
                   <div className="mt-3 text-[15px] font-semibold">{tool.label}</div>
-                  <div className={`mt-1 text-[12.5px] ${on ? 'text-slate-300' : 'text-[#5A6478]'}`}>{tool.before} → {tool.after}</div>
+                  <div className={`mt-1 text-[12.5px] ${on ? 'text-slate-300' : 'text-[#6B6B6B]'}`}>{tool.before} → {tool.after}</div>
                 </button>
               );
             })}
@@ -1903,24 +1725,24 @@ export default function App() {
                 <div className="grid lg:grid-cols-[1.4fr_1fr] gap-6 lg:gap-12 items-end">
                   <div>
                     <h3 className="ax-display-sm text-[26px] sm:text-[32px] leading-[1.15]">{tool.title}</h3>
-                    <p className="mt-3 text-[16px] leading-[1.65] text-[#5A6478] max-w-[640px]">{tool.desc}</p>
+                    <p className="mt-3 text-[16px] leading-[1.65] text-[#6B6B6B] max-w-[640px]">{tool.desc}</p>
                   </div>
-                  <div className="grid grid-cols-2 rounded-2xl ring-1 ring-[#E2E6EE] overflow-hidden">
-                    <div className="p-4 bg-[#F4F6FA]">
-                      <div className="text-[12px] text-[#5A6478] inline-flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> By hand</div>
-                      <div className="ax-display ax-num text-[30px] leading-none mt-1.5 text-[#5A6478] line-through decoration-rose-300 decoration-2">{tool.before}</div>
+                  <div className="grid grid-cols-2 rounded-2xl ring-1 ring-[#EBEBEB] overflow-hidden">
+                    <div className="p-4 bg-[#F7F7F8]">
+                      <div className="text-[12px] text-[#6B6B6B] inline-flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> By hand</div>
+                      <div className="ax-display ax-num text-[30px] leading-none mt-1.5 text-[#6B6B6B] line-through decoration-rose-300 decoration-2">{tool.before}</div>
                     </div>
-                    <div className="p-4 bg-[#0A1430] text-white">
+                    <div className="p-4 bg-[#0A0908] text-white">
                       <div className="text-[12px] text-[#F0DC9A] inline-flex items-center gap-1.5"><Zap className="w-3.5 h-3.5" /> With Astron</div>
                       <div className="ax-display ax-num text-[30px] leading-none mt-1.5">{tool.after}</div>
                     </div>
-                    <div className="col-span-2 px-4 py-2 text-[12px] text-[#5A6478] border-t border-[#E2E6EE]">{tool.compare}</div>
+                    <div className="col-span-2 px-4 py-2 text-[12px] text-[#6B6B6B] border-t border-[#EBEBEB]">{tool.compare}</div>
                   </div>
                 </div>
                 <div className="mt-6">
                   <Demo />
                 </div>
-                <p className="mt-3 text-[12.5px] text-[#5A6478]">Sample students, banks and files. Times are typical estimates.</p>
+                <p className="mt-3 text-[12.5px] text-[#6B6B6B]">Sample students, banks and files. Times are typical estimates.</p>
               </div>
             );
           })()}
@@ -1930,17 +1752,17 @@ export default function App() {
       {/* ===================================================================
           SOLUTIONS
       =================================================================== */}
-      <section id="solutions" className="py-24 lg:py-32 bg-white border-y border-[#E2E6EE] scroll-mt-16">
+      <section id="solutions" className="py-24 lg:py-32 bg-white border-y border-[#EBEBEB] scroll-mt-16">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <Reveal className="ax-display text-[38px] sm:text-[54px] leading-[1.04] font-[620] max-w-[720px]" text="One platform, shaped around how your team actually works." />
-            <div role="tablist" className="inline-flex p-1 rounded-full bg-[#F4F6FA] ring-1 ring-[#E2E6EE] self-start lg:self-auto">
+            <div role="tablist" className="inline-flex p-1 rounded-full bg-[#F7F7F8] ring-1 ring-[#EBEBEB] self-start lg:self-auto">
               {Object.entries(BUYER_SOLUTIONS).map(([id, s]) => (
                 <button
                   key={id} role="tab" aria-selected={solutionTab === id}
                   onClick={() => setSolutionTab(id)}
                   className={`px-4 h-10 rounded-full text-[14px] font-medium whitespace-nowrap inline-flex items-center gap-2 transition-all ${
-                    solutionTab === id ? 'bg-[#0A1430] text-white shadow' : 'text-[#5A6478] hover:text-[#0A1430]'
+                    solutionTab === id ? 'bg-[#0A0908] text-white shadow' : 'text-[#6B6B6B] hover:text-[#0A0908]'
                   }`}
                 >
                   <s.icon className="w-4 h-4" />
@@ -1953,13 +1775,13 @@ export default function App() {
           <div key={solutionTab} className="ax-arrive mt-14 grid lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-20">
             <div>
               <h3 className="ax-display-sm text-[28px] sm:text-[32px] leading-[1.18]">{sol.title}</h3>
-              <p className="mt-5 text-[16px] leading-[1.7] text-[#5A6478]">{sol.summary}</p>
+              <p className="mt-5 text-[16px] leading-[1.7] text-[#6B6B6B]">{sol.summary}</p>
 
               <div className="mt-10">
                 <div className="text-[14px] font-semibold">What goes away</div>
                 <ul className="mt-4 space-y-3">
                   {sol.painPoints.map((p) => (
-                    <li key={p} className="flex gap-3 text-[15px] text-[#5A6478] leading-[1.6]">
+                    <li key={p} className="flex gap-3 text-[15px] text-[#6B6B6B] leading-[1.6]">
                       <X className="w-4 h-4 mt-1 shrink-0 text-rose-400" />
                       <span className="line-through decoration-rose-300/60 decoration-1">{p}</span>
                     </li>
@@ -1969,8 +1791,8 @@ export default function App() {
 
               <div className="mt-10 flex flex-wrap items-center gap-6">
                 <div>
-                  <div className="ax-display ax-num text-[52px] leading-none text-[#0A1430]">{sol.statValue}</div>
-                  <div className="text-[13.5px] text-[#5A6478] mt-1">{sol.statLabel}</div>
+                  <div className="ax-display ax-num text-[52px] leading-none text-[#0A0908]">{sol.statValue}</div>
+                  <div className="text-[13.5px] text-[#6B6B6B] mt-1">{sol.statLabel}</div>
                 </div>
                 <button
                   onClick={() =>
@@ -1988,13 +1810,13 @@ export default function App() {
 
             <div className="space-y-4">
               {sol.outcomes.map((o) => (
-                <div key={o.title} className="group p-6 sm:p-7 rounded-[22px] bg-[#F4F6FA] ring-1 ring-inset ring-[#E2E6EE] flex gap-5">
-                  <div className="w-11 h-11 rounded-2xl bg-white ring-1 ring-[#E2E6EE] grid place-items-center shrink-0 text-[#0A1430]">
+                <div key={o.title} className="group p-6 sm:p-7 rounded-[22px] bg-[#F7F7F8] ring-1 ring-inset ring-[#EBEBEB] flex gap-5">
+                  <div className="w-11 h-11 rounded-2xl bg-white ring-1 ring-[#EBEBEB] grid place-items-center shrink-0 text-[#0A0908]">
                     <o.icon className="w-5 h-5" />
                   </div>
                   <div>
                     <h4 className="text-[18px] font-semibold">{o.title}</h4>
-                    <p className="mt-2 text-[15px] leading-[1.65] text-[#5A6478]">{o.desc}</p>
+                    <p className="mt-2 text-[15px] leading-[1.65] text-[#6B6B6B]">{o.desc}</p>
                   </div>
                 </div>
               ))}
@@ -2004,73 +1826,46 @@ export default function App() {
       </section>
 
       {/* ===================================================================
-          CAPABILITIES — bento, sizes follow importance
+          INTEGRATIONS — fanned tool tiles (the CoreShift-style moment)
       =================================================================== */}
-      <section id="capabilities" className="relative py-24 lg:py-32 bg-[#060C1F] text-white overflow-hidden ax-grain scroll-mt-16">
-        <div className="ax-blob w-[520px] h-[520px] -left-40 top-20 bg-[#2A4BA8]/30" aria-hidden="true" />
-        <div className="ax-blob w-[460px] h-[460px] right-[-120px] bottom-10 bg-[#D4AF37]/20" style={{ animationDelay: '-6s' }} aria-hidden="true" />
-        <div className="relative max-w-[1240px] mx-auto px-5 sm:px-8">
-          <div className="grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-20 items-end">
-            <Reveal className="ax-display text-[38px] sm:text-[54px] leading-[1.04] font-[620]" text="Five subscriptions, replaced by one calm workspace." />
-            <p className="text-[17px] leading-[1.65] text-slate-400 max-w-[500px]">
-              Messaging, cloud calling, AI replies and local Bangladeshi integrations work together out of the box. No stitching tools together.
-            </p>
+      <section id="capabilities" className="px-4 sm:px-6 py-6 scroll-mt-16">
+        <div className="max-w-[1240px] mx-auto rounded-[32px] bg-[#F7F7F8] px-5 sm:px-10 pt-16 sm:pt-20 pb-10 overflow-hidden">
+          <div className="text-center max-w-[720px] mx-auto">
+            <span className="w-11 h-11 mx-auto rounded-2xl bg-white shadow-[0_8px_20px_-10px_rgba(0,0,0,.3)] grid place-items-center"><Zap className="w-5 h-5 text-[#D9251C]" /></span>
+            <Reveal className="mt-6 ax-display text-[34px] sm:text-[52px] leading-[1.04] font-semibold" text="Works with the tools your agency already uses" />
+            <p className="mt-4 text-[16px] text-[#6B6B6B]">WhatsApp, Messenger, 096 calls, DHL, Excel and bKash, connected to one workspace. Hover a tile to see what it does.</p>
           </div>
-
-          <div className="mt-14 grid md:grid-cols-6 gap-4" onMouseMove={onSpotMove}>
-            {/* Inbox — large */}
-            <div className="md:col-span-4 ax-spot rounded-[24px] ring-1 ring-white/10 transition-[box-shadow] hover:ring-white/20 bg-gradient-to-br from-white/[.06] to-white/[.01] p-7 sm:p-9 flex flex-col lg:flex-row gap-8">
-              <div className="lg:max-w-[300px]">
-                <MessageSquare className="w-5 h-5 text-[#D4AF37]" />
-                <h3 className="ax-display-sm text-[24px] mt-5">One shared inbox</h3>
-                <p className="mt-3 text-[15px] leading-[1.65] text-slate-400">WhatsApp Cloud API, Messenger, Instagram and website inquiries in one team inbox, with collision detection so two agents never reply to the same person.</p>
-              </div>
-              <InboxScene />
-            </div>
-
-            {/* Calls */}
-            <div className="md:col-span-2 ax-spot rounded-[24px] ring-1 ring-white/10 transition-[box-shadow] hover:ring-white/20 p-7 sm:p-9 flex flex-col">
-              <PhoneCall className="w-5 h-5 text-[#D4AF37]" />
-              <h3 className="ax-display-sm text-[24px] mt-5">096 call center in the browser</h3>
-              <p className="mt-3 text-[15px] leading-[1.65] text-slate-400">IVR greetings, call queues and automatic recording. No desk phones.</p>
-              <div className="mt-auto pt-8 flex items-end gap-[3px] h-14" aria-hidden="true">
-                {[30, 55, 40, 75, 50, 90, 60, 35, 70, 45, 85, 55, 30, 65, 40, 20].map((h, i) => (
-                  <span key={i} className="flex-1 rounded-full bg-[#D4AF37]/70 ax-bar" style={{ height: `${Math.round(h * 0.56)}px`, animationDelay: `${(i % 8) * 0.11}s` }} />
-                ))}
-              </div>
-            </div>
-
-            {[
-              { icon: Sparkles, title: 'Bangla and Banglish AI', desc: 'Trained on your FAQs, university criteria or catalog. Replies instantly and hands hard cases to staff.' },
-              { icon: Layers, title: 'Pipelines for any process', desc: 'Kanban or table views for visa stages, applications, appointments or orders.' },
-              { icon: Truck, title: 'Couriers and payments', desc: 'Pathao, Steadfast and RedX with live tracking. bKash and SSLCommerz links in chat.' }
-            ].map((f) => (
-              <div key={f.title} className="md:col-span-2 ax-spot rounded-[24px] ring-1 ring-white/10 transition-[box-shadow] hover:ring-white/20 p-7 sm:p-8">
-                <f.icon className="w-5 h-5 text-[#D4AF37]" />
-                <h3 className="ax-display-sm text-[21px] mt-5">{f.title}</h3>
-                <p className="mt-3 text-[14.5px] leading-[1.65] text-slate-400">{f.desc}</p>
-              </div>
-            ))}
-
-            {/* Analytics — wide */}
-            <div className="md:col-span-6 ax-spot rounded-[24px] ring-1 ring-white/10 transition-[box-shadow] hover:ring-white/20 p-7 sm:p-9 grid lg:grid-cols-[1fr_1.4fr] gap-8 items-center">
-              <div>
-                <BarChart3 className="w-5 h-5 text-[#D4AF37]" />
-                <h3 className="ax-display-sm text-[24px] mt-5">Know which ad paid for itself</h3>
-                <p className="mt-3 text-[15px] leading-[1.65] text-slate-400 max-w-[440px]">Every enrolled student or delivered order is traced back to the Facebook campaign that started it, alongside agent response times and call KPIs.</p>
-              </div>
-              <div className="grid grid-cols-3 gap-px rounded-2xl overflow-hidden bg-white/[.07]">
-                {[
-                  ['Cost per enrolment', '৳1,840'],
-                  ['Median first reply', '3m 10s'],
-                  ['Calls answered', '96%']
-                ].map(([k, v]) => (
-                  <div key={k} className="bg-[#060C1F] p-5">
-                    <div className="text-[12px] text-slate-500">{k}</div>
-                    <div className="ax-num ax-display text-[28px] sm:text-[34px] mt-1"><CountUp value={v} /></div>
+          <div className="mt-14 flex sm:justify-center items-end gap-3 sm:gap-0 overflow-x-auto snap-x -mx-5 px-5 pb-6 pt-4 sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {TOOL_TILES.map((t2, i) => {
+              const mid = (TOOL_TILES.length - 1) / 2;
+              const off = i - mid;
+              const on = activeTile === i;
+              return (
+                <button
+                  key={t2.name}
+                  onMouseEnter={() => setActiveTile(i)}
+                  onFocus={() => setActiveTile(i)}
+                  onClick={() => setActiveTile(i)}
+                  className="group snap-center shrink-0 sm:-mx-1.5"
+                  style={{ zIndex: on ? 20 : 10 - Math.abs(off) }}
+                  aria-pressed={on}
+                >
+                  <div
+                    className={`ax-fan w-[120px] h-[120px] sm:w-[132px] sm:h-[132px] rounded-[28px] grid place-items-center ring-1 ring-black/[.05] ${on ? 'bg-white shadow-[0_30px_60px_-24px_rgba(0,0,0,.4)]' : 'bg-white/70 shadow-[0_16px_40px_-26px_rgba(0,0,0,.35)]'}`}
+                    style={{ '--r': on ? '0deg' : `${off * 9}deg`, '--y': on ? '-18px' : `${Math.abs(off) * Math.abs(off) * 6}px` }}
+                  >
+                    <span className="w-14 h-14 rounded-2xl grid place-items-center" style={{ background: `${t2.color}18` }}>
+                      <t2.icon className="w-7 h-7" style={{ color: t2.color }} />
+                    </span>
                   </div>
-                ))}
-              </div>
+                </button>
+              );
+            })}
+          </div>
+          <div className="text-center min-h-[64px]" aria-live="polite">
+            <div key={activeTile} className="ax-arrive">
+              <div className="text-[17px] font-semibold">{TOOL_TILES[activeTile].name}</div>
+              <div className="text-[14px] text-[#6B6B6B] mt-1">{TOOL_TILES[activeTile].desc}</div>
             </div>
           </div>
         </div>
@@ -2084,11 +1879,11 @@ export default function App() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div>
               <Reveal className="ax-display text-[38px] sm:text-[54px] leading-[1.04] font-[620] max-w-[780px]" text="Clear prices in taka. No platform surprises." />
-              <p className="mt-5 text-[17px] text-[#5A6478] max-w-[520px] leading-[1.65]">Start lean, then add seats, 096 lines and AI capacity as your volume grows.</p>
+              <p className="mt-5 text-[17px] text-[#6B6B6B] max-w-[520px] leading-[1.65]">Start lean, then add seats, 096 lines and AI capacity as your volume grows.</p>
             </div>
-            <div className="inline-flex p-1 rounded-full bg-white ring-1 ring-[#E2E6EE] self-start lg:self-auto">
-              <button onClick={() => setBillingCycle('monthly')} className={`px-5 h-10 rounded-full text-[14px] font-medium transition-all ${billingCycle === 'monthly' ? 'bg-[#0A1430] text-white' : 'text-[#5A6478]'}`}>Monthly</button>
-              <button onClick={() => setBillingCycle('annual')} className={`px-5 h-10 rounded-full text-[14px] font-medium transition-all inline-flex items-center gap-2 ${billingCycle === 'annual' ? 'bg-[#0A1430] text-white' : 'text-[#5A6478]'}`}>
+            <div className="inline-flex p-1 rounded-full bg-white ring-1 ring-[#EBEBEB] self-start lg:self-auto">
+              <button onClick={() => setBillingCycle('monthly')} className={`px-5 h-10 rounded-full text-[14px] font-medium transition-all ${billingCycle === 'monthly' ? 'bg-[#0A0908] text-white' : 'text-[#6B6B6B]'}`}>Monthly</button>
+              <button onClick={() => setBillingCycle('annual')} className={`px-5 h-10 rounded-full text-[14px] font-medium transition-all inline-flex items-center gap-2 ${billingCycle === 'annual' ? 'bg-[#0A0908] text-white' : 'text-[#6B6B6B]'}`}>
                 Annual <span className={`text-[12px] ${billingCycle === 'annual' ? 'text-[#F0DC9A]' : 'text-[#13836E]'}`}>save 20%</span>
               </button>
             </div>
@@ -2115,21 +1910,21 @@ export default function App() {
               <div
                 key={p.name}
                 className={`relative rounded-[26px] p-8 flex flex-col ${
-                  p.featured ? 'bg-[#0A1430] text-white shadow-[0_40px_80px_-30px_rgba(10,20,48,.55)] ax-grain overflow-hidden' : 'bg-white ring-1 ring-[#E2E6EE]'
+                  p.featured ? 'bg-[#0A0908] text-white shadow-[0_40px_80px_-30px_rgba(0,0,0,.5)] overflow-hidden' : 'bg-white ring-1 ring-[#EBEBEB]'
                 }`}
               >
-                {p.featured && <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent" />}
+                
                 <div className="relative flex items-center justify-between">
                   <h3 className="ax-display-sm text-[22px]">{p.name}</h3>
-                  {p.featured && <span className="text-[12px] px-2.5 h-6 inline-flex items-center rounded-full bg-[#D4AF37] text-[#0A1430] font-semibold">Most chosen</span>}
+                  {p.featured && <span className="text-[12px] px-2.5 h-6 inline-flex items-center rounded-full bg-white text-[#0A0908] font-semibold">Most chosen</span>}
                 </div>
-                <p className={`relative mt-1 text-[14px] ${p.featured ? 'text-slate-400' : 'text-[#5A6478]'}`}>{p.for}</p>
+                <p className={`relative mt-1 text-[14px] ${p.featured ? 'text-slate-400' : 'text-[#6B6B6B]'}`}>{p.for}</p>
                 <div className="relative mt-8 flex items-baseline gap-1.5">
                   <span className="ax-num ax-display text-[52px] leading-none">{formatPlanPrice(p.price)}{p.plus && '+'}</span>
-                  <span className={`text-[14px] ${p.featured ? 'text-slate-400' : 'text-[#5A6478]'}`}>/ month</span>
+                  <span className={`text-[14px] ${p.featured ? 'text-slate-400' : 'text-[#6B6B6B]'}`}>/ month</span>
                 </div>
-                <p className={`relative mt-3 text-[13px] ${p.featured ? 'text-[#F0DC9A]' : 'text-[#5A6478]'}`}>{p.setup}</p>
-                <ul className={`relative mt-8 pt-8 space-y-3.5 border-t text-[14.5px] flex-1 ${p.featured ? 'border-white/10 text-slate-200' : 'border-[#E2E6EE] text-[#0A1430]'}`}>
+                <p className={`relative mt-3 text-[13px] ${p.featured ? 'text-[#F0DC9A]' : 'text-[#6B6B6B]'}`}>{p.setup}</p>
+                <ul className={`relative mt-8 pt-8 space-y-3.5 border-t text-[14.5px] flex-1 ${p.featured ? 'border-white/10 text-slate-200' : 'border-[#EBEBEB] text-[#0A0908]'}`}>
                   {p.features.map((f) => (
                     <li key={f} className="flex gap-3">
                       <Check className={`w-4 h-4 mt-0.5 shrink-0 ${p.featured ? 'text-[#D4AF37]' : 'text-[#13836E]'}`} />
@@ -2137,15 +1932,15 @@ export default function App() {
                     </li>
                   ))}
                 </ul>
-                <button onClick={p.onClick} className={`relative mt-10 w-full h-12 text-[14px] ${p.featured ? btnGold : btnOutline}`}>{p.cta}</button>
+                <button onClick={p.onClick} className={`relative mt-10 w-full h-12 text-[14px] !rounded-xl ${p.featured ? btnWhite : btnOutline}`}>{p.cta}</button>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 px-6 py-5 rounded-2xl bg-white ring-1 ring-[#E2E6EE] flex gap-4 text-[14px] text-[#5A6478] leading-[1.6]">
-            <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5 text-[#0A1430]" />
+          <div className="mt-6 px-6 py-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] flex gap-4 text-[14px] text-[#6B6B6B] leading-[1.6]">
+            <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5 text-[#0A0908]" />
             <p>
-              <span className="text-[#0A1430] font-medium">Usage is billed at cost, with a live wallet.</span> Outgoing 096 calls run about ৳0.45–0.55 per minute, masking SMS about ৳0.40–0.70 each, plus Meta’s official WhatsApp conversation fees.
+              <span className="text-[#0A0908] font-medium">Usage is billed at cost, with a live wallet.</span> Outgoing 096 calls run about ৳0.45–0.55 per minute, masking SMS about ৳0.40–0.70 each, plus Meta’s official WhatsApp conversation fees.
             </p>
           </div>
         </div>
@@ -2154,16 +1949,16 @@ export default function App() {
       {/* ===================================================================
           FAQ
       =================================================================== */}
-      <section id="faq" className="py-24 lg:py-32 bg-white border-t border-[#E2E6EE] scroll-mt-16">
+      <section id="faq" className="py-24 lg:py-32 bg-white border-t border-[#EBEBEB] scroll-mt-16">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8 grid lg:grid-cols-[1fr_1.5fr] gap-12 lg:gap-20">
           <div className="lg:sticky lg:top-28 self-start">
             <Reveal className="ax-display text-[38px] sm:text-[48px] leading-[1.05] font-[620]" text="Questions owners ask before switching." />
-            <p className="mt-5 text-[16px] text-[#5A6478] leading-[1.65]">
+            <p className="mt-5 text-[16px] text-[#6B6B6B] leading-[1.65]">
               Something else on your mind?{' '}
-              <a href="mailto:rahmansaem@gmail.com" className="text-[#0A1430] underline underline-offset-4 decoration-[#D4AF37]">Email the team</a>.
+              <a href="mailto:rahmansaem@gmail.com" className="text-[#0A0908] underline underline-offset-4 decoration-[#D4AF37]">Email the team</a>.
             </p>
           </div>
-          <div className="divide-y divide-[#E2E6EE] border-y border-[#E2E6EE]">
+          <div className="divide-y divide-[#EBEBEB] border-y border-[#EBEBEB]">
             {FAQ_ITEMS.map((item, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
@@ -2174,13 +1969,13 @@ export default function App() {
                     className="w-full py-6 text-left flex items-center justify-between gap-6"
                   >
                     <span className="text-[17px] sm:text-[18px] font-medium">{item.q}</span>
-                    <span className={`w-8 h-8 rounded-full grid place-items-center shrink-0 transition-colors ${isOpen ? 'bg-[#0A1430] text-white' : 'ring-1 ring-[#E2E6EE]'}`}>
+                    <span className={`w-8 h-8 rounded-full grid place-items-center shrink-0 transition-colors ${isOpen ? 'bg-[#0A0908] text-white' : 'ring-1 ring-[#EBEBEB]'}`}>
                       {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                     </span>
                   </button>
                   <div className={`grid transition-[grid-template-rows] duration-300 ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                     <div className="overflow-hidden">
-                      <p className="pb-6 pr-12 text-[15.5px] leading-[1.7] text-[#5A6478]">{item.a}</p>
+                      <p className="pb-6 pr-12 text-[15.5px] leading-[1.7] text-[#6B6B6B]">{item.a}</p>
                     </div>
                   </div>
                 </div>
@@ -2193,20 +1988,15 @@ export default function App() {
       {/* ===================================================================
           FINAL CTA
       =================================================================== */}
-      <section className="px-5 sm:px-8 pb-6 bg-white">
-        <div className="relative max-w-[1240px] mx-auto rounded-[32px] bg-[#060C1F] text-white overflow-hidden ax-grain px-6 sm:px-14 py-16 sm:py-24">
-          <div className="absolute -right-40 -bottom-56 w-[640px] h-[640px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(closest-side, rgba(212,175,55,.35), transparent)' }} />
-          <div className="relative grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
-            <Reveal className="ax-display text-[40px] sm:text-[64px] leading-[1.02] font-[640]" text="See your own inquiries, calls and admissions in one place." />
-            <div>
-              <p className="text-[16px] leading-[1.65] text-slate-300">A 15-minute walkthrough tailored to your agency, university or business, using your own deadlines and intakes.</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <button onClick={() => openDemoWithContext()} className={`${btnGold} h-[52px] px-7 text-[15px]`}>
-                  <Calendar className="w-4 h-4" /> Book a 15-minute demo
-                </button>
-                <button onClick={() => scrollToSection('deadlines')} className={`${btnGhostDark} h-[52px] px-6 text-[15px]`}>See the deadline board</button>
-              </div>
-            </div>
+      <section className="px-4 sm:px-6 py-6">
+        <div className="relative max-w-[1240px] mx-auto rounded-[32px] bg-[#F7F7F8] overflow-hidden px-6 sm:px-14 py-16 sm:py-24 text-center">
+          <Reveal className="ax-display text-[40px] sm:text-[64px] leading-[1.02] font-semibold max-w-[860px] mx-auto" text="Give your counselors their afternoons back" />
+          <p className="mt-5 text-[16px] leading-[1.65] text-[#6B6B6B] max-w-[540px] mx-auto">A 15-minute walkthrough using your own intakes, deadlines and student sheet.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <button onClick={() => openDemoWithContext()} className={`${btnGold} !rounded-xl h-12 px-6 text-[15px]`}>
+              <Calendar className="w-4 h-4" /> Book a 15-minute demo
+            </button>
+            <button onClick={() => scrollToSection('deadlines')} className={`${btnGhostDark} !rounded-xl h-12 px-6 text-[15px]`}>See the calendar</button>
           </div>
         </div>
       </section>
@@ -2214,30 +2004,30 @@ export default function App() {
       {/* ===================================================================
           FOOTER
       =================================================================== */}
-      <footer className="bg-white pt-16 pb-10 text-[14px] text-[#5A6478]">
+      <footer className="bg-white pt-16 pb-10 text-[14px] text-[#6B6B6B]">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
-          <div className="grid md:grid-cols-[1.4fr_1fr_1fr] gap-10 pb-12 border-b border-[#E2E6EE]">
+          <div className="grid md:grid-cols-[1.4fr_1fr_1fr] gap-10 pb-12 border-b border-[#EBEBEB]">
             <div>
               <AstronLogo darkText size="sm" />
               <p className="mt-4 max-w-[340px] leading-[1.65]">Applications, deadlines, DHL tracking, messaging and 096 cloud calling for agencies, universities and businesses. Built in Dhaka, Bangladesh.</p>
               <div className="mt-5 flex flex-wrap gap-2 text-[12.5px]">
-                <span className="px-3 h-7 inline-flex items-center rounded-full ring-1 ring-[#E2E6EE]">Meta Cloud API</span>
-                <span className="px-3 h-7 inline-flex items-center rounded-full ring-1 ring-[#E2E6EE]">BTRC-licensed IPTSP partner</span>
+                <span className="px-3 h-7 inline-flex items-center rounded-full ring-1 ring-[#EBEBEB]">Meta Cloud API</span>
+                <span className="px-3 h-7 inline-flex items-center rounded-full ring-1 ring-[#EBEBEB]">BTRC-licensed IPTSP partner</span>
               </div>
             </div>
             <div className="space-y-3">
-              <div className="text-[#0A1430] font-medium">Products</div>
-              <button onClick={() => scrollToSection('solutions')} className="block hover:text-[#0A1430]">Astron Admit, for agencies and universities</button>
-              <button onClick={() => scrollToSection('solutions')} className="block hover:text-[#0A1430]">Astron Comm, for stores, clinics and SMEs</button>
-              <button onClick={() => scrollToSection('deadlines')} className="block hover:text-[#0A1430]">Deadline board, for applications, DHL and visas</button>
+              <div className="text-[#0A0908] font-medium">Products</div>
+              <button onClick={() => scrollToSection('solutions')} className="block hover:text-[#0A0908]">Astron Admit, for agencies and universities</button>
+              <button onClick={() => scrollToSection('solutions')} className="block hover:text-[#0A0908]">Astron Comm, for stores, clinics and SMEs</button>
+              <button onClick={() => scrollToSection('deadlines')} className="block hover:text-[#0A0908]">Deadline board, for applications, DHL and visas</button>
             </div>
             <div className="space-y-3">
-              <div className="text-[#0A1430] font-medium">Dhaka office</div>
+              <div className="text-[#0A0908] font-medium">Dhaka office</div>
               <div>Dhanmondi, Dhaka 1209, Bangladesh</div>
-              <a href="mailto:rahmansaem@gmail.com" className="block hover:text-[#0A1430]">rahmansaem@gmail.com</a>
+              <a href="mailto:rahmansaem@gmail.com" className="block hover:text-[#0A0908]">rahmansaem@gmail.com</a>
               <div className="flex gap-5 pt-1">
-                <button onClick={() => setLegalModal('privacy')} className="hover:text-[#0A1430]">Privacy</button>
-                <button onClick={() => setLegalModal('terms')} className="hover:text-[#0A1430]">Terms</button>
+                <button onClick={() => setLegalModal('privacy')} className="hover:text-[#0A0908]">Privacy</button>
+                <button onClick={() => setLegalModal('terms')} className="hover:text-[#0A0908]">Terms</button>
               </div>
             </div>
           </div>
@@ -2252,27 +2042,27 @@ export default function App() {
           DEMO MODAL
       =================================================================== */}
       {demoModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#060C1F]/70 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setDemoModalOpen(false)}>
+        <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setDemoModalOpen(false)}>
           <div
             role="dialog" aria-modal="true" aria-labelledby="demo-title"
             onClick={(e) => e.stopPropagation()}
-            className="ax-arrive w-full max-w-[520px] rounded-[26px] bg-[#0A1430] ring-1 ring-white/10 text-white p-7 sm:p-9 shadow-2xl max-h-[92vh] overflow-y-auto"
+            className="ax-arrive w-full max-w-[520px] rounded-[26px] bg-white ring-1 ring-black/5 text-[#0A0908] p-7 sm:p-9 shadow-2xl max-h-[92vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 id="demo-title" className="ax-display-sm text-[26px]">Book a 15-minute demo</h3>
-                <p className="text-[13.5px] text-slate-400 mt-1">Interested in {selectedDemoPlan}</p>
+                <p className="text-[13.5px] text-[#6B6B6B] mt-1">Interested in {selectedDemoPlan}</p>
               </div>
-              <button onClick={() => setDemoModalOpen(false)} className="w-9 h-9 grid place-items-center rounded-full ring-1 ring-white/10 text-slate-400 hover:text-white" aria-label="Close">
+              <button onClick={() => setDemoModalOpen(false)} className="w-9 h-9 grid place-items-center rounded-full ring-1 ring-black/10 text-[#6B6B6B] hover:text-[#0A0908]" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {demoSubmitted ? (
               <div className="py-10 text-center">
-                <div className="w-14 h-14 mx-auto rounded-full bg-[#1FA88E]/15 text-[#7FE0CB] grid place-items-center"><Check className="w-7 h-7" /></div>
+                <div className="w-14 h-14 mx-auto rounded-full bg-[#1FA88E]/15 text-[#13836E] grid place-items-center"><Check className="w-7 h-7" /></div>
                 <h4 className="ax-display-sm text-[24px] mt-5">Demo booked</h4>
-                <p className="mt-3 text-[14.5px] text-slate-300 leading-[1.65]">
+                <p className="mt-3 text-[14.5px] text-[#555] leading-[1.65]">
                   Thanks, {demoForm.name}. Your walkthrough for {demoForm.buyerType.toLowerCase()} is set for {demoForm.preferredSlot}. Details are on their way to {demoForm.phoneOrEmail}.
                 </p>
                 <button onClick={() => setDemoModalOpen(false)} className={`${btnGold} mt-7 h-11 px-6 text-[14px]`}>Done</button>
@@ -2281,26 +2071,26 @@ export default function App() {
               <form onSubmit={handleDemoSubmit} className="mt-7 space-y-4">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="f-name" className="block text-[13px] text-slate-400 mb-1.5">Your name</label>
+                    <label htmlFor="f-name" className="block text-[13px] text-[#6B6B6B] mb-1.5">Your name</label>
                     <input id="f-name" required placeholder="Mahbubul Alam" value={demoForm.name} onChange={(e) => setDemoForm({ ...demoForm, name: e.target.value })} className={fieldDark} />
                   </div>
                   <div>
-                    <label htmlFor="f-org" className="block text-[13px] text-slate-400 mb-1.5">Organization</label>
+                    <label htmlFor="f-org" className="block text-[13px] text-[#6B6B6B] mb-1.5">Organization</label>
                     <input id="f-org" placeholder="Global Scholars BD" value={demoForm.organization} onChange={(e) => setDemoForm({ ...demoForm, organization: e.target.value })} className={fieldDark} />
                   </div>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="f-type" className="block text-[13px] text-slate-400 mb-1.5">Type</label>
-                    <select id="f-type" value={demoForm.buyerType} onChange={(e) => setDemoForm({ ...demoForm, buyerType: e.target.value })} className={`${fieldDark} [&>option]:text-[#0A1430]`}>
+                    <label htmlFor="f-type" className="block text-[13px] text-[#6B6B6B] mb-1.5">Type</label>
+                    <select id="f-type" value={demoForm.buyerType} onChange={(e) => setDemoForm({ ...demoForm, buyerType: e.target.value })} className={`${fieldDark} `}>
                       <option value="Study-Abroad Agency">Study-abroad agency</option>
                       <option value="University / Institution">University / institution</option>
                       <option value="SME / E-Commerce">SME, store or clinic</option>
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="f-size" className="block text-[13px] text-slate-400 mb-1.5">Team size</label>
-                    <select id="f-size" value={demoForm.teamSize} onChange={(e) => setDemoForm({ ...demoForm, teamSize: e.target.value })} className={`${fieldDark} [&>option]:text-[#0A1430]`}>
+                    <label htmlFor="f-size" className="block text-[13px] text-[#6B6B6B] mb-1.5">Team size</label>
+                    <select id="f-size" value={demoForm.teamSize} onChange={(e) => setDemoForm({ ...demoForm, teamSize: e.target.value })} className={`${fieldDark} `}>
                       <option value="1 – 3 Staff">1–3 people</option>
                       <option value="4 – 10 Staff">4–10 people</option>
                       <option value="11 – 25 Staff">11–25 people</option>
@@ -2309,12 +2099,12 @@ export default function App() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="f-contact" className="block text-[13px] text-slate-400 mb-1.5">WhatsApp number or work email</label>
+                  <label htmlFor="f-contact" className="block text-[13px] text-[#6B6B6B] mb-1.5">WhatsApp number or work email</label>
                   <input id="f-contact" required placeholder="+880 1XXX-XXXXXX or name@company.com" value={demoForm.phoneOrEmail} onChange={(e) => setDemoForm({ ...demoForm, phoneOrEmail: e.target.value })} className={fieldDark} />
                 </div>
                 <div>
-                  <label htmlFor="f-slot" className="block text-[13px] text-slate-400 mb-1.5">Preferred time</label>
-                  <select id="f-slot" value={demoForm.preferredSlot} onChange={(e) => setDemoForm({ ...demoForm, preferredSlot: e.target.value })} className={`${fieldDark} [&>option]:text-[#0A1430]`}>
+                  <label htmlFor="f-slot" className="block text-[13px] text-[#6B6B6B] mb-1.5">Preferred time</label>
+                  <select id="f-slot" value={demoForm.preferredSlot} onChange={(e) => setDemoForm({ ...demoForm, preferredSlot: e.target.value })} className={`${fieldDark} `}>
                     <option value="Tomorrow, 11:30 AM (Dhaka time)">Tomorrow, 11:30 AM (Dhaka time)</option>
                     <option value="Tomorrow, 4:00 PM (Dhaka time)">Tomorrow, 4:00 PM (Dhaka time)</option>
                     <option value="an evening online session this week">This week, evening online session</option>
@@ -2333,13 +2123,13 @@ export default function App() {
           LEGAL MODAL
       =================================================================== */}
       {legalModal && (
-        <div className="fixed inset-0 z-50 bg-[#060C1F]/70 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setLegalModal(null)}>
+        <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setLegalModal(null)}>
           <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="ax-arrive w-full max-w-[640px] rounded-[26px] bg-white p-7 sm:p-9 max-h-[85vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-4">
               <h3 className="ax-display-sm text-[26px]">{legalModal === 'privacy' ? 'Privacy and data governance' : 'Terms of service'}</h3>
-              <button onClick={() => setLegalModal(null)} className="w-9 h-9 grid place-items-center rounded-full ring-1 ring-[#E2E6EE] text-[#5A6478]" aria-label="Close"><X className="w-4 h-4" /></button>
+              <button onClick={() => setLegalModal(null)} className="w-9 h-9 grid place-items-center rounded-full ring-1 ring-[#EBEBEB] text-[#6B6B6B]" aria-label="Close"><X className="w-4 h-4" /></button>
             </div>
-            <div className="mt-6 space-y-4 text-[15px] leading-[1.7] text-[#5A6478]">
+            <div className="mt-6 space-y-4 text-[15px] leading-[1.7] text-[#6B6B6B]">
               {(legalModal === 'privacy'
                 ? [
                     ['Tenant isolation', 'Every agency, university and SME workspace is isolated with PostgreSQL row-level security. Student files, call recordings and conversations belong only to your organization.'],
@@ -2352,7 +2142,7 @@ export default function App() {
                     ['Usage billing', 'Outgoing 096 minutes, masking SMS and Meta WhatsApp conversation charges are billed on actual monthly usage.']
                   ]
               ).map(([h, b]) => (
-                <p key={h}><span className="text-[#0A1430] font-medium">{h}.</span> {b}</p>
+                <p key={h}><span className="text-[#0A0908] font-medium">{h}.</span> {b}</p>
               ))}
             </div>
           </div>
