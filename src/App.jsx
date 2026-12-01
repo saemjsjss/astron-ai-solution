@@ -55,7 +55,7 @@ import { DocumentCheckerSection } from './DocumentChecker.jsx';
 import { AgencyCalendarSection } from './AgencyCalendar.jsx';
 import { ToolVideosSection } from './ToolVideos.jsx';
 import { toolsForStep } from './tools.js';
-import { BeforeAfterSection, FaqSection, FinalCta, PipelineBoard } from './SellSections.jsx';
+import { BeforeAfterSection, FaqSection, FinalCta } from './SellSections.jsx';
 
 // ============================================================================
 // LEADS: the demo form opens WhatsApp with the message ready to send
@@ -2311,7 +2311,7 @@ const DualVideoCinemaSection = () => {
               </div>
               <div className="text-base font-bold">Visa status bot with Excel report</div>
               <p className={`text-xs mt-1 ${activeVideo === 'status' ? 'text-slate-300' : 'text-[#6B6B6B]'}`}>
-                The bot checks every student on the Korea Visa Portal, downloads the result and marks what changed.
+                The bot checks every student on the Korea Visa Portal: VIN result, e-Visa result and visa application status. It downloads the result and marks what changed.
               </p>
             </div>
             <FileSearch className={`w-5 h-5 shrink-0 ${activeVideo === 'status' ? 'text-[#D4AF37]' : 'text-[#0A0908]'}`} />
@@ -2392,6 +2392,11 @@ const StudentPortalFunnelSection = () => {
             text="Students check themselves. Their file comes to your agency."
             className="ax-display text-[34px] sm:text-[50px] leading-[1.04] font-semibold"
           />
+          <p className="mt-4 text-[16px] text-[#555]">
+            Students upload from their own portal. The Document Checker passes or rejects each file by fixed, written
+            rules — not by guessing. AI is used only as a fallback when the rules cannot decide. Students fix and
+            re-upload until everything passes, so your staff only open complete files.
+          </p>
         </div>
 
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 rounded-[28px] bg-white ring-1 ring-[#EBEBEB] p-6 sm:p-8 shadow-sm">
@@ -2520,13 +2525,47 @@ const StudentPortalFunnelSection = () => {
 // ============================================================================
 // MAIN APPLICATION COMPONENT
 // ============================================================================
-const VISA_BOT_PRICE = 14500;
-const DEFAULT_PLAN = 'Full Agency Suite (৳14,500/mo)';
+const DEFAULT_PLAN = 'Full System, one-time (৳4,00,000+)';
 const HAND_MIN = 15;
 const HAND_MAX = 20;
 
+// One-time licence prices. The system is installed in the agency's own office.
+const PRICING_TIERS = [
+  {
+    name: 'Visa Bots',
+    desc: 'Korean visa form bot + visa status bot',
+    priceLabel: 'From ৳80,000',
+    setup: 'Up to ৳1,20,000 depending on staff PCs • one-time',
+    features: [
+      'Visa form bot types both pages; your staff press submit',
+      'Status bot checks VIN, e-Visa & visa status, Excel report',
+      'Installed on your Windows PCs with Chrome or Edge',
+      'Staff training included'
+    ],
+    cta: 'Ask About Visa Bots'
+  },
+  {
+    name: 'Full System',
+    desc: 'The whole Korea pipeline, single office',
+    priceLabel: '৳4,00,000+',
+    setup: '1 month on-site training • 2 years IT support included',
+    featured: true,
+    features: [
+      'Student portal + rules-based Document Checker',
+      'University application bot (Excel → portal)',
+      'Both visa bots: form, VIN, e-Visa & status',
+      'SWIFT Renamer (MTB, BRAC, City) + Ticket Renamer',
+      'COA, invoice & DHL on one student file',
+      '13-step pipeline board and agency calendar',
+      'Runs on your own server; your data never leaves',
+      'Portals change; we keep the bots working for 2 years'
+    ],
+    cta: 'Book Full System Demo'
+  }
+];
+
 // Plain arithmetic on the visitor's own number: no taka savings are claimed.
-const TypingTimeCalculator = ({ price }) => {
+const TypingTimeCalculator = () => {
   const [files, setFiles] = useState(30);
   const hours = (min) => Math.round((files * min) / 6) / 10;
   return (
@@ -2556,9 +2595,9 @@ const TypingTimeCalculator = ({ price }) => {
         </div>
       </div>
       <div>
-        <div className="text-xs text-[#6B6B6B]">Full Agency Suite</div>
-        <div className="ax-display ax-num text-3xl font-bold">{price} / month</div>
-        <div className="text-xs text-[#6B6B6B] mt-1">+ ৳20,000 one-time setup</div>
+        <div className="text-xs text-[#6B6B6B]">Full System, paid once</div>
+        <div className="ax-display ax-num text-3xl font-bold">৳4,00,000+</div>
+        <div className="text-xs text-[#6B6B6B] mt-1">1 month training • 2 years IT support • no monthly fee</div>
       </div>
     </div>
   );
@@ -2570,7 +2609,6 @@ export default function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [billingCycle, setBillingCycle] = useState('monthly');
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(DEFAULT_PLAN);
   const [legalModal, setLegalModal] = useState(null);
@@ -2645,11 +2683,6 @@ export default function App() {
     if (win) win.opener = null;
     setWaOpened(!!win);
     setLeadLink(link);
-  };
-
-  const formatBdt = (amount) => {
-    const finalAmt = billingCycle === 'annual' ? Math.round(amount * 0.8) : amount;
-    return '৳' + finalAmt.toLocaleString('en-IN');
   };
 
   return (
@@ -2798,22 +2831,30 @@ export default function App() {
             className="ax-display ax-rise mt-6 max-w-[1060px] text-[36px] leading-[1.05] sm:text-[54px] lg:text-[62px] font-semibold text-[#0A0908]"
             style={{ animationDelay: '.14s' }}
           >
-            13 steps. One pipeline. The bot does the visa typing.
+            The bot types every form. Your staff press submit.
           </h1>
 
           <p
             className="ax-rise mt-5 max-w-[720px] text-[16.5px] text-[#555]"
             style={{ animationDelay: '.2s' }}
           >
-            Follow every student from first inquiry to final fee. The bot fills Korean visa forms and checks visa
-            statuses; your staff approve and submit. Full suite: ৳14,500 / month.
+            One Korea admission pipeline for your agency: students upload documents, the checker passes or rejects
+            them by fixed rules, bots fill the university and visa forms, check VIN, e-Visa and visa status, and rename
+            SWIFT slips and tickets. Your staff review and press submit. Buy it once; it runs on your own server.
           </p>
           <p
-            className="ax-rise mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#13836E]"
+            className="ax-rise mt-3 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm font-semibold text-[#13836E]"
             style={{ animationDelay: '.24s' }}
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>The visa bots are used on real work in our own office.</span>
+            <span>Used every working day by</span>
+            <a href="https://keystoneoverseasbd.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#0A0908]">
+              Keystone Overseas BD
+            </a>
+            <span>and</span>
+            <a href="https://hangeul.com.bd" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#0A0908]">
+              Hangeul Bangladesh
+            </a>
           </p>
 
           <div
@@ -2834,10 +2875,6 @@ export default function App() {
               <Play className="w-4 h-4 text-[#2B4BF2]" />
               <span>See the 13 steps</span>
             </button>
-          </div>
-
-          <div className="ax-rise mt-12 w-full max-w-[1080px]" style={{ animationDelay: '.38s' }}>
-            <PipelineBoard steps={THIRTEEN_STEPS} phases={LIFECYCLE_PHASES} onOpenStep={openStep} />
           </div>
         </div>
       </section>
@@ -2893,82 +2930,20 @@ export default function App() {
                 CLEAR PRICES IN TAKA
               </div>
               <RevealHeading
-                text="One price for the whole pipeline."
+                text="Buy it once. It runs in your own office."
                 className="ax-display text-[34px] sm:text-[50px] leading-[1.04] font-semibold max-w-[740px]"
               />
-            </div>
-
-            <div className="inline-flex p-1 rounded-full bg-white ring-1 ring-[#EBEBEB] self-start lg:self-auto">
-              <button
-                onClick={() => setBillingCycle('monthly')}
-                className={`px-5 h-10 rounded-full text-xs sm:text-sm font-bold transition ${
-                  billingCycle === 'monthly' ? 'bg-[#0A0908] text-white' : 'text-[#6B6B6B]'
-                }`}
-              >
-                Monthly
-              </button>
-              <button
-                onClick={() => setBillingCycle('annual')}
-                className={`px-5 h-10 rounded-full text-xs sm:text-sm font-bold transition inline-flex items-center gap-1.5 ${
-                  billingCycle === 'annual' ? 'bg-[#0A0908] text-[#D4AF37]' : 'text-[#6B6B6B]'
-                }`}
-              >
-                <span>Annual</span>
-                <span className="text-[11px] text-[#13836E] font-extrabold">Save 20%</span>
-              </button>
+              <p className="mt-4 max-w-[640px] text-[15px] text-[#555]">
+                No monthly subscription. You pay one price, we install the system on your server, train your staff
+                for a month and keep every bot working for two years.
+              </p>
             </div>
           </div>
 
-          <TypingTimeCalculator price={formatBdt(VISA_BOT_PRICE)} />
+          <TypingTimeCalculator />
 
-          <div className="mt-6 grid lg:grid-cols-3 gap-6 items-stretch">
-            {[
-              {
-                name: 'Starter',
-                desc: 'For smaller agencies (3 Seats)',
-                price: 4500,
-                setup: '+ ৳10,000 one-time setup & staff training',
-                features: [
-                  'WhatsApp, Facebook Messenger & Instagram inbox',
-                  'Lead & Enrolled Student CRM pipeline',
-                  'Document collection vault & checklists',
-                  '1-click Steadfast & Pathao parcel booking'
-                ],
-                cta: 'Start With Starter'
-              },
-              {
-                name: 'Full Agency Suite',
-                desc: 'All 13 steps + both visa bots + 096 calls (10 Seats)',
-                price: VISA_BOT_PRICE,
-                setup: '+ ৳20,000 one-time setup',
-                featured: true,
-                features: [
-                  'All 13 steps, from first inquiry to flight & final fee',
-                  'Agency calendar with every deadline',
-                  'Korean visa form bot',
-                  'Visa status bot with Excel report',
-                  '096 cloud calls',
-                  'Offline SWIFT Renamer (NAME_PASSPORT) + DHL Bundle',
-                  'Browser Batch PDF Offer Letter Editor',
-                  'Leads from the student checker'
-                ],
-                cta: 'Book Full Suite Demo'
-              },
-              {
-                name: 'Multi-Branch Agency',
-                desc: 'For agencies with several branches (25+ Seats)',
-                price: 28000,
-                plus: true,
-                setup: '+ Setup agreed with you',
-                features: [
-                  '25+ seats with branch-level role permissions',
-                  'Multi-branch admissions & counselor KPI scorecards',
-                  'Custom accounting connection',
-                  'Both visa bots and 096 calls'
-                ],
-                cta: 'Ask for a Price'
-              }
-            ].map((tier) => (
+          <div className="mt-6 grid lg:grid-cols-2 gap-6 items-stretch max-w-[960px] mx-auto">
+            {PRICING_TIERS.map((tier) => (
               <SpotlightCard
                 key={tier.name}
                 className={`rounded-[26px] p-8 flex flex-col justify-between ${
@@ -2982,7 +2957,7 @@ export default function App() {
                     <h3 className="ax-display-sm text-xl">{tier.name}</h3>
                     {tier.featured && (
                       <span className="px-2.5 py-0.5 rounded-full bg-[#D4AF37] text-[#0A0908] text-[10.5px] font-extrabold uppercase">
-                        All 13 steps
+                        Whole pipeline
                       </span>
                     )}
                   </div>
@@ -2991,12 +2966,9 @@ export default function App() {
                   </p>
 
                   <div className="mt-6 flex items-baseline gap-1">
-                    <span className="ax-display ax-num text-5xl font-bold">
-                      {formatBdt(tier.price)}
-                      {tier.plus && '+'}
-                    </span>
+                    <span className="ax-display ax-num text-5xl font-bold">{tier.priceLabel}</span>
                     <span className={`text-xs ${tier.featured ? 'text-slate-400' : 'text-[#6B6B6B]'}`}>
-                      / month
+                      one-time
                     </span>
                   </div>
                   <div className={`mt-2 text-xs ${tier.featured ? 'text-[#F0DC9A]' : 'text-[#6B6B6B]'}`}>
@@ -3022,7 +2994,7 @@ export default function App() {
                 </div>
 
                 <button
-                  onClick={() => openDemo(`${tier.name} (${formatBdt(tier.price)}/mo)`)}
+                  onClick={() => openDemo(`${tier.name}, one-time (${tier.priceLabel})`)}
                   className={`mt-8 w-full h-12 rounded-xl text-sm font-bold transition ${
                     tier.featured
                       ? 'bg-[#D4AF37] text-[#0A0908] hover:bg-[#E5A93C]'
@@ -3055,7 +3027,23 @@ export default function App() {
           <div>
             <AstronLogo darkText={true} size="sm" />
             <p className="mt-2">
-              13-step pipeline and visa bots for study-abroad agencies • Dhanmondi, Dhaka 1209
+              Korea admission pipeline and visa bots for study-abroad agencies in Bangladesh.
+            </p>
+            <address className="mt-2 not-italic leading-relaxed">
+              ASTRON is a product of <strong className="text-[#0A0908]">ASM Traders</strong> · CEO Saemur Rahman
+              <br />
+              House 01, Manama Tower, Lift 08, Road 13, Dhanmondi, Dhaka 1209
+            </address>
+            <p className="mt-2">
+              In daily use at{' '}
+              <a href="https://keystoneoverseasbd.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#0A0908]">
+                Keystone Overseas BD
+              </a>{' '}
+              and{' '}
+              <a href="https://hangeul.com.bd" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#0A0908]">
+                Hangeul Bangladesh
+              </a>
+              . Student data stays on the agency's own server.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">

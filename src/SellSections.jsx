@@ -171,6 +171,9 @@ const FAQ = [
   ['Where does the bot get the student data?', 'From your Excel sheet, one row per student. Photos come from a folder on your computer.'],
   ['What computer do we need for the visa form bot?', 'A Windows computer with Google Chrome or Microsoft Edge.'],
   ['What if the bot cannot fill a field?', 'It shows which field it missed, so your staff can type that one by hand.'],
+  ['Does it check VIN and e-Visa results too?', 'Yes. The status bot checks all three on the Korea Visa Portal — VIN result, e-Visa result and visa application status — and writes an Excel report of what changed.'],
+  ['Where is our student data stored?', 'On your own server or computer, or wherever you choose. ASTRON is installed for your agency; passports, bank papers and student files are not sent to ASTRON.'],
+  ['Who else uses ASTRON?', 'Keystone Overseas BD and Hangeul Bangladesh run their Korea admission pipeline on it every working day. ASTRON is built and supported by ASM Traders in Dhanmondi, Dhaka.'],
   ['Can we see it before we pay?', 'Yes. Book a 15-minute demo and ask to see any of the 13 steps.']
 ];
 

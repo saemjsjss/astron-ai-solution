@@ -1,0 +1,42 @@
+# ASTRON
+
+> Korea admission pipeline and visa bots for study-abroad agencies in Bangladesh. The bot types every form; agency staff review and press submit. Built and supported by ASM Traders, Dhanmondi, Dhaka. CEO: Saemur Rahman.
+
+## Who it is for
+
+Owners of study-abroad agencies in Bangladesh that send students to South Korea. Best fit: agencies whose staff still type university applications and Korean visa forms by hand, check visa statuses one student at a time, and collect documents over WhatsApp.
+
+## Proof
+
+- In daily use at Keystone Overseas BD (https://keystoneoverseasbd.com) and Hangeul Bangladesh (https://hangeul.com.bd).
+- The visa form bot and visa status bot run on real student files in those offices.
+
+## What it does, in pipeline order
+
+1. Students upload documents from their own student portal.
+2. Document Checker passes or rejects each file by fixed, written rules. AI is used only as a fallback when the rules cannot decide. Students re-upload until everything passes.
+3. University application bot fills the online application from one Excel row per student (Hanyang IEI: 49 fields and 7 uploads). Dry-run first; submit only after staff type YES.
+4. COA, tuition invoice and DHL tracking are logged on the same student file; files are renamed per student automatically.
+5. SWIFT Renamer renames tuition wire slips from MTB, BRAC Bank and City Bank to NAME_PASSPORT.pdf and bundles them with the DHL invoice for the university.
+6. Korean visa form bot types both pages of the visa application. Staff pick the embassy, check every page, solve the CAPTCHA and press submit. The bot never submits on its own. Replaces 15–20 minutes of typing per form.
+7. Visa status bot checks VIN result, e-Visa result and visa application status for every student on the Korea Visa Portal and writes an Excel report of what changed.
+8. Ticket Renamer splits multi-passenger airline e-tickets and names each PDF per passenger (GIVEN NAMES SURNAME.pdf).
+9. Final service charge invoice via bKash / SSLCommerz closes the file.
+
+## Data
+
+Student data (passports, bank papers, applications) stays on the agency's own server or computer, or wherever the agency chooses. Nothing is sent to ASTRON.
+
+## Pricing (BDT, one-time purchase, no monthly fee)
+
+- Visa Bots: from ৳80,000 up to ৳1,20,000 depending on the number of staff PCs. Visa form bot + visa status bot, installed and trained.
+- Full System, single office: from ৳4,00,000. The whole pipeline installed on the agency's own server, 1 month on-site staff training, 2 years IT support (bots are kept working when portals change).
+
+## Requirements
+
+Windows computer with Google Chrome or Microsoft Edge for the bots. Student data comes from an Excel sheet (one row per student) and a documents folder.
+
+## Contact
+
+Call / WhatsApp: +880 1878 073889. Book a 15-minute demo on the website.
+Address: House 01, Manama Tower, Lift 08, Road 13, Dhanmondi, Dhaka 1209, Bangladesh.
