@@ -2525,7 +2525,7 @@ const StudentPortalFunnelSection = () => {
 // ============================================================================
 // MAIN APPLICATION COMPONENT
 // ============================================================================
-const DEFAULT_PLAN = 'Full System, one-time (৳4,00,000+)';
+const DEFAULT_PLAN = 'Full System, one-time (price to negotiate)';
 const HAND_MIN = 15;
 const HAND_MAX = 20;
 
@@ -2547,7 +2547,8 @@ const PRICING_TIERS = [
   {
     name: 'Full System',
     desc: 'The whole Korea pipeline, single office',
-    priceLabel: '৳4,00,000+',
+    priceLabel: 'Negotiable',
+    hidePrice: true,
     setup: '1 month on-site training • 2 years IT support included',
     featured: true,
     features: [
@@ -2596,7 +2597,7 @@ const TypingTimeCalculator = () => {
       </div>
       <div>
         <div className="text-xs text-[#6B6B6B]">Full System, paid once</div>
-        <div className="ax-display ax-num text-3xl font-bold">৳4,00,000+</div>
+        <div className="ax-display ax-num text-3xl font-bold">Negotiable</div>
         <div className="text-xs text-[#6B6B6B] mt-1">1 month training • 2 years IT support • no monthly fee</div>
       </div>
     </div>
@@ -2965,11 +2966,23 @@ export default function App() {
                     {tier.desc}
                   </p>
 
-                  <div className="mt-6 flex items-baseline gap-1">
-                    <span className="ax-display ax-num text-5xl font-bold">{tier.priceLabel}</span>
-                    <span className={`text-xs ${tier.featured ? 'text-slate-400' : 'text-[#6B6B6B]'}`}>
-                      one-time
-                    </span>
+                  <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    {tier.hidePrice ? (
+                      <>
+                        {/* Placeholder digits, not the real price: blurred on purpose. */}
+                        <span aria-hidden="true" className="ax-display ax-num text-5xl font-bold blur-[7px] select-none">
+                          ৳0,00,000
+                        </span>
+                        <span className="text-sm font-bold text-[#D4AF37]">Let's negotiate</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="ax-display ax-num text-5xl font-bold">{tier.priceLabel}</span>
+                        <span className={`text-xs ${tier.featured ? 'text-slate-400' : 'text-[#6B6B6B]'}`}>
+                          one-time
+                        </span>
+                      </>
+                    )}
                   </div>
                   <div className={`mt-2 text-xs ${tier.featured ? 'text-[#F0DC9A]' : 'text-[#6B6B6B]'}`}>
                     {tier.setup}

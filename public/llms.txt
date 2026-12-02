@@ -30,7 +30,7 @@ Student data (passports, bank papers, applications) stays on the agency's own se
 ## Pricing (BDT, one-time purchase, no monthly fee)
 
 - Visa Bots: from ৳80,000 up to ৳1,20,000 depending on the number of staff PCs. Visa form bot + visa status bot, installed and trained.
-- Full System, single office: from ৳4,00,000. The whole pipeline installed on the agency's own server, 1 month on-site staff training, 2 years IT support (bots are kept working when portals change).
+- Full System, single office: price negotiated with each agency (ask for a quote on WhatsApp). The whole pipeline installed on the agency's own server, 1 month on-site staff training, 2 years IT support (bots are kept working when portals change).
 
 ## Requirements
 
