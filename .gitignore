@@ -5,3 +5,6 @@ dist
 .env*
 .vercel
 backup
+
+# Real student data from imports never enters the repo
+import-output/
