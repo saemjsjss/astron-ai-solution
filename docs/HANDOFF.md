@@ -1,0 +1,166 @@
+# ASTRON handoff
+
+Last updated: 2026-12-08. Read this first if you are a new agent or developer picking up ASTRON.
+
+## 1. What ASTRON is
+
+ASTRON is the owner's own startup (company: ASM Traders). It sells a system to **study-abroad agencies
+in Dhaka that send students to Korea**: a student pipeline, a document checker, a calendar, and bots
+that type the Korean visa form and check visa status. Staff always review and press submit; the bots
+never submit anything.
+
+First customer being prepared: **Hangeul Bangladesh**. The public website names Hangeul Bangladesh and
+Keystone Overseas BD as users.
+
+## 2. The repository you work in
+
+| What | Where |
+|---|---|
+| **GitHub repo (public)** | https://github.com/saemjsjss/astron-ai-solution |
+| Branch to work on | `main` (deployed). `old-site` keeps the previous website (commit `64b3b40`) |
+| **Local checkout on the owner's PC** | `C:\ALL AI\astron-ai-solution` |
+| **Live website** | https://astron-ai-solution.vercel.app (Vercel, imported from GitHub) |
+| Deploys | Every push to `main` goes live on Vercel in about a minute |
+
+**Not the repo:** `C:\ALL AI\ASTRON` is an older local copy of the same site. It is **not** a git
+repository. It only holds private working files (see section 9) and the dev-server setting
+`C:\ALL AI\ASTRON\.claude\launch.json`. Do not build features there.
+
+**Never touch:** `C:\ALL AI\SHOHOG_BOT` (the separate "Jarvis" project). It is a different product.
+
+## 3. What is built today
+
+Only the **sales website** exists. There is **no backend, no database and no logins yet**.
+
+- Stack: Vite 6, React 18, Tailwind 3, lucide-react icons. Plain JavaScript (no TypeScript).
+- The demo form opens WhatsApp to the business number; nothing is sent to a server.
+- The document checker runs only in the visitor's browser; nothing is uploaded.
+- All students, names and amounts on the site are **invented**.
+
+Website sections, top to bottom (all in `src/`):
+
+| Section | id | File |
+|---|---|---|
+| Hero, partners, Book a Demo | `#top` | `App.jsx` |
+| Before / after | — | `SellSections.jsx` (`BeforeAfterSection`) |
+| **Product preview** (4 tabs, see below) | `#product` | `ProductPreview.jsx`, `ExecPreview.jsx` |
+| 13-step pipeline explorer | `#lifecycle` | `App.jsx` (`ThirteenStepLifecycleSection`) |
+| Visa form bot + status bot animations | `#videos` | `App.jsx` (`DualVideoCinemaSection`) |
+| Document checker video | `#doc-checker` | `DocumentChecker.jsx`, `DocCheckVideo.jsx`, rules in `docRules.js` |
+| Agency calendar | `#calendar` | `AgencyCalendar.jsx`, rules in `calendarRules.js` |
+| 27 tool videos | `#features` | `ToolVideos.jsx`, data in `tools.js` |
+| Student checker demo | `#student-portal` | `App.jsx` |
+| Pricing (one-time, in taka) | `#pricing` | `App.jsx` |
+| FAQ, final call to action | `#faq` | `SellSections.jsx` |
+
+**Product preview tabs** (added 8 Dec, commits `8049bdf`, `6f41a4a`):
+1. **Staff home**: deadlines in the next 7 days with the students who are not ready and why, a
+   "Remind the N not ready" button, consultation requests with a reply clock (red after 24 h),
+   "Paid, no documents", documents waiting for staff, skipped stages, students per stage.
+2. **Student file**: one invented student (Farhan Sadik) with documents, checker results, fix
+   message, "Reset portal password" (one-time link, never a password), deadlines, history.
+3. **Student's phone**: the student's portal, EN / বাংলা, upload again.
+4. **Owner & CEO**: finance (collected, due, overdue, by consultant, by type; CEO sees totals
+   only), staff list with attendance and an Add staff form, one list of universities and deadlines
+   with Add university / Add deadline forms.
+
+The sample day in the preview is fixed: **Tuesday 8 December 2026, 09:30**. All its numbers are
+consistent with each other (e.g. 104 students in stages = 31+27+24+22 per consultant; finance
+totals ৳4,85,000 by consultant and by type). If you change one number, check the others.
+
+Other files:
+- `src/config.js`: business WhatsApp `8801878073889` and phone `01878073889` (public business number).
+- `index.html`: page title and JSON-LD company details. `public/llms.txt`, `public/robots.txt`.
+- `docs/PLAN.md`: first product plan (2 Dec). `docs/BUILD_PLAN.md`: the full build plan (below).
+
+## 4. Run, test, deploy
+
+```powershell
+cd "C:\ALL AI\astron-ai-solution"
+npm ci
+npm run dev                                   # http://localhost:5173
+npm run build                                 # must pass before pushing
+node --test tests/docRules.test.mjs tests/calendar.test.mjs   # 12 tests, all must pass
+```
+
+`node --test tests/` does not find the files on this Windows PC; name them as above.
+
+The Claude desktop preview uses the config "astron-repo" in `C:\ALL AI\ASTRON\.claude\launch.json`,
+which runs this repo on port **5174** with `--host` (so other PCs on the office network can open
+it at this PC's network address, port 5174, while this PC runs it).
+
+Deploy = push to `main`. Check the live site afterwards (the JS bundle name changes when it is live).
+
+Commits so far were made as `saemjsjss` with the GitHub no-reply email:
+`git -c user.name=saemjsjss -c user.email=131253259+saemjsjss@users.noreply.github.com commit ...`
+End commit messages with the co-author line your tool requires.
+
+## 5. History (newest first)
+
+| Commit | Who | What |
+|---|---|---|
+| `6f41a4a` | saemjsjss | Owner & CEO tab in the product preview |
+| `8049bdf` | saemjsjss | Product preview section (staff home, student file, student's phone) |
+| `84bb375` | saemjsjss | `docs/BUILD_PLAN.md` (public-safe copy) |
+| `1fee3cf` | "Your Name" | Hid the Full System price, removed the try-it-yourself checker, added `docs/PLAN.md` |
+| `4f28eaa` | "Your Name" | One-time pricing, partners, company details, crawler metadata |
+| `344cb44` | saemjsjss | Replaced the old site with the agency sales page |
+
+The two "Your Name" commits were made by someone else working on the repo; keep their changes.
+
+## 6. Decisions already made by the owner
+
+- **Backend: Supabase cloud now** (Singapore region, one project per agency). **Later, each agency
+  moves to its own private server** (self-hosted Supabase). Build so that move needs no rewrite:
+  every table, rule and bucket as migration files in git; only Postgres, Auth, Storage and Edge
+  Functions; addresses and keys in settings, never in code. See `docs/BUILD_PLAN.md` sections 1 and 10.
+- **ASTRON-Setup.exe** installs only the staff-PC side: the ASTRON Agent (tray) and the bots. Staff
+  and students use the web app in a browser.
+- **Roles:** Owner, CEO (totals only), Consultant (never "counselor"), plus Accounts in the preview.
+- **Students never get a password from staff.** They set it through a one-time link.
+- **Stages are set by each agency.** Hangeul's are: Application Received, Payment Verified,
+  Documents Under Review, Documents Verified, University Applied, Admission & Tuition, VIN
+  Application, Embassy Submission, Visa Result, Admitted / Completed (+ side states Payment
+  Rejected, Documents Requested, Accepted).
+- Pricing on the site: Visa Bots from ৳80,000 to ৳1,20,000 one-time; Full System negotiable.
+- The bots stay unchanged in version 1: the Agent writes the Excel files they already read.
+
+## 7. What to do next (in order)
+
+1. **Mockups for Hangeul**: the private canvas (see the private handoff) still needs the
+   **Owner & CEO screen** that the website preview now has. In progress.
+2. Get answers from Hangeul's owner (section 8), then fill them into the mockups and the plan.
+3. Build the backend, following `docs/BUILD_PLAN.md` section 7 "Order of work": Supabase project,
+   tables + RLS with tests, logins, student portal, staff dashboard, import, Agent + Setup.exe,
+   two-week pilot.
+4. Website wording: the site still says "runs on your own server" and "your data never leaves".
+   With Supabase cloud that is not true yet; change it before selling (BUILD_PLAN section 1).
+
+## 8. Open questions only the customer can answer
+
+Document checklist per program (and bank certificate age limit); fees, amounts and instalments;
+what happens in Admission & Tuition (COA, SWIFT, DHL) and how long; VIN, embassy, visa and travel
+dates per intake; whether visa results are recorded; WhatsApp message wording and greeting; who
+sees which students and how many branches; university entry rules (GPA, IELTS/TOPIK); what "DHL to
+send" carries; who owns the old portal's code and data (for the import).
+
+## 9. Private material (never push to this public repo)
+
+Some files contain the customer's real business figures. They live only on the owner's PC, in
+`C:\ALL AI\ASTRON\private\` and `C:\ALL AI\ASTRON\from-jarvis\`, with a private handoff at
+`C:\ALL AI\ASTRON\private\HANDOFF_PRIVATE.md`. Read it there; do not copy its numbers, the customer's
+admin-portal address or anything from `from-jarvis` into this repo, the website or any public page.
+
+## 10. Rules for whoever continues
+
+- Keep replies to the owner in simple English, no jargon.
+- Never invent claims on the website: invented students and sample numbers must be labelled.
+- Never put real student data anywhere public. Treat the owner's personal details as private; the
+  business number above is the only contact on the site.
+- Do not edit `C:\ALL AI\SHOHOG_BOT`. Jarvis may only **read** the customer's portal.
+- Never run the real visa tools (`C:\ALL AI\VISAGOKR AI`, `C:\ALL AI\visa_checker`) on real students,
+  log in anywhere, or submit anything.
+- Ask the owner before deploying anything new outside the website, creating accounts, or sending
+  anything off the PC.
+- Before every push: build passes, the 12 tests pass, and check the page on a phone-sized screen
+  (375 px) and a laptop (1280 px) for sideways scrolling.
