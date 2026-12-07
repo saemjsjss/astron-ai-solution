@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Check, Monitor, Smartphone, UserRound } from 'lucide-react';
+import { Briefcase, Check, Monitor, Smartphone, UserRound } from 'lucide-react';
+import { ExecView } from './ExecPreview.jsx';
 
 // Public product preview: the three ASTRON screens with invented students on one sample day.
 // No customer's real data: names are invented, numbers are samples, deadlines are examples.
@@ -465,7 +466,8 @@ const StudentPhone = () => {
 const TABS = [
   { id: 'home', label: 'Staff home', Icon: Monitor },
   { id: 'file', label: 'Student file', Icon: UserRound },
-  { id: 'phone', label: 'Student’s phone', Icon: Smartphone }
+  { id: 'phone', label: 'Student’s phone', Icon: Smartphone },
+  { id: 'exec', label: 'Owner & CEO', Icon: Briefcase }
 ];
 
 export const ProductPreviewSection = () => {
@@ -475,14 +477,14 @@ export const ProductPreviewSection = () => {
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
         <div className="text-xs font-bold uppercase tracking-wider text-[#13836E]">Product preview · invented students</div>
         <h2 className="ax-display mt-2 text-[32px] sm:text-[46px] leading-[1.05] font-semibold max-w-3xl">
-          The screens your staff and students will use.
+          The screens your staff, students and owner will use.
         </h2>
         <p className="mt-3 max-w-2xl text-[15.5px] text-[#555]">
           Every morning, staff see which students are not ready for which university deadline, and why. Click
-          through the three screens: the buttons work, and nothing is sent or saved.
+          through the four screens: the buttons and forms work, and nothing is sent or saved.
         </p>
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-[#333]">
-          {['Deadlines linked to students', 'A reply clock on every request', 'Paid but no documents, chased', 'Stages move with proof'].map((x) => (
+          {['Deadlines linked to students', 'A reply clock on every request', 'Paid but no documents, chased', 'Stages move with proof', 'Finance and staff for the owner and CEO'].map((x) => (
             <li key={x} className="inline-flex items-center gap-1.5"><Check className="w-4 h-4 text-[#1FA88E]" />{x}</li>
           ))}
         </ul>
@@ -505,6 +507,7 @@ export const ProductPreviewSection = () => {
           {tab === 'home' && <StaffHome onOpenFile={() => setTab('file')} />}
           {tab === 'file' && <StudentFile onOpenPhone={() => setTab('phone')} />}
           {tab === 'phone' && <StudentPhone />}
+          {tab === 'exec' && <ExecView />}
         </div>
       </div>
     </section>
