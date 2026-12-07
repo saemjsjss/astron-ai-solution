@@ -56,6 +56,7 @@ import { AgencyCalendarSection } from './AgencyCalendar.jsx';
 import { ToolVideosSection } from './ToolVideos.jsx';
 import { toolsForStep } from './tools.js';
 import { BeforeAfterSection, FaqSection, FinalCta } from './SellSections.jsx';
+import { ProductPreviewSection } from './ProductPreview.jsx';
 
 // ============================================================================
 // LEADS: the demo form opens WhatsApp with the message ready to send
@@ -2723,6 +2724,7 @@ export default function App() {
 
           <div className="hidden xl:flex items-center gap-6 whitespace-nowrap text-[13.5px] font-medium text-[#555]">
             {[
+              { id: 'product', label: 'Product' },
               { id: 'lifecycle', label: '13-Step Pipeline' },
               { id: 'videos', label: 'Visa Bots' },
               { id: 'doc-checker', label: 'Document Checker' },
@@ -2782,6 +2784,7 @@ export default function App() {
           </div>
           <div className="flex-1 flex flex-col justify-center gap-4 px-2">
             {[
+              ['product', 'Product Preview'],
               ['lifecycle', '13-Step Pipeline'],
               ['videos', 'Visa Bots'],
               ['doc-checker', 'Document Checker'],
@@ -2881,6 +2884,9 @@ export default function App() {
       </section>
 
       <BeforeAfterSection />
+
+      {/* PRODUCT PREVIEW (#product): staff home, student file, student's phone */}
+      <ProductPreviewSection />
 
       {/* =====================================================================
           2. THE COMPLETE 13-STEP VISUAL AGENCY LIFECYCLE EXPLORER (#lifecycle)
