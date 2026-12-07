@@ -69,6 +69,9 @@ consistent with each other (e.g. 104 students in stages = 31+27+24+22 per consul
 totals ৳4,85,000 by consultant and by type). If you change one number, check the others.
 
 Other files:
+- A LinkedIn cover for ASTRON (not in the repo) is at `C:\ALL AI\ASTRON\linkedin\`:
+  `cover.html` is the source, rendered with Edge headless to `astron-linkedin-cover@2x.png`
+  (3168×792) and `astron-linkedin-cover.png` (1584×396).
 - `src/config.js`: business WhatsApp `8801878073889` and phone `01878073889` (public business number).
 - `index.html`: page title and JSON-LD company details. `public/llms.txt`, `public/robots.txt`.
 - `docs/PLAN.md`: first product plan (2 Dec). `docs/BUILD_PLAN.md`: the full build plan (below).
@@ -127,8 +130,8 @@ The two "Your Name" commits were made by someone else working on the repo; keep 
 
 ## 7. What to do next (in order)
 
-1. **Mockups for Hangeul**: the private canvas (see the private handoff) still needs the
-   **Owner & CEO screen** that the website preview now has. In progress.
+1. **Mockups for Hangeul** (private canvas, see the private handoff): all four screens are built,
+   including Owner & CEO (added 8 Dec). Next: the owner clicks through them with Hangeul.
 2. Get answers from Hangeul's owner (section 8), then fill them into the mockups and the plan.
 3. Build the backend, following `docs/BUILD_PLAN.md` section 7 "Order of work": Supabase project,
    tables + RLS with tests, logins, student portal, staff dashboard, import, Agent + Setup.exe,
