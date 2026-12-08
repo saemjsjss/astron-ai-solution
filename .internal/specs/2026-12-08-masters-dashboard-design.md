@@ -1,6 +1,6 @@
 # ASTRON dashboard for Hangeul's Master's students: design
 
-Date: 2026-12-08 · Status: approved in brainstorming, waiting for spec review
+Date: 2026-12-08 · Status: approved and stress-tested (8 branches, results at the end)
 Repo: `saemjsjss/astron-ai-solution` (private since 2026-12-08)
 
 ## 1. Goal
@@ -70,7 +70,13 @@ needs review · Payment rejected · Moved to next intake · Withdrawn / refunded
 
 **Moving stages:** staff can move a student forward; ASTRON asks for the stage's proof. A move that skips
 a stage or lacks its proof is allowed but raises *Stage skipped, needs review* until a person fills it in.
-Documents → File ready happens by itself when all required documents are approved.
+Documents → File ready happens by itself when all required documents are approved, **but only once the
+owner has set the required document list for Master's** (unknown today); until then a person confirms
+File ready.
+
+**Stage evidence check on import:** each imported stage is kept as Hangeul has it, then checked against
+the data (e.g. Offer & tuition needs an accepted application; File ready needs no missing documents).
+A mismatch keeps the stage and adds the flag *Stage skipped, needs review*; nothing is moved silently.
 
 **Import mapping from Hangeul (Master's group):**
 
@@ -105,6 +111,11 @@ means (university acceptance or departure) before mapping.
 
 **Who sees what:** consultant: own students only; owner: everything; CEO: totals only (no names).
 
+**Security (stress test):** 2-step login for every staff account; a log of who **viewed** a student's
+details or passport, not only who changed something, visible to the owner; passport number and date of
+birth masked in lists (A1•••••90), full only on the student file; leavers switched off at once, their
+students reassigned, their history kept; the service-role key never in the dashboard or the repo.
+
 ## 5. Data model (Supabase Postgres)
 
 All tables have `id`, `created_at`, `updated_at`, `agency_id`, `branch_id`; Row Level Security on every
@@ -127,8 +138,12 @@ table; every table, rule and bucket is a migration file in git (`supabase/migrat
 
 ## 6. Import (approved)
 
-1. Read the Master's list page once in the owner's signed-in Chrome (it already holds each student's
-   detail panel). View pages only; never an action button or link.
+0. **Completeness check first:** compare 3 students' list panel with their *Full Details* page, field by
+   field. If they differ, the import reads each student's Full Details page (44 view-only reads).
+1. Read the Master's list page in the owner's signed-in Chrome (it holds each student's detail panel).
+   View pages only; never an action button or link. **Hangeul's portal is read-only for Claude, always.**
+   Fields are read **by label, never by position**; the import keeps the saved list of the ~35 expected
+   labels and stops with a clear message if a label is missing or a new one appears.
 2. Save the result to `C:\ALL AI\ASTRON\private\import\` (outside the repo). The repo's `.gitignore`
    also ignores any `import-output/` folder.
 3. Validate before loading: exactly 44 students and every total in section 2 matches; otherwise stop.
@@ -138,6 +153,18 @@ table; every table, rule and bucket is a migration file in git (`supabase/migrat
    env file on this PC.
 6. Re-runnable until switch-over: matched on `hangeul_student_id`, updates instead of duplicating. After
    switch-over ASTRON is the master copy.
+7. The validator also checks every field is filled or marked empty on purpose; after the load the owner
+   spot-checks 5 students in ASTRON against the portal.
+
+**Switch-over day (owner runs it):** practice imports are for checking only; on the day: repeat the
+3-student check, final evening import, owner checks the totals; from the next morning Master's students
+are handled only in ASTRON. Hangeul's portal is never edited by Claude; if the first week goes wrong,
+staff go back to the portal and ASTRON is re-imported once fixed. **After the build Claude does not
+operate the ASTRON dashboard; it tells the owner what to do and the owner does it.**
+
+The owner allows Claude to see the real files and values while building the import; real details still
+never go into chat replies, the repo, mockups or anything public, and the private import folder is
+deleted once the data is in Supabase.
 
 **Before any real data is loaded:** Hangeul's written OK to copy its students' data. Until then all
 building and testing uses invented students. Real names never go into screenshots, mockups, the website
@@ -148,7 +175,13 @@ or the repo.
 - `/` the public sales website (unchanged; still deploys to Vercel).
 - `dashboard/` the dashboard app (Vite, React, Tailwind, Supabase JS), reusing the website's colour
   tokens (`src/index.css`, `tailwind.config.js`).
-- `supabase/` migrations, seed with invented students, RLS tests.
+- `supabase/` migrations, seed with invented students (one folder, invented only), RLS tests. Built and
+  tested on **local Supabase in Docker** (installed on this PC); a cloud *test* project with invented
+  students; Hangeul's real project gets real data only at switch-over. Supabase CLI added as a dev tool.
+- A **pre-commit check** blocks anything that looks like real student data (Bangladeshi phone numbers,
+  passport-number patterns, emails, files from the import folder).
+- **This repo must stay private while it holds the dashboard.** To make the website public again, move
+  it to its own repo first.
 - `tools/import/` the reader, validator, mapper and loader, with tests on an invented copy of the page.
 
 ## 8. Tests that must pass
@@ -167,3 +200,36 @@ or the repo.
 - Owner: the screen changes for section 4.
 - Hangeul: written OK to copy the data; what "Admitted / Completed" means; the required document list
   for Master's; whether and when to move uploaded files.
+
+## Stress Test Results: Master's dashboard design
+
+### Resolved Decisions
+- B1 Real data and the AI (modified): the owner allows Claude to see real files and values; real details
+  still stay out of chat, repo and public pages; Hangeul's written OK still required.
+- B2 Completeness (agreed): 3-student list-vs-Full-Details comparison first; Full Details reads if they
+  differ; validator checks every field; owner spot-checks 5 students.
+- B3 Switch-over (modified): one switch-over day run by the owner; Hangeul's portal is read-only for
+  Claude forever; after the build Claude does not operate ASTRON, it tells the owner.
+- B4 Stage accuracy (agreed): keep Hangeul's stage, check it against the data, flag mismatches.
+- B5 Security (agreed): 2-step login for all staff, view log, masked passport and birth date, leavers
+  switched off at once, key never in app or repo.
+- B6 Test setup (agreed): local Supabase in Docker, cloud test project, real project only at
+  switch-over, Supabase CLI as dev tool.
+- B7 Repo safety (agreed): pre-commit data check, invented-only seed folder, repo stays private.
+- B8 Portal changes (agreed): read by label, stop on missing or new labels, saved label list, repeat the
+  3-student check on the day.
+
+### Changes Made
+- Sections 3, 4, 6 and 7 updated with the decisions above.
+- Reflexion: Documents → File ready auto-move stays off until the owner sets the Master's document list.
+
+### Deferred / Parking Lot
+- Owner's changes to the screens (section 4).
+- Hangeul: written OK; meaning of Admitted / Completed; Master's document list; moving uploaded files.
+- Data-protection terms for storing Bangladeshi students' data in Supabase's Singapore region: part of
+  Hangeul's written agreement.
+
+### Confidence Assessment
+- Overall: Medium-High. The design is sound; the main unknowns are Hangeul's answers above.
+- Areas of concern: the screen changes still to come; the portal's HTML may change before switch-over
+  (mitigated by B8).
