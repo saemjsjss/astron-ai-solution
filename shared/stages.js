@@ -48,3 +48,58 @@ export function canAutoFileReady(docs, requiredListSet) {
   const required = docs.filter((d) => d.required);
   return required.length > 0 && required.every((d) => d.status === 'approved');
 }
+
+// ---- Real-life order: one stage at a time, each stage's proof first ----
+// facts = { docs: [{type, status, required}], payments: [{status}], applications: [{status}],
+//           checklist: {stageKey: [{done}]}, visa: {vin_status, embassy_date, result}, confirmed: boolean }
+export const NEXT = Object.fromEntries(STAGES.map((s, i) => [s.key, STAGES[i + 1]?.key ?? 'completed']));
+
+const uploaded = (docs, type) => docs.some((d) => d.type === type && d.status !== 'missing');
+const allDone = (items) => items.length > 0 && items.every((i) => i.done);
+
+export function missingProof(stage, f = {}) {
+  const docs = f.docs || [], m = [];
+  switch (stage) {
+    case 'lead':
+      if (!uploaded(docs, 'passport')) m.push('passport not uploaded');
+      if (!uploaded(docs, 'payment_receipt')) m.push('payment receipt not uploaded');
+      break;
+    case 'enrolled':
+      if (!(f.payments || []).some((p) => p.status === 'verified')) m.push('payment not verified');
+      break;
+    case 'documents': {
+      const req = docs.filter((d) => d.required);
+      if (req.length === 0 && !f.confirmed) m.push('required document list not set; a person must confirm the file');
+      req.filter((d) => d.status !== 'approved').forEach((d) => m.push(`${d.type} not approved`));
+      break;
+    }
+    case 'file_ready':
+      if (!f.confirmed) m.push('a person must confirm the complete file');
+      break;
+    case 'applied':
+      if (!(f.applications || []).some((a) => a.status === 'accepted')) m.push('no accepted application');
+      break;
+    case 'offer_tuition':
+    case 'departure':
+      if (!allDone((f.checklist || {})[stage] || [])) m.push('checklist not complete');
+      break;
+    case 'vin':
+      if ((f.visa || {}).vin_status !== 'Issued') m.push('VIN not issued');
+      break;
+    case 'visa_filed':
+      if (!(f.visa || {}).embassy_date) m.push('submission date not recorded');
+      break;
+    case 'visa_decided':
+      if ((f.visa || {}).result !== 'granted') m.push('visa not granted');
+      break;
+    default:
+      m.push(`unknown stage ${stage}`);
+  }
+  return m;
+}
+
+export function canMove(from, to, facts) {
+  if (to !== NEXT[from]) return { ok: false, missing: [`only the next stage (${NEXT[from]}) is allowed; no stage is skipped`] };
+  const missing = missingProof(from, facts);
+  return { ok: missing.length === 0, missing };
+}

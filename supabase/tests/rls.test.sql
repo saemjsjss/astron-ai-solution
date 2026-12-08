@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(19);
 
 select is((select count(*)::int from pg_tables t where schemaname = 'public' and not exists (select 1 from pg_class c where c.relname = t.tablename and c.relrowsecurity)), 0, 'every public table has RLS on');
 
@@ -29,6 +29,17 @@ select is((select count(*)::int from accounts_students), 2, 'accounts sees name 
 
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a0')::text, true); -- owner OA
 select is((select count(*)::int from view_log), 1, 'owner reads the view log');
+
+-- Real-life order (K1 = consultant One)
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a1')::text, true);
+select throws_ok($$insert into students (agency_id, consultant_id, full_name, program, intake, stage) values ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-0000000000a1','Invented Four','MASTER''S DEGREE','MARCH 2027','documents')$$, '23514', null, 'a new student starts at Lead');
+insert into students (agency_id, consultant_id, full_name, program, intake) values ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-0000000000a1','Invented Five','MASTER''S DEGREE','MARCH 2027');
+select throws_ok($$select move_stage((select id from students where full_name = 'Invented Five'), 'enrolled')$$, '23514', 'cannot leave lead: passport not uploaded, payment receipt not uploaded', 'Lead needs passport and payment receipt');
+insert into documents (agency_id, student_id, doc_type, status) select agency_id, id, t, 'checking' from students, unnest(array['passport','payment_receipt']) t where full_name = 'Invented Five';
+select lives_ok($$select move_stage((select id from students where full_name = 'Invented Five'), 'enrolled')$$, 'with passport and receipt the student is Enrolled');
+select throws_ok($$select move_stage((select id from students where full_name = 'Invented Five'), 'file_ready')$$, '23514', null, 'no stage is skipped');
+select throws_ok($$select move_stage((select id from students where full_name = 'Invented Five'), 'documents')$$, '23514', 'cannot leave enrolled: payment not verified', 'Enrolled needs a verified payment');
+select is((select count(*)::int from stage_events where to_stage = 'enrolled'), 1, 'the move is recorded');
 
 select * from finish();
 rollback;

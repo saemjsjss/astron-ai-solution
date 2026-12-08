@@ -31,3 +31,23 @@ test('auto File ready only with a required list', () => {
   assert.equal(canAutoFileReady(docs, true), true);
   assert.equal(canAutoFileReady([...docs, { required: true, status: 'failed' }], true), false);
 });
+
+import { canMove, missingProof } from '../stages.js';
+test('real life: the student starts by uploading passport and payment receipt', () => {
+  assert.deepEqual(missingProof('lead', { docs: [] }), ['passport not uploaded', 'payment receipt not uploaded']);
+  const docs = [{ type: 'passport', status: 'checking' }, { type: 'payment_receipt', status: 'checking' }];
+  assert.deepEqual(canMove('lead', 'enrolled', { docs }), { ok: true, missing: [] });
+});
+test('no stage is ever skipped', () => {
+  const r = canMove('lead', 'documents', { docs: [{ type: 'passport', status: 'approved' }, { type: 'payment_receipt', status: 'approved' }] });
+  assert.equal(r.ok, false);
+  assert.match(r.missing[0], /no stage is skipped/);
+  assert.equal(canMove('departure', 'completed', { checklist: { departure: [{ done: true }] } }).ok, true);
+});
+test('each stage needs its proof', () => {
+  assert.equal(canMove('enrolled', 'documents', { payments: [{ status: 'pending' }] }).ok, false);
+  assert.equal(canMove('enrolled', 'documents', { payments: [{ status: 'verified' }] }).ok, true);
+  assert.equal(canMove('applied', 'offer_tuition', { applications: [{ status: 'applied' }] }).ok, false);
+  assert.equal(canMove('vin', 'visa_filed', { visa: { vin_status: 'Issued' } }).ok, true);
+  assert.equal(canMove('visa_decided', 'departure', { visa: { result: 'refused' } }).ok, false);
+});
