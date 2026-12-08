@@ -11,7 +11,7 @@ export function parseEnglish(raw) {
 const num = (v) => (v && !isNaN(Number(v)) ? Number(v) : null);
 
 export function transform(run) {
-  const out = { students: [], applications: [], flags: [], review: [] };
+  const out = { students: [], applications: [], flags: [], payments: [], review: [] };
   run.students.forEach((x, i) => {
     const d = x.detail;
     const id = (x.list.student.match(/\bHG[-\w]+\b/) || [d['Student ID']])[0];
@@ -35,6 +35,9 @@ export function transform(run) {
       consultant_name: d['Consultant'] || null, chosen_university_name: x.list.university.split(/ (Applied|Accepted):/)[0].trim(),
       stage: mapped.stage
     });
+    const payStatus = (x.list.payment.split(' ')[0] || '').toLowerCase();
+    if (['verified', 'pending', 'rejected'].includes(payStatus)) out.payments.push({ hangeulId: id, status: payStatus, listOrder: i + 1 });
+    else out.review.push(`${id}: payment "${x.list.payment}" not understood`);
     x.applications.forEach((a) => out.applications.push({ hangeulId: id, university: a.university, status: a.status }));
     const flags = new Set([...mapped.flags, ...evidenceFlags({ stage: mapped.stage, applications: x.applications, docsSummary: { missingAll: docsKind(x.list.docs) === 'allMissing', rejected: 0 } })]);
     if (docsKind(x.list.docs) === 'rejected' && mapped.stage === 'documents') flags.add('waiting_on_student');

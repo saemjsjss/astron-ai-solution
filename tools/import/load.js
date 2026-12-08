@@ -1,4 +1,27 @@
-export async function load(c, agencyId, out) {
+// verifiers: "NAME:10,NAME2" = NAME verified the first 10 payments in the portal's list order, NAME2 the rest.
+export function parseVerifiers(spec) {
+  const parts = String(spec || '').split(',').map((x) => x.trim()).filter(Boolean);
+  return parts.map((p, i) => { const [name, n] = p.split(':'); return { name: name.trim(), upTo: n ? Number(n) : (i === parts.length - 1 ? Infinity : NaN) }; });
+}
+
+export function verifierFor(order, verifiers) {
+  let start = 0;
+  for (const v of verifiers) { const end = v.upTo === Infinity ? Infinity : start + v.upTo; if (order > start && order <= end) return v.name; start = end; }
+  return null;
+}
+
+async function ensureStaff(c, agencyId, names) {
+  const ids = {};
+  for (const name of names) {
+    const { data: found } = await c.from('staff').select('id').eq('agency_id', agencyId).eq('full_name', name).maybeSingle();
+    if (found) { ids[name] = found.id; continue; }
+    const { data, error } = await c.from('staff').insert({ agency_id: agencyId, full_name: name, role: 'accounts' }).select('id').single();
+    if (error) throw error; ids[name] = data.id;
+  }
+  return ids;
+}
+
+export async function load(c, agencyId, out, { verifiers = [] } = {}) {
   const uniNames = [...new Set([...out.students.map((s) => s.chosen_university_name), ...out.applications.map((a) => a.university)].filter(Boolean))];
   const { data: unis, error: ue } = await c.from('universities').upsert(uniNames.map((name) => ({ agency_id: agencyId, name })), { onConflict: 'agency_id,name' }).select();
   if (ue) throw ue;
@@ -14,5 +37,12 @@ export async function load(c, agencyId, out) {
   await c.from('flags').delete().in('student_id', ids).is('closed_at', null).eq('note', 'import');
   const flags = out.flags.map((f) => ({ agency_id: agencyId, student_id: sid[f.hangeulId], kind: f.kind, note: 'import' }));
   if (flags.length) { const { error } = await c.from('flags').insert(flags); if (error) throw error; }
-  return { students: studs.length, applications: apps.length, flags: flags.length };
+  const staffIds = await ensureStaff(c, agencyId, verifiers.map((v) => v.name));
+  await c.from('payments').delete().in('student_id', ids).eq('kind', 'import');
+  const pays = (out.payments || []).map((p) => {
+    const who = p.status === 'verified' ? verifierFor(p.listOrder, verifiers) : null;
+    return { agency_id: agencyId, student_id: sid[p.hangeulId], kind: 'import', status: p.status, verified_by: who, verified_by_staff: who ? staffIds[who] : null };
+  });
+  if (pays.length) { const { error } = await c.from('payments').insert(pays); if (error) throw error; }
+  return { students: studs.length, applications: apps.length, flags: flags.length, payments: pays.length };
 }

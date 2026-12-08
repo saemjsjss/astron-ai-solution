@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { validate, MASTERS_EXPECTED } from './validate.js';
 import { transform } from './transform.js';
-import { load } from './load.js';
+import { load, parseVerifiers } from './load.js';
 process.loadEnvFile(new URL('./.env.local', import.meta.url));
 const [file, , target = 'local'] = process.argv.slice(2);
 if (target === 'live' && process.env.ASTRON_LIVE_CONFIRM !== 'yes') { console.error('Live import needs ASTRON_LIVE_CONFIRM=yes, set by the owner.'); process.exit(2); }
@@ -25,6 +25,6 @@ if (target === 'live') {
     if (!ok) process.exit(4);
   }
 }
-const counts = await load(c, agencyId, out);
+const counts = await load(c, agencyId, out, { verifiers: parseVerifiers(process.env.PAYMENT_VERIFIERS) });
 await c.from('import_runs').insert({ agency_id: agencyId, source: run.page, counts, checks_passed: true });
 console.log('loaded', counts);
