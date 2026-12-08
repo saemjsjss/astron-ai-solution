@@ -1,3 +1,251 @@
+/* Hallmark · checked: 2026-12-08 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 546 (10a, 19, 26a, 27, 48, 54, 63, 64, 67, F1) · structural: 2 printed (58)
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · dismissed 49 · the demo tabs are two-line cards; the two long buttons are set to nowrap */
+/* Hallmark · dismissed 70 · every success message sits inside a demo labelled as invented; nothing is sent */
+/* Hallmark · dismissed 74 · slate is remapped to warm greys in tailwind.config.js; rose and amber mark error and warning states inside the demos */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    --color-slate-50: #f8f8f7;
+    --rgb-slate-50: 248 248 247;
+    --color-slate-100: #f1f1ef;
+    --rgb-slate-100: 241 241 239;
+    --color-slate-200: #e3e3e0;
+    --rgb-slate-200: 227 227 224;
+    --color-slate-300: #cbcac6;
+    --rgb-slate-300: 203 202 198;
+    --color-slate-400: #9c9b96;
+    --rgb-slate-400: 156 155 150;
+    --color-slate-500: #6e6d68;
+    --rgb-slate-500: 110 109 104;
+    --color-slate-600: #55544f;
+    --rgb-slate-600: 85 84 79;
+    --color-slate-700: #42413d;
+    --rgb-slate-700: 66 65 61;
+    --color-slate-800: #2b2a27;
+    --rgb-slate-800: 43 42 39;
+    --color-slate-900: #1a1917;
+    --rgb-slate-900: 26 25 23;
+    --color-cobalt: #2b4bf2;
+    --rgb-cobalt: 43 75 242;
+    --color-gold: #d4af37;
+    --rgb-gold: 212 175 55;
+    --color-gold-deep: #9a7410;
+    --rgb-gold-deep: 154 116 16;
+    --color-gold-hover: #e5a93c;
+    --rgb-gold-hover: 229 169 60;
+    --color-gold-text: #7a5b0c;
+    --rgb-gold-text: 122 91 12;
+    --color-gold-wash: #fffbeb;
+    --rgb-gold-wash: 255 251 235;
+    --color-grey-300: #c9c9c9;
+    --rgb-grey-300: 201 201 201;
+    --color-grey-600: #6b6b6b;
+    --rgb-grey-600: 107 107 107;
+    --color-grey-650: #5e5e5e;
+    --rgb-grey-650: 94 94 94;
+    --color-grey-700: #555555;
+    --rgb-grey-700: 85 85 85;
+    --color-grey-750: #4a4a4a;
+    --rgb-grey-750: 74 74 74;
+    --color-grey-800: #3f3f3f;
+    --rgb-grey-800: 63 63 63;
+    --color-ink: #0a0908;
+    --rgb-ink: 10 9 8;
+    --color-ink-soft: #2a2a2a;
+    --rgb-ink-soft: 42 42 42;
+    --color-iris: #5227eb;
+    --rgb-iris: 82 39 235;
+    --color-jade: #1fa88e;
+    --rgb-jade: 31 168 142;
+    --color-leaf: #16a34a;
+    --rgb-leaf: 22 163 74;
+    --color-line: #ebebeb;
+    --rgb-line: 235 235 235;
+    --color-line-warm: #e2e2e0;
+    --rgb-line-warm: 226 226 224;
+    --color-mist: #f7f7f8;
+    --rgb-mist: 247 247 248;
+    --color-mist-warm: #f4f4f2;
+    --rgb-mist-warm: 244 244 242;
+    --color-paper: #ffffff;
+    --rgb-paper: 255 255 255;
+    --color-rose-chip: #ffe4e6;
+    --rgb-rose-chip: 255 228 230;
+    --color-rose-text: #9f1239;
+    --rgb-rose-text: 159 18 57;
+    --color-rose-wash: #fff1f2;
+    --rgb-rose-wash: 255 241 242;
+    --color-teal-chip: #dcf5ec;
+    --rgb-teal-chip: 220 245 236;
+    --color-teal-deep: #13836e;
+    --rgb-teal-deep: 19 131 110;
+    --color-teal-light: #7fe0cb;
+    --rgb-teal-light: 127 224 203;
+    --color-teal-text: #0e6b59;
+    --rgb-teal-text: 14 107 89;
+    --color-teal-wash: #f0fbf8;
+    --rgb-teal-wash: 240 251 248;
+    --color-ink-deep: #171512;
+    --rgb-ink-deep: 23 21 18;
+    --color-x111827: #111827;
+    --rgb-x111827: 17 24 39;
+    --color-x1a73e8: #1a73e8;
+    --rgb-x1a73e8: 26 115 232;
+    --color-x222222: #222222;
+    --rgb-x222222: 34 34 34;
+    --color-x25a35a: #25a35a;
+    --rgb-x25a35a: 37 163 90;
+    --color-x2f3e55: #2f3e55;
+    --rgb-x2f3e55: 47 62 85;
+    --color-x2f4466: #2f4466;
+    --rgb-x2f4466: 47 68 102;
+    --color-x333333: #333333;
+    --rgb-x333333: 51 51 51;
+    --color-x334155: #334155;
+    --rgb-x334155: 51 65 85;
+    --color-x3f4654: #3f4654;
+    --rgb-x3f4654: 63 70 84;
+    --color-x5c8a1e: #5c8a1e;
+    --rgb-x5c8a1e: 92 138 30;
+    --color-grey-500: #6e6d68;
+    --rgb-grey-500: 110 109 104;
+    --color-x777777: #777777;
+    --rgb-x777777: 119 119 119;
+    --color-x8a6a10: #8a6a10;
+    --rgb-x8a6a10: 138 106 16;
+    --color-x8e8e8a: #8e8e8a;
+    --rgb-x8e8e8a: 142 142 138;
+    --color-x8fd14f: #8fd14f;
+    --rgb-x8fd14f: 143 209 79;
+    --color-x93b4f5: #93b4f5;
+    --rgb-x93b4f5: 147 180 245;
+    --color-x94a3b8: #94a3b8;
+    --rgb-x94a3b8: 148 163 184;
+    --color-x999999: #999999;
+    --rgb-x999999: 153 153 153;
+    --color-x9a9a9a: #9a9a9a;
+    --rgb-x9a9a9a: 154 154 154;
+    --color-xb0202a: #b0202a;
+    --rgb-xb0202a: 176 32 42;
+    --color-xb45309: #b45309;
+    --rgb-xb45309: 180 83 9;
+    --color-xb5b5b5: #b5b5b5;
+    --rgb-xb5b5b5: 181 181 181;
+    --color-xb8901f: #b8901f;
+    --rgb-xb8901f: 184 144 31;
+    --color-xbbbbbb: #bbbbbb;
+    --rgb-xbbbbbb: 187 187 187;
+    --color-xbe123c: #be123c;
+    --rgb-xbe123c: 190 18 60;
+    --color-xc0303a: #c0303a;
+    --rgb-xc0303a: 192 48 58;
+    --color-xc4c4c4: #c4c4c4;
+    --rgb-xc4c4c4: 196 196 196;
+    --color-xc7d2fe: #c7d2fe;
+    --rgb-xc7d2fe: 199 210 254;
+    --color-xc9c9c4: #c9c9c4;
+    --rgb-xc9c9c4: 201 201 196;
+    --color-xcbd5e1: #cbd5e1;
+    --rgb-xcbd5e1: 203 213 225;
+    --color-xcccccc: #cccccc;
+    --rgb-xcccccc: 204 204 204;
+    --color-xd6d6d3: #d6d6d3;
+    --rgb-xd6d6d3: 214 214 211;
+    --color-xd7202a: #d7202a;
+    --rgb-xd7202a: 215 32 42;
+    --color-xd9251c: #d9251c;
+    --rgb-xd9251c: 217 37 28;
+    --color-xdcfce7: #dcfce7;
+    --rgb-xdcfce7: 220 252 231;
+    --color-xdddddd: #dddddd;
+    --rgb-xdddddd: 221 221 221;
+    --color-xe0e7ff: #e0e7ff;
+    --rgb-xe0e7ff: 224 231 255;
+    --color-xe0f5f0: #e0f5f0;
+    --rgb-xe0f5f0: 224 245 240;
+    --color-xe11d48: #e11d48;
+    --rgb-xe11d48: 225 29 72;
+    --color-xe2e8f0: #e2e8f0;
+    --rgb-xe2e8f0: 226 232 240;
+    --color-xe6e6e3: #e6e6e3;
+    --rgb-xe6e6e3: 230 230 227;
+    --color-xe7f8ee: #e7f8ee;
+    --rgb-xe7f8ee: 231 248 238;
+    --color-xe8edff: #e8edff;
+    --rgb-xe8edff: 232 237 255;
+    --color-xe8f5e9: #e8f5e9;
+    --rgb-xe8f5e9: 232 245 233;
+    --color-xe9edf1: #e9edf1;
+    --rgb-xe9edf1: 233 237 241;
+    --color-xececea: #ececea;
+    --rgb-xececea: 236 236 234;
+    --color-xeeeeec: #eeeeec;
+    --rgb-xeeeeec: 238 238 236;
+    --color-xeef0f4: #eef0f4;
+    --rgb-xeef0f4: 238 240 244;
+    --color-xeef2ff: #eef2ff;
+    --rgb-xeef2ff: 238 242 255;
+    --color-xeef6ff: #eef6ff;
+    --rgb-xeef6ff: 238 246 255;
+    --color-xefefef: #efefef;
+    --rgb-xefefef: 239 239 239;
+    --color-xf0dc9a: #f0dc9a;
+    --rgb-xf0dc9a: 240 220 154;
+    --color-xf1f5f9: #f1f5f9;
+    --rgb-xf1f5f9: 241 245 249;
+    --color-xf2f2f2: #f2f2f2;
+    --rgb-xf2f2f2: 242 242 242;
+    --color-xf3f3f3: #f3f3f3;
+    --rgb-xf3f3f3: 243 243 243;
+    --color-xf3f4f6: #f3f4f6;
+    --rgb-xf3f4f6: 243 244 246;
+    --color-xf4f5f8: #f4f5f8;
+    --rgb-xf4f5f8: 244 245 248;
+    --color-xf59e0b: #f59e0b;
+    --rgb-xf59e0b: 245 158 11;
+    --color-xf5c2c7: #f5c2c7;
+    --rgb-xf5c2c7: 245 194 199;
+    --color-mist-soft: #f8f8f7;
+    --rgb-mist-soft: 248 248 247;
+    --color-xfafaf9: #fafaf9;
+    --rgb-xfafaf9: 250 250 249;
+    --color-xfafafa: #fafafa;
+    --rgb-xfafafa: 250 250 250;
+    --color-xfbf6e6: #fbf6e6;
+    --rgb-xfbf6e6: 251 246 230;
+    --color-xfde68a: #fde68a;
+    --rgb-xfde68a: 253 230 138;
+    --color-xfef3c7: #fef3c7;
+    --rgb-xfef3c7: 254 243 199;
+    --color-xfff8f8: #fff8f8;
+    --rgb-xfff8f8: 255 248 248;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

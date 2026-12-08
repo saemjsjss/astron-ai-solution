@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AlertTriangle, CalendarDays, Check, ChevronLeft, ChevronRight, Download, Plus, Trash2 } from 'lucide-react';
 import { addDays, bucketOf, buildIcs, fromIso, isIso, mergePlan, monthGrid, planStudent, toIso } from './calendarRules.js';
 
-const phaseColor = (step) => (step <= 2 ? '#5227EB' : step <= 10 ? '#B8901F' : '#13836E');
+const phaseColor = (step) => (step <= 2 ? 'var(--color-iris)' : step <= 10 ? 'var(--color-xb8901f)' : 'var(--color-teal-deep)');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const nice = (iso) => {
   const d = fromIso(iso);
@@ -78,23 +78,20 @@ export const AgencyCalendarSection = ({ steps, onOpenStep }) => {
     .filter((e) => ['overdue', 'today', 'week'].includes(e.bucket))
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const input = 'h-10 px-3 rounded-xl bg-white ring-1 ring-black/10 text-sm text-[#0A0908] w-full min-w-0';
+  const input = 'h-10 px-3 rounded-xl bg-white ring-1 ring-black/10 text-sm text-ink w-full min-w-0';
 
   return (
-    <section id="calendar" className="py-20 lg:py-28 bg-[#F7F7F8] border-b border-[#EBEBEB] scroll-mt-16">
+    <section id="calendar" className="py-20 lg:py-28 bg-mist border-b border-line scroll-mt-16">
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0A0908] text-[#D4AF37] text-xs font-bold uppercase tracking-wider mb-3">
-            <CalendarDays className="w-3.5 h-3.5" /> Agency calendar
-          </div>
-          <h2 className="ax-display text-[34px] sm:text-[50px] leading-[1.04] font-semibold">One missed date can cost an intake. See them all.</h2>
-          <p className="mt-3 text-[16.5px] text-[#6B6B6B]">
+          <h2 className="ax-display text-[34px] sm:text-[50px] leading-[1.04] font-semibold">The agency calendar: one missed date can cost an intake.</h2>
+          <p className="mt-3 text-[16.5px] text-grey-600">
             Enter one travel date and the pipeline steps get their dates. You can try it here; students are invented and nothing
             is saved.
           </p>
         </div>
 
-        <form onSubmit={addPlan} className="mt-8 rounded-[22px] bg-[#0A0908] text-white p-4 sm:p-5 grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+        <form onSubmit={addPlan} className="mt-8 rounded-[22px] bg-ink text-white p-4 sm:p-5 grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
           <label className="text-xs font-bold text-slate-300">
             Student name
             <input value={plan.student} onChange={(e) => setPlan({ ...plan, student: e.target.value })} placeholder="Sample student" className={`${input} mt-1`} />
@@ -103,7 +100,7 @@ export const AgencyCalendarSection = ({ steps, onOpenStep }) => {
             Travel date
             <input type="date" value={plan.travel} onChange={(e) => setPlan({ ...plan, travel: e.target.value })} className={`${input} mt-1`} />
           </label>
-          <button type="submit" className="h-10 px-5 rounded-xl bg-[#D4AF37] text-[#0A0908] text-sm font-bold">
+          <button type="submit" className="h-10 px-5 rounded-xl bg-gold text-ink text-sm font-bold">
             Plan all steps
           </button>
           <p className="sm:col-span-3 text-xs text-slate-300" role="status">
@@ -112,7 +109,7 @@ export const AgencyCalendarSection = ({ steps, onOpenStep }) => {
         </form>
 
         <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
-          <div className="rounded-[26px] bg-white ring-1 ring-[#EBEBEB] p-3 sm:p-5 min-w-0">
+          <div className="rounded-[26px] bg-white ring-1 ring-line p-3 sm:p-5 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <h3 className="text-lg sm:text-xl font-bold mr-auto">
                 {MONTHS[view.m]} {view.y}
@@ -127,7 +124,7 @@ export const AgencyCalendarSection = ({ steps, onOpenStep }) => {
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#6B6B6B]">
+            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-grey-600">
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
                 <div key={d} className="py-1">
                   {d}
@@ -146,15 +143,15 @@ export const AgencyCalendarSection = ({ steps, onOpenStep }) => {
                     aria-pressed={iso === picked}
                     aria-label={`${nice(iso)}, ${list.length} item${list.length === 1 ? '' : 's'}`}
                     className={`min-w-0 min-h-[52px] sm:min-h-[92px] rounded-xl p-1 sm:p-1.5 text-left flex flex-col gap-1 ring-1 transition ${
-                      iso === picked ? 'ring-2 ring-[#0A0908]' : 'ring-[#EBEBEB] hover:ring-black/30'
-                    } ${inMonth ? 'bg-white' : 'bg-[#F7F7F8] text-[#9a9a9a]'}`}
+                      iso === picked ? 'ring-2 ring-ink' : 'ring-line hover:ring-black/30'
+                    } ${inMonth ? 'bg-white' : 'bg-mist text-x9a9a9a'}`}
                   >
-                    <span className={`text-xs font-bold w-6 h-6 grid place-items-center rounded-full ${iso === today ? 'bg-[#D4AF37] text-[#0A0908]' : ''}`}>
+                    <span className={`text-xs font-bold w-6 h-6 grid place-items-center rounded-full ${iso === today ? 'bg-gold text-ink' : ''}`}>
                       {fromIso(iso).getDate()}
                     </span>
                     <span className="flex sm:hidden flex-wrap gap-0.5">
                       {list.slice(0, 4).map((e) => (
-                        <span key={e.id} className="w-1.5 h-1.5 rounded-full" style={{ background: e.done ? '#c4c4c4' : phaseColor(e.step) }} />
+                        <span key={e.id} className="w-1.5 h-1.5 rounded-full" style={{ background: e.done ? 'var(--color-xc4c4c4)' : phaseColor(e.step) }} />
                       ))}
                     </span>
                     <span className="hidden sm:flex flex-col gap-0.5 min-w-0">
@@ -162,19 +159,19 @@ export const AgencyCalendarSection = ({ steps, onOpenStep }) => {
                         <span
                           key={e.id}
                           className={`truncate rounded px-1 text-[10.5px] font-semibold text-white ${e.done ? 'line-through' : ''}`}
-                          style={{ background: e.done ? '#9a9a9a' : phaseColor(e.step) }}
+                          style={{ background: e.done ? 'var(--color-x9a9a9a)' : phaseColor(e.step) }}
                         >
                           {e.title}
                         </span>
                       ))}
-                      {list.length > 2 && <span className="text-[10.5px] font-bold text-[#6B6B6B]">+{list.length - 2} more</span>}
+                      {list.length > 2 && <span className="text-[10.5px] font-bold text-grey-600">+{list.length - 2} more</span>}
                     </span>
                   </button>
                 );
               })}
             </div>
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] font-semibold text-[#555]">
-              {[[1, 'Steps 1–2'], [3, 'Steps 3–10'], [11, 'Steps 11–13']].map(([s, l]) => (
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] font-semibold text-grey-700">
+              {[[1, 'Steps 1 to 2'], [3, 'Steps 3 to 10'], [11, 'Steps 11 to 13']].map(([s, l]) => (
                 <span key={l} className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ background: phaseColor(s) }} /> {l}
                 </span>
@@ -183,33 +180,33 @@ export const AgencyCalendarSection = ({ steps, onOpenStep }) => {
           </div>
 
           <div className="space-y-4 min-w-0">
-            <div className="rounded-[26px] bg-white ring-1 ring-[#EBEBEB] p-5">
+            <div className="rounded-[26px] bg-white ring-1 ring-line p-5">
               <h3 className="text-base font-bold">{picked === today ? 'Today' : nice(picked)}</h3>
               <div className="mt-3 space-y-2">
                 {on(picked).map((e) => (
-                  <div key={e.id} data-event={e.id} className="rounded-xl bg-[#F7F7F8] p-2.5 flex items-start gap-2">
+                  <div key={e.id} data-event={e.id} className="rounded-xl bg-mist p-2.5 flex items-start gap-2">
                     <button
                       onClick={() => change(e.id, { done: !e.done })}
                       aria-label={`Done: ${e.title}`}
                       aria-pressed={e.done}
-                      className={`w-6 h-6 mt-0.5 shrink-0 rounded-md grid place-items-center ${e.done ? 'bg-[#1FA88E] text-white' : 'ring-1 ring-black/25'}`}
+                      className={`w-6 h-6 mt-0.5 shrink-0 rounded-md grid place-items-center ${e.done ? 'bg-jade text-white' : 'ring-1 ring-black/25'}`}
                     >
                       {e.done && <Check className="w-4 h-4" />}
                     </button>
                     <div className="flex-1 min-w-0">
-                      <div className={`text-sm font-bold break-words ${e.done ? 'line-through text-[#6B6B6B]' : ''}`}>{e.title}</div>
-                      <button onClick={() => onOpenStep(e.step)} className="text-xs text-[#555] text-left hover:underline break-words">
+                      <div className={`text-sm font-bold break-words ${e.done ? 'line-through text-grey-600' : ''}`}>{e.title}</div>
+                      <button onClick={() => onOpenStep(e.step)} className="text-xs text-grey-700 text-left hover:underline break-words">
                         {e.student ? `${e.student} • ` : ''}step {e.step}
                       </button>
                     </div>
-                    <button onClick={() => setEvents((p) => p.filter((x) => x.id !== e.id))} aria-label={`Delete: ${e.title}`} className="w-7 h-7 grid place-items-center text-[#6B6B6B]">
+                    <button onClick={() => setEvents((p) => p.filter((x) => x.id !== e.id))} aria-label={`Delete: ${e.title}`} className="w-7 h-7 grid place-items-center text-grey-600">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 ))}
-                {on(picked).length === 0 && <p className="text-sm text-[#6B6B6B]">Nothing on this day.</p>}
+                {on(picked).length === 0 && <p className="text-sm text-grey-600">Nothing on this day.</p>}
               </div>
-              <form onSubmit={addEvent} className="mt-4 pt-4 border-t border-[#EBEBEB] space-y-2">
+              <form onSubmit={addEvent} className="mt-4 pt-4 border-t border-line space-y-2">
                 <input aria-label="What" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Add: DHL pickup, embassy visit…" className={input} />
                 <input aria-label="Student" value={form.student} onChange={(e) => setForm({ ...form, student: e.target.value })} placeholder="Student (optional)" className={input} />
                 <select aria-label="Pipeline step" value={form.step} onChange={(e) => setForm({ ...form, step: e.target.value })} className={input}>
@@ -219,18 +216,18 @@ export const AgencyCalendarSection = ({ steps, onOpenStep }) => {
                     </option>
                   ))}
                 </select>
-                <button type="submit" className="w-full h-10 rounded-xl bg-[#0A0908] text-white text-sm font-bold inline-flex items-center justify-center gap-1.5">
+                <button type="submit" className="w-full h-10 rounded-xl bg-ink text-white text-sm font-bold inline-flex items-center justify-center gap-1.5">
                   <Plus className="w-4 h-4" /> Add to this day
                 </button>
               </form>
             </div>
 
-            <div className="rounded-[26px] bg-white ring-1 ring-[#EBEBEB] p-5">
+            <div className="rounded-[26px] bg-white ring-1 ring-line p-5">
               <h3 className="text-base font-bold">Late, today and next 7 days</h3>
               <div className="mt-3 space-y-1.5 max-h-64 overflow-y-auto" data-urgent>
                 {urgent.map((e) => (
-                  <button key={e.id} onClick={() => pick(e.date)} className="w-full text-left rounded-xl bg-[#F7F7F8] hover:bg-[#EFEFEF] px-3 py-2 text-[13px]">
-                    <span className={`flex items-center gap-1.5 text-xs font-bold ${e.bucket === 'overdue' ? 'text-rose-700' : e.bucket === 'today' ? 'text-[#8a6a10]' : 'text-[#6B6B6B]'}`}>
+                  <button key={e.id} onClick={() => pick(e.date)} className="w-full text-left rounded-xl bg-mist hover:bg-xefefef px-3 py-2 text-[13px]">
+                    <span className={`flex items-center gap-1.5 text-xs font-bold ${e.bucket === 'overdue' ? 'text-rose-700' : e.bucket === 'today' ? 'text-x8a6a10' : 'text-grey-600'}`}>
                       {e.bucket === 'overdue' && <AlertTriangle className="w-3.5 h-3.5" />}
                       {e.bucket === 'overdue' ? `Late: ${nice(e.date)}` : e.bucket === 'today' ? 'Today' : nice(e.date)}
                     </span>
@@ -240,9 +237,9 @@ export const AgencyCalendarSection = ({ steps, onOpenStep }) => {
                     </span>
                   </button>
                 ))}
-                {urgent.length === 0 && <p className="text-sm text-[#6B6B6B]">Nothing urgent.</p>}
+                {urgent.length === 0 && <p className="text-sm text-grey-600">Nothing urgent.</p>}
               </div>
-              <button onClick={download} disabled={!events.some((e) => !e.done)} className="mt-4 w-full h-10 rounded-xl ring-1 ring-black/15 text-sm font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50">
+              <button onClick={download} disabled={!events.some((e) => !e.done)} className="mt-4 w-full h-10 rounded-xl ring-1 ring-black/15 text-sm font-bold whitespace-nowrap inline-flex items-center justify-center gap-1.5 disabled:opacity-50">
                 <Download className="w-4 h-4" /> Download for Google Calendar
               </button>
             </div>

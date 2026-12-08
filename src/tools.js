@@ -5,7 +5,7 @@ export const TOOL_GROUPS = [
   {
     title: 'Pipeline & students',
     icon: 'layers',
-    tint: '#5227EB',
+    tint: 'var(--color-iris)',
     tools: [
       {
         id: 'pipeline', name: '13-Step Agency Pipeline', note: 'Every file, from first inquiry to final fee', steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], goto: 'top',
@@ -54,7 +54,7 @@ export const TOOL_GROUPS = [
   {
     title: 'Visa bots & paperwork',
     icon: 'bot',
-    tint: '#D9251C',
+    tint: 'var(--color-xd9251c)',
     tools: [
       {
         id: 'visaform', name: 'Korean Visa Form Bot', note: 'Types the form from Excel; staff submit', steps: [11], goto: 'videos',
@@ -91,7 +91,7 @@ export const TOOL_GROUPS = [
   {
     title: 'Messages & calls',
     icon: 'headphones',
-    tint: '#25A35A',
+    tint: 'var(--color-x25a35a)',
     tools: [
       {
         id: 'inbox', name: 'Shared Inbox', note: 'WhatsApp, Facebook and Instagram in one place', steps: [1, 3, 4],
@@ -140,7 +140,7 @@ export const TOOL_GROUPS = [
   {
     title: 'Money & daily work',
     icon: 'card',
-    tint: '#9A7410',
+    tint: 'var(--color-gold-deep)',
     tools: [
       {
         id: 'bkash', name: 'bKash & SSLCommerz Links', note: 'Send a payment link for your fee', steps: [13],
@@ -171,7 +171,7 @@ export const TOOL_GROUPS = [
   {
     title: 'Owner control',
     icon: 'bars',
-    tint: '#1FA88E',
+    tint: 'var(--color-jade)',
     tools: [
       {
         id: 'kpi', name: 'Owner & Counselor KPIs', note: 'See each person’s work', steps: [1, 2, 10, 13],

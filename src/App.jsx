@@ -84,18 +84,18 @@ const buildLeadLink = (form, plan) => {
 // BRAND DESIGN TOKENS & GEOMETRIC ASTRON SVG WORDMARK
 // ============================================================================
 const TOKENS = {
-  ink: '#0A0908',
-  surface: '#FFFFFF',
-  muted: '#F7F7F8',
-  line: '#EBEBEB',
-  gold: '#D4AF37',
-  goldHover: '#E5A93C',
-  emerald: '#1FA88E',
-  indigo: '#5227EB'
+  ink: 'var(--color-ink)',
+  surface: 'var(--color-paper)',
+  muted: 'var(--color-mist)',
+  line: 'var(--color-line)',
+  gold: 'var(--color-gold)',
+  goldHover: 'var(--color-gold-hover)',
+  emerald: 'var(--color-jade)',
+  indigo: 'var(--color-iris)'
 };
 
 const AstronLogo = ({ darkText = true, size = 'md' }) => {
-  const textColor = darkText ? TOKENS.ink : '#F8FAFC';
+  const textColor = darkText ? TOKENS.ink : 'var(--color-mist-soft)';
   const height = size === 'sm' ? 22 : size === 'lg' ? 36 : 26;
   return (
     <div className="inline-flex items-center select-none">
@@ -138,7 +138,7 @@ const AstronLogo = ({ darkText = true, size = 'md' }) => {
 const useTailwindRuntime = () => {
   useEffect(() => {
     const probe = document.createElement('div');
-    probe.className = 'bg-[#0A0908]';
+    probe.className = 'bg-ink';
     probe.style.display = 'none';
     document.body.appendChild(probe);
     const loaded = getComputedStyle(probe).backgroundColor === 'rgb(10, 9, 8)';
@@ -156,8 +156,8 @@ const MotionStyles = () => (
     @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap');
     html { scroll-behavior: smooth; }
     .ax-root {
-      background: #FFFFFF;
-      color: #0A0908;
+      background: var(--color-paper);
+      color: var(--color-ink);
       font-family: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
       font-feature-settings: 'ss01', 'cv11';
     }
@@ -171,7 +171,7 @@ const MotionStyles = () => (
       font-weight: 600;
     }
     .ax-num { font-variant-numeric: tabular-nums; }
-    .ax-root :focus-visible { outline: 2px solid #D4AF37; outline-offset: 2px; border-radius: 10px; }
+    .ax-root :focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; border-radius: 10px; transition: none; }
 
     /* Word-by-word masked reveal */
     .ax-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
@@ -229,12 +229,12 @@ const MotionStyles = () => (
       position: relative;
       width: 100%;
       aspect-ratio: 16/9;
-      background: #ffffff;
+      background: var(--color-paper);
       border-radius: 20px;
       overflow: hidden;
-      color: #222;
+      color: var(--color-x222222);
       box-shadow: 0 24px 60px -24px rgba(10, 9, 8, 0.25);
-      border: 1px solid #EBEBEB;
+      border: 1px solid var(--color-line);
     }
     .kv-sc {
       position: absolute;
@@ -268,19 +268,19 @@ const MotionStyles = () => (
       transition: transform .85s cubic-bezier(.22, .68, 0, 1);
       font-size: 11.5px;
     }
-    .kv-tt { color: #d7202a; font-size: 24px; font-weight: bold; margin-bottom: 12px; }
-    .kv-h { font-size: 15px; font-weight: bold; border-left: 4px solid #333; padding-left: 9px; margin: 16px 0 8px; }
-    .kv-sh { background: #e9edf1; padding: 9px 14px; font-weight: bold; font-size: 13px; margin-top: 20px; border-top: 2px solid #bbb; }
-    .kv-r { display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid #ccc; }
-    .kv-r.f { border-top: 1px solid #ccc; }
-    .kv-r > span { background: #f3f3f3; padding: 8px; font-weight: bold; display: flex; align-items: center; }
+    .kv-tt { color: var(--color-xd7202a); font-size: 24px; font-weight: bold; margin-bottom: 12px; }
+    .kv-h { font-size: 15px; font-weight: bold; border-left: 4px solid var(--color-x333333); padding-left: 9px; margin: 16px 0 8px; }
+    .kv-sh { background: var(--color-xe9edf1); padding: 9px 14px; font-weight: bold; font-size: 13px; margin-top: 20px; border-top: 2px solid var(--color-xbbbbbb); }
+    .kv-r { display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid var(--color-xcccccc); }
+    .kv-r.f { border-top: 1px solid var(--color-xcccccc); }
+    .kv-r > span { background: var(--color-xf3f3f3); padding: 8px; font-weight: bold; display: flex; align-items: center; }
     .kv-r > div { padding: 5px 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .kv-r2 { display: grid; grid-template-columns: 150px 1fr 150px 1fr; border-bottom: 1px solid #ccc; }
-    .kv-r2 > span { background: #f3f3f3; padding: 8px; font-weight: bold; display: flex; align-items: center; }
+    .kv-r2 { display: grid; grid-template-columns: 150px 1fr 150px 1fr; border-bottom: 1px solid var(--color-xcccccc); }
+    .kv-r2 > span { background: var(--color-xf3f3f3); padding: 8px; font-weight: bold; display: flex; align-items: center; }
     .kv-r2 > div { padding: 5px 10px; display: flex; align-items: center; }
     .kv-in {
-      border: 1px solid #bbb;
-      background: #fff;
+      border: 1px solid var(--color-xbbbbbb);
+      background: var(--color-paper);
       height: 22px;
       min-width: 145px;
       padding: 0 6px;
@@ -288,26 +288,26 @@ const MotionStyles = () => (
       align-items: center;
       transition: background .25s, border-color .25s;
     }
-    .kv-in.dn { background: #eef6ff; border-color: #93b4f5; }
+    .kv-in.dn { background: var(--color-xeef6ff); border-color: var(--color-x93b4f5); }
     .kv-o { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
-    .kv-o i { width: 12px; height: 12px; border: 1px solid #777; border-radius: 50%; display: inline-block; box-sizing: border-box; }
-    .kv-o i.on { border: 4px solid #1a73e8; }
-    .kv-bN { background: #5c8a1e; color: #fff; padding: 7px 18px; font-weight: bold; transition: all .2s; border-radius: 3px; }
-    .kv-bN.wait { box-shadow: 0 0 0 4px #fde68a; }
+    .kv-o i { width: 12px; height: 12px; border: 1px solid var(--color-x777777); border-radius: 50%; display: inline-block; box-sizing: border-box; }
+    .kv-o i.on { border: 4px solid var(--color-x1a73e8); }
+    .kv-bN { background: var(--color-x5c8a1e); color: var(--color-paper); padding: 7px 18px; font-weight: bold; transition: background-color .2s, box-shadow .2s; border-radius: 3px; }
+    .kv-bN.wait { box-shadow: 0 0 0 4px var(--color-xfde68a); }
     .kv-bdg {
       position: absolute;
       right: 12px;
       top: 12px;
-      background: #fff;
-      border: 1px solid #c7d2fe;
+      background: var(--color-paper);
+      border: 1px solid var(--color-xc7d2fe);
       border-radius: 12px;
       padding: 9px 12px;
       font-size: 11px;
       width: 195px;
       box-shadow: 0 8px 24px -8px rgba(0,0,0,.15);
-      transition: all .3s;
+      transition: border-color .3s, background-color .3s;
     }
-    .kv-bdg.wt { border-color: #f59e0b; background: #fffbeb; }
+    .kv-bdg.wt { border-color: var(--color-xf59e0b); background: var(--color-gold-wash); }
 
     @media (max-width: 639px) {
       .kv-stage { aspect-ratio: 1/1; }
@@ -447,25 +447,25 @@ const LIFECYCLE_PHASES = [
     id: 'phase1',
     code: 'PHASE 01',
     title: 'Token & Leads',
-    range: 'Steps 1 – 2',
-    accent: '#5227EB',
-    badgeBg: 'bg-[#5227EB]/10 text-[#5227EB]'
+    range: 'steps 1 to 2',
+    accent: 'var(--color-iris)',
+    badgeBg: 'bg-iris/10 text-iris'
   },
   {
     id: 'phase2',
     code: 'PHASE 02',
     title: 'Enrollment to Offer Letter',
-    range: 'Steps 3 – 10',
-    accent: '#D4AF37',
-    badgeBg: 'bg-[#D4AF37]/20 text-[#9A7410]'
+    range: 'steps 3 to 10',
+    accent: 'var(--color-gold)',
+    badgeBg: 'bg-gold/20 text-gold-deep'
   },
   {
     id: 'phase3',
     code: 'PHASE 03',
     title: 'Embassy, Flight & Revenue',
-    range: 'Steps 11 – 13',
-    accent: '#1FA88E',
-    badgeBg: 'bg-[#1FA88E]/15 text-[#13836E]'
+    range: 'steps 11 to 13',
+    accent: 'var(--color-jade)',
+    badgeBg: 'bg-jade/15 text-teal-deep'
   }
 ];
 
@@ -568,7 +568,7 @@ const THIRTEEN_STEPS = [
     phase: 'phase3',
     shortTitle: 'Visa Form & Status Bot',
     headline: 'The Bot Fills the Korean Visa Form & Checks Visa Statuses in Bulk',
-    timeSaved: 'Replaces 15–20 min of typing by hand',
+    timeSaved: 'Replaces 15 to 20 min of typing by hand',
     icon: ShieldCheck,
     visualType: 'step11-embassy'
   },
@@ -576,7 +576,7 @@ const THIRTEEN_STEPS = [
     step: 12,
     phase: 'phase3',
     shortTitle: 'Air Ticket (Student Pays Direct)',
-    headline: 'Send Curated Flight Window & Arrival Checklist — Student Pays Airline Directly',
+    headline: 'Send Curated Flight Window & Arrival Checklist: Student Pays Airline Directly',
     timeSaved: 'Zero agency ticket float',
     icon: Plane,
     visualType: 'step12-ticket'
@@ -608,33 +608,33 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-2 text-center">
             {[
-              ['WhatsApp & FB', '28 Tokens', '#25A35A'],
-              ['096 Cloud Calls', '14 Calls', '#D9251C'],
-              ['Student Portal', '19 Verified', '#5227EB']
+              ['WhatsApp & FB', '28 Tokens', 'var(--color-x25a35a)'],
+              ['096 Cloud Calls', '14 Calls', 'var(--color-xd9251c)'],
+              ['Student Portal', '19 Verified', 'var(--color-iris)']
             ].map(([src, cnt, col]) => (
-              <div key={src} className="p-3 rounded-xl bg-white ring-1 ring-[#EBEBEB]">
-                <div className="text-[11px] text-[#6B6B6B]">{src}</div>
+              <div key={src} className="p-3 rounded-xl bg-white ring-1 ring-line">
+                <div className="text-[11px] text-grey-600">{src}</div>
                 <div className="text-base font-bold mt-0.5" style={{ color: col }}>
                   {cnt}
                 </div>
               </div>
             ))}
           </div>
-          <div className="p-4 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-2.5 text-xs">
+          <div className="p-4 rounded-2xl bg-white ring-1 ring-line space-y-2.5 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-bold text-sm">Token #TK-409 • Farhan Sadik</span>
               <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold">
                 New inquiry
               </span>
             </div>
-            <div className="p-2.5 rounded-xl bg-[#F7F7F8] text-[#555]">
-              "Vaiya, CGPA 3.68 ar IELTS 6.5 ache. Fall 2027 e Hanyang University te apply kora jabe?"
+            <div className="p-2.5 rounded-xl bg-mist text-grey-700">
+              “Vaiya, CGPA 3.68 ar IELTS 6.5 ache. Fall 2027 e Hanyang University te apply kora jabe?”
             </div>
-            <div className="p-2.5 rounded-xl bg-[#FBF6E6] ring-1 ring-[#D4AF37]/40">
-              <span className="text-[10.5px] font-bold text-[#9A7410] block">
+            <div className="p-2.5 rounded-xl bg-xfbf6e6 ring-1 ring-gold/40">
+              <span className="text-[10.5px] font-bold text-gold-deep block">
                 Sample reply • Assigned to Counselor Sadia
               </span>
-              "Ji Farhan vai! Apnar CGPA 3.68 &amp; IELTS 6.5 Hanyang-er jonno eligible. Counselor Sadia apnake 096 line-e call korchen."
+              “Ji Farhan vai! Apnar CGPA 3.68 &amp; IELTS 6.5 Hanyang-er jonno eligible. Counselor Sadia apnake 096 line-e call korchen.”
             </div>
           </div>
         </div>
@@ -642,32 +642,32 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step2-convert':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-4">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-xs text-[#6B6B6B]">Token #TK-409 → Student Record</div>
+              <div className="text-xs text-grey-600">Token #TK-409 → Student Record</div>
               <div className="text-lg font-bold">Farhan Sadik</div>
             </div>
             <button
               onClick={() => setConverted(!converted)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-                converted ? 'bg-[#1FA88E] text-white' : 'bg-[#0A0908] text-[#D4AF37]'
+                converted ? 'bg-jade text-white' : 'bg-ink text-gold'
               }`}
             >
               {converted ? 'Enrolled Student #ST-2027-088 ✓' : 'Click to Convert Token'}
             </button>
           </div>
           <div className="grid grid-cols-3 gap-2.5 text-xs">
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Target Country</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Target Country</div>
               <div className="font-bold mt-0.5">South Korea (D-2)</div>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Intake Window</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Intake Window</div>
               <div className="font-bold mt-0.5">Fall 2027</div>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">File Owner</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">File Owner</div>
               <div className="font-bold mt-0.5">Sadia Rahman</div>
             </div>
           </div>
@@ -676,10 +676,10 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step3-collect':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3">
           <div className="flex justify-between items-center text-xs">
             <span className="font-bold">Student Upload Vault • #ST-2027-088</span>
-            <span className="text-[#13836E] font-bold">Auto WhatsApp Reminder Active</span>
+            <span className="text-teal-deep font-bold">Auto WhatsApp Reminder Active</span>
           </div>
           <div className="grid grid-cols-2 gap-2.5 text-xs">
             {[
@@ -688,12 +688,12 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
               ['IELTS 6.5 Certificate', 'Uploaded • PDF', true],
               ['Bank Solvency (৳20L)', 'Uploaded • PDF', true]
             ].map(([name, st, ok]) => (
-              <div key={name} className="p-3 rounded-xl bg-[#F7F7F8] flex items-center justify-between">
+              <div key={name} className="p-3 rounded-xl bg-mist flex items-center justify-between">
                 <div>
                   <div className="font-bold">{name}</div>
-                  <div className="text-[#13836E] text-[11px]">{st}</div>
+                  <div className="text-teal-deep text-[11px]">{st}</div>
                 </div>
-                {ok && <CheckCircle2 className="w-4 h-4 text-[#1FA88E]" />}
+                {ok && <CheckCircle2 className="w-4 h-4 text-jade" />}
               </div>
             ))}
           </div>
@@ -702,12 +702,12 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step4-revise':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3.5">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase text-[#6B6B6B]">Document Check</span>
+            <span className="text-xs font-bold text-grey-600">Document check</span>
             <button
               onClick={() => setDocFixed(!docFixed)}
-              className="px-3 py-1.5 rounded-lg bg-[#0A0908] text-[#D4AF37] text-xs font-bold"
+              className="px-3 py-1.5 rounded-lg bg-ink text-gold text-xs font-bold"
             >
               {docFixed ? 'All Re-Uploads Verified ✓' : 'Simulate Student Re-Upload'}
             </button>
@@ -715,25 +715,25 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
           <div className="space-y-2 text-xs">
             <div
               className={`p-3 rounded-xl ring-1 flex items-center justify-between ${
-                docFixed ? 'bg-[#1FA88E]/[.08] ring-[#1FA88E]/40' : 'bg-rose-50 ring-rose-200'
+                docFixed ? 'bg-jade/[.08] ring-jade/40' : 'bg-rose-50 ring-rose-200'
               }`}
             >
               <div>
                 <div className="font-bold">Bank_Solvency_Certificate.pdf</div>
-                <div className={docFixed ? 'text-[#13836E]' : 'text-rose-700'}>
+                <div className={docFixed ? 'text-teal-deep' : 'text-rose-700'}>
                   {docFixed
                     ? '✓ Updated 30-day fresh bank certificate verified'
-                    : '✕ Flagged: Issued > 30 days ago — 1-tap WhatsApp fix link sent'}
+                    : '✕ Flagged: issued more than 30 days ago. 1-tap WhatsApp fix link sent'}
                 </div>
               </div>
               <span className="font-bold">{docFixed ? 'VALID' : 'FIX NEEDED'}</span>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F7F8] flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-mist flex items-center justify-between">
               <div>
                 <div className="font-bold">Passport_Scan_Color.pdf</div>
-                <div className="text-[#13836E]">✓ MRZ code &amp; edges crisp (300 DPI)</div>
+                <div className="text-teal-deep">✓ MRZ code &amp; edges crisp (300 DPI)</div>
               </div>
-              <span className="font-bold text-[#13836E]">VALID</span>
+              <span className="font-bold text-teal-deep">VALID</span>
             </div>
           </div>
         </div>
@@ -741,10 +741,10 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step5-university':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3">
           <div className="flex justify-between items-center text-xs">
             <span className="font-bold">Sample shortlist (CGPA 3.68 • IELTS 6.5)</span>
-            <span className="text-[#6B6B6B]">Click to toggle apply list</span>
+            <span className="text-grey-600">Click to toggle apply list</span>
           </div>
           {[
             { key: 'Hanyang', name: 'Sample University A', tier: 'Match' },
@@ -757,23 +757,23 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
                 key={u.key}
                 onClick={() => setSelectedUnis((p) => ({ ...p, [u.key]: !p[u.key] }))}
                 className={`w-full p-3 rounded-xl ring-1 flex items-center justify-between text-xs text-left transition ${
-                  on ? 'bg-[#FBF6E6] ring-[#D4AF37]' : 'bg-[#F7F7F8] ring-[#EBEBEB]'
+                  on ? 'bg-xfbf6e6 ring-gold' : 'bg-mist ring-line'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
                   <span
                     className={`w-5 h-5 rounded grid place-items-center ${
-                      on ? 'bg-[#0A0908] text-[#D4AF37]' : 'bg-white ring-1 ring-black/20'
+                      on ? 'bg-ink text-gold' : 'bg-white ring-1 ring-black/20'
                     }`}
                   >
                     {on && <Check className="w-3.5 h-3.5" />}
                   </span>
                   <div>
                     <div className="font-bold text-sm">{u.name}</div>
-                    <div className="text-[#6B6B6B]">Sample data</div>
+                    <div className="text-grey-600">Sample data</div>
                   </div>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#0A0908] text-white font-bold">{u.tier}</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-ink text-white font-bold">{u.tier}</span>
               </button>
             );
           })}
@@ -782,12 +782,12 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step6-apply':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3">
           <div className="flex justify-between items-center text-xs">
             <span className="font-bold">1-Profile Multi-University Application Engine</span>
             <button
               onClick={() => setApplied(!applied)}
-              className="px-3 py-1.5 rounded-lg bg-[#0A0908] text-[#D4AF37] font-bold shrink-0"
+              className="px-3 py-1.5 rounded-lg bg-ink text-gold font-bold shrink-0"
             >
               {applied ? 'Prepared ✓' : 'Prepare applications'}
             </button>
@@ -796,14 +796,14 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
             ['Hanyang University', 'Personal + Academic + 4 Docs', applied ? 'Ready for staff ✓' : 'Not started'],
             ['Gachon University', 'Personal + Academic + 4 Docs', applied ? 'Ready for staff ✓' : 'Not started']
           ].map(([portal, sub, st]) => (
-            <div key={portal} className="p-3.5 rounded-xl bg-[#F7F7F8] flex items-center justify-between text-xs">
+            <div key={portal} className="p-3.5 rounded-xl bg-mist flex items-center justify-between text-xs">
               <div>
                 <div className="font-bold text-sm">{portal}</div>
-                <div className="text-[#6B6B6B]">{sub}</div>
+                <div className="text-grey-600">{sub}</div>
               </div>
               <span
                 className={`px-3 py-1 rounded-full font-bold shrink-0 ${
-                  applied ? 'bg-[#1FA88E] text-white' : 'bg-white ring-1 ring-[#EBEBEB] text-[#6B6B6B]'
+                  applied ? 'bg-jade text-white' : 'bg-white ring-1 ring-line text-grey-600'
                 }`}
               >
                 {st}
@@ -815,17 +815,17 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step7-dhl':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3.5 text-xs">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3.5 text-xs">
           <div className="grid sm:grid-cols-2 gap-3">
-            <div className="p-3.5 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Received From University</div>
+            <div className="p-3.5 rounded-xl bg-mist">
+              <div className="text-grey-600">Received From University</div>
               <div className="font-bold text-sm mt-0.5">COA + Tuition Invoice #INV-882</div>
-              <div className="text-[#13836E] font-semibold mt-1">Amount: KRW 4,350,000</div>
+              <div className="text-teal-deep font-semibold mt-1">Amount: KRW 4,350,000</div>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#FBF6E6] ring-1 ring-[#D4AF37]/50">
-              <div className="text-[#9A7410] font-bold">DHL Express Originals Shipment</div>
+            <div className="p-3.5 rounded-xl bg-xfbf6e6 ring-1 ring-gold/50">
+              <div className="text-gold-deep font-bold">DHL Express Originals Shipment</div>
               <div className="font-mono font-bold text-sm mt-0.5">AWB: 4829 1736 50</div>
-              <div className="text-[#0A0908] font-semibold mt-1">Delivered to Hanyang Admissions ✓</div>
+              <div className="text-ink font-semibold mt-1">Delivered to Hanyang Admissions ✓</div>
             </div>
           </div>
         </div>
@@ -833,25 +833,25 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step8-swift-collect':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3 text-xs">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3 text-xs">
           <div className="flex justify-between items-center">
             <span className="font-bold text-sm">Tuition SWIFT Wire Receipt Collected</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#1FA88E]/15 text-[#13836E] font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-jade/15 text-teal-deep font-bold">
               Verified MT103
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Remitting Bank</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Remitting Bank</div>
               <div className="font-bold mt-0.5">Mutual Trust Bank</div>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Raw Bank File</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Raw Bank File</div>
               <div className="font-mono font-bold mt-0.5 truncate">SR14_100226.pdf</div>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Tuition Paid</div>
-              <div className="font-bold text-[#13836E] mt-0.5">KRW 4,350,000</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Tuition Paid</div>
+              <div className="font-bold text-teal-deep mt-0.5">KRW 4,350,000</div>
             </div>
           </div>
         </div>
@@ -859,29 +859,29 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step9-swift-rename':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3.5 text-xs">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-bold">1-Click SWIFT Rename &amp; University Email Bundle</span>
             <button
               onClick={() => setSwiftRenamed(!swiftRenamed)}
-              className="px-3 py-1.5 rounded-lg bg-[#0A0908] text-[#D4AF37] font-bold"
+              className="px-3 py-1.5 rounded-lg bg-ink text-gold font-bold"
             >
               {swiftRenamed ? 'Renamed & Bundled ✓' : 'Run Rename'}
             </button>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#F7F7F8] space-y-2">
+          <div className="p-3.5 rounded-xl bg-mist space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[#6B6B6B] line-through">SR14_100226_6000.pdf</span>
-              <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
-              <span className="font-mono font-bold text-[#0A0908]">
+              <span className="font-mono text-grey-600 line-through">SR14_100226_6000.pdf</span>
+              <ArrowRight className="w-4 h-4 text-gold" />
+              <span className="font-mono font-bold text-ink">
                 {swiftRenamed ? 'FARHAN SADIK_A01234567.pdf' : 'Pending...'}
               </span>
             </div>
             <div className="pt-2 border-t border-black/10 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[#13836E] font-semibold">
+              <span className="text-teal-deep font-semibold">
                 {swiftRenamed ? '+ Attached: DHL_Invoice_AWB_4829173650.pdf' : 'DHL invoice not attached yet'}
               </span>
-              <span className="px-2.5 py-0.5 rounded bg-[#0A0908] text-white font-bold">
+              <span className="px-2.5 py-0.5 rounded bg-ink text-white font-bold">
                 {swiftRenamed ? 'Ready to email ✓' : 'Not sent'}
               </span>
             </div>
@@ -891,12 +891,12 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step10-offer':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3 text-xs">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-bold text-sm">University Offer Letters → Individual Student Dispatch</span>
             <button
               onClick={() => setOffersSent(!offersSent)}
-              className="px-3.5 py-1.5 rounded-lg bg-[#1FA88E] text-white font-bold"
+              className="px-3.5 py-1.5 rounded-lg bg-jade text-white font-bold"
             >
               {offersSent ? 'All Sent Individually ✓' : 'Send to Students'}
             </button>
@@ -905,12 +905,12 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
             ['Farhan Sadik', 'Hanyang_Offer_Farhan_Sadik.pdf', 'WhatsApp + Email Delivered ✓'],
             ['Nusrat Jahan', 'Gachon_Offer_Nusrat_Jahan.pdf', 'WhatsApp + Email Delivered ✓']
           ].map(([st, file, status]) => (
-            <div key={st} className="p-3 rounded-xl bg-[#F7F7F8] flex items-center justify-between">
+            <div key={st} className="p-3 rounded-xl bg-mist flex items-center justify-between">
               <div>
                 <div className="font-bold">{st}</div>
-                <div className="font-mono text-[11px] text-[#6B6B6B] break-all">{file}</div>
+                <div className="font-mono text-[11px] text-grey-600 break-all">{file}</div>
               </div>
-              <span className="text-[#13836E] font-bold">{offersSent ? status : 'Queued'}</span>
+              <span className="text-teal-deep font-bold">{offersSent ? status : 'Queued'}</span>
             </div>
           ))}
         </div>
@@ -918,35 +918,35 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step11-embassy':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3.5 text-xs">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="font-bold text-sm">Visa Form Bot &amp; Visa Status Bot</div>
-              <div className="text-[#6B6B6B]">
+              <div className="text-grey-600">
                 The bot types the form from your Excel sheet. Staff check and submit.
               </div>
             </div>
             {onJumpVideo && (
               <button
                 onClick={onJumpVideo}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2B4BF2] text-white font-bold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cobalt text-white font-bold"
               >
                 <Play className="w-3.5 h-3.5" /> Watch the demo
               </button>
             )}
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Embassy Checklist</div>
-              <div className="font-bold text-[#13836E] mt-0.5">Attached by staff</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Embassy Checklist</div>
+              <div className="font-bold text-teal-deep mt-0.5">Attached by staff</div>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Visa Form</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Visa Form</div>
               <div className="font-bold mt-0.5">Bot filled • Staff approved</div>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Portal Status</div>
-              <div className="font-bold text-[#16A34A] mt-0.5">Permission (sample)</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Portal Status</div>
+              <div className="font-bold text-leaf mt-0.5">Permission (sample)</div>
             </div>
           </div>
         </div>
@@ -954,20 +954,20 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
 
     case 'step12-ticket':
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3 text-xs">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-bold text-sm">Post-Visa Air Ticket Guidance (Direct Student Payment)</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#D4AF37]/20 text-[#9A7410] font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-gold/20 text-gold-deep font-bold">
               Zero Agency Cash Float
             </span>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#F7F7F8] space-y-1.5">
-            <div className="font-bold">Recommended Flight Window: DAC → ICN (24 Feb – 28 Feb 2027)</div>
-            <div className="text-[#6B6B6B]">
+          <div className="p-3.5 rounded-xl bg-mist space-y-1.5">
+            <div className="font-bold">Recommended Flight Window: DAC → ICN (24 to 28 Feb 2027)</div>
+            <div className="text-grey-600">
               • Airline routes, student baggage guide &amp; airport pickup form sent on WhatsApp.
             </div>
-            <div className="text-[#13836E] font-semibold">
-              • Student books &amp; pays airline directly using their own card/bank — PNR logged on file.
+            <div className="text-teal-deep font-semibold">
+              • Student books &amp; pays airline directly using their own card or bank; PNR logged on file.
             </div>
           </div>
         </div>
@@ -976,33 +976,33 @@ const LifecycleVisualStage = ({ stepObj, onJumpVideo }) => {
     case 'step13-revenue':
     default:
       return (
-        <div className="p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] space-y-3.5 text-xs">
+        <div className="p-5 rounded-2xl bg-white ring-1 ring-line space-y-3.5 text-xs">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-[#6B6B6B]">Final Milestone • File #ST-2027-088</div>
+              <div className="text-grey-600">Final Milestone • File #ST-2027-088</div>
               <div className="font-bold text-base">Agency Service Charge Settlement</div>
             </div>
             <button
               onClick={() => setServicePaid(!servicePaid)}
               className={`px-4 py-2 rounded-xl font-bold transition ${
-                servicePaid ? 'bg-[#1FA88E] text-white' : 'bg-[#0A0908] text-[#D4AF37]'
+                servicePaid ? 'bg-jade text-white' : 'bg-ink text-gold'
               }`}
             >
               {servicePaid ? '৳85,000 Paid & Closed ✓' : 'Send bKash / SSLCommerz Link'}
             </button>
           </div>
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Visa Status</div>
-              <div className="font-bold text-[#13836E] mt-0.5">Granted (D-2)</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Visa Status</div>
+              <div className="font-bold text-teal-deep mt-0.5">Granted (D-2)</div>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Payment Method</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Payment Method</div>
               <div className="font-bold mt-0.5">SSLCommerz / Bank</div>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F7F8]">
-              <div className="text-[#6B6B6B]">Counselor Commission</div>
-              <div className="font-bold text-[#5227EB] mt-0.5">{servicePaid ? 'Calculated ✓' : 'Waiting for payment'}</div>
+            <div className="p-3 rounded-xl bg-mist">
+              <div className="text-grey-600">Counselor Commission</div>
+              <div className="font-bold text-iris mt-0.5">{servicePaid ? 'Calculated ✓' : 'Waiting for payment'}</div>
             </div>
           </div>
         </div>
@@ -1023,18 +1023,15 @@ const ThirteenStepLifecycleSection = ({ onJumpToCinema, activeStepNum, setActive
   };
 
   return (
-    <section id="lifecycle" className="py-24 lg:py-32 bg-white border-b border-[#EBEBEB] scroll-mt-16">
+    <section id="lifecycle" className="py-24 lg:py-32 bg-white border-b border-line scroll-mt-16">
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
         {/* Section Header */}
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0A0908] text-[#D4AF37] text-xs font-bold uppercase tracking-wider mb-3">
-            THE 13-STEP AGENCY PIPELINE
-          </div>
           <RevealHeading
             text="From first inquiry to final fee: 13 steps, one pipeline."
             className="ax-display text-[36px] sm:text-[52px] leading-[1.04] font-semibold"
           />
-          <p className="mt-3 text-[16.5px] text-[#6B6B6B]">
+          <p className="mt-3 text-[16.5px] text-grey-600">
             Click any step to try its demo screen. The students are invented; the steps are the ones your agency does every day.
           </p>
         </div>
@@ -1047,21 +1044,21 @@ const ThirteenStepLifecycleSection = ({ onJumpToCinema, activeStepNum, setActive
               <button
                 key={ph.id}
                 onClick={() => handlePhaseSelect(ph.id)}
-                className={`p-5 rounded-2xl text-left ring-1 transition-all ${
+                className={`p-5 rounded-2xl text-left ring-1 transition ${
                   isSelected
-                    ? 'bg-[#0A0908] text-white ring-[#0A0908] shadow-xl'
-                    : 'bg-[#F7F7F8] text-[#0A0908] ring-[#EBEBEB] hover:ring-black/25'
+                    ? 'bg-ink text-white ring-ink shadow-xl'
+                    : 'bg-mist text-ink ring-line hover:ring-black/25'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                      isSelected ? 'bg-[#D4AF37] text-[#0A0908]' : ph.badgeBg
+                      isSelected ? 'bg-gold text-ink' : ph.badgeBg
                     }`}
                   >
                     {ph.code}
                   </span>
-                  <span className={`text-xs font-mono font-bold ${isSelected ? 'text-slate-300' : 'text-[#6B6B6B]'}`}>
+                  <span className={`text-xs font-mono font-bold ${isSelected ? 'text-slate-300' : 'text-grey-600'}`}>
                     {ph.range}
                   </span>
                 </div>
@@ -1074,10 +1071,10 @@ const ThirteenStepLifecycleSection = ({ onJumpToCinema, activeStepNum, setActive
         {/* Interactive Split Stage: Left Step Pills + Right Live Visual Preview */}
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left Column: Steps in Selected Phase + Quick Jump to All 13 */}
-          <div className="lg:col-span-5 rounded-[28px] bg-[#F7F7F8] ring-1 ring-[#EBEBEB] p-5 flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-[28px] bg-mist ring-1 ring-line p-5 flex flex-col justify-between">
             <div className="space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#6B6B6B] px-1 mb-2">
-                Select Step ({LIFECYCLE_PHASES.find((p) => p.id === activePhase)?.range})
+              <div className="text-xs font-bold text-grey-600 px-1 mb-2">
+                Select a step ({LIFECYCLE_PHASES.find((p) => p.id === activePhase)?.range})
               </div>
               {phaseSteps.map((st) => {
                 const isCurrent = st.step === activeStepNum;
@@ -1086,33 +1083,33 @@ const ThirteenStepLifecycleSection = ({ onJumpToCinema, activeStepNum, setActive
                   <button
                     key={st.step}
                     onClick={() => setActiveStepNum(st.step)}
-                    className={`w-full p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all ${
+                    className={`w-full p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition ${
                       isCurrent
-                        ? 'bg-[#0A0908] text-white shadow-md'
-                        : 'bg-white text-[#0A0908] ring-1 ring-[#EBEBEB] hover:ring-black/25'
+                        ? 'bg-ink text-white shadow-md'
+                        : 'bg-white text-ink ring-1 ring-line hover:ring-black/25'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
                         className={`w-7 h-7 rounded-lg font-mono text-xs font-extrabold grid place-items-center shrink-0 ${
-                          isCurrent ? 'bg-[#D4AF37] text-[#0A0908]' : 'bg-[#F7F7F8] text-[#0A0908]'
+                          isCurrent ? 'bg-gold text-ink' : 'bg-mist text-ink'
                         }`}
                       >
                         {String(st.step).padStart(2, '0')}
                       </span>
                       <span className="text-sm font-bold truncate">{st.shortTitle}</span>
                     </div>
-                    <Icon className={`w-4 h-4 shrink-0 ${isCurrent ? 'text-[#D4AF37]' : 'text-[#6B6B6B]'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${isCurrent ? 'text-gold' : 'text-grey-600'}`} />
                   </button>
                 );
               })}
             </div>
 
             {/* All 13 Step Dots Bar for Instant Jumping */}
-            <div className="mt-6 pt-4 border-t border-[#EBEBEB]">
-              <div className="flex items-center justify-between text-[11px] text-[#6B6B6B] mb-2">
+            <div className="mt-6 pt-4 border-t border-line">
+              <div className="flex items-center justify-between text-[11px] text-grey-600 mb-2">
                 <span>Jump to any of the 13 steps:</span>
-                <span className="font-bold text-[#0A0908]">Step {activeStepNum} / 13</span>
+                <span className="font-bold text-ink">Step {activeStepNum} / 13</span>
               </div>
               <div className="flex flex-wrap gap-1">
                 {THIRTEEN_STEPS.map((s) => (
@@ -1123,8 +1120,8 @@ const ThirteenStepLifecycleSection = ({ onJumpToCinema, activeStepNum, setActive
                     }}
                     className={`w-7 h-7 rounded-lg text-[11px] font-bold transition ${
                       s.step === activeStepNum
-                        ? 'bg-[#D4AF37] text-[#0A0908]'
-                        : 'bg-white ring-1 ring-[#EBEBEB] text-[#6B6B6B] hover:text-[#0A0908]'
+                        ? 'bg-gold text-ink'
+                        : 'bg-white ring-1 ring-line text-grey-600 hover:text-ink'
                     }`}
                   >
                     {s.step}
@@ -1135,19 +1132,19 @@ const ThirteenStepLifecycleSection = ({ onJumpToCinema, activeStepNum, setActive
           </div>
 
           {/* Right Column: Live Interactive Visual Screen for Selected Step */}
-          <div className="lg:col-span-7 rounded-[28px] bg-[#F7F7F8] ring-1 ring-[#EBEBEB] p-6 sm:p-8 flex flex-col justify-between">
+          <div className="lg:col-span-7 rounded-[28px] bg-mist ring-1 ring-line p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EBEBEB]">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0A0908] text-[#D4AF37] text-xs font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-line">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ink text-gold text-xs font-bold">
                   <StepIcon className="w-3.5 h-3.5" />
                   <span>STEP {String(currentStepObj.step).padStart(2, '0')} OF 13 • DEMO SCREEN</span>
                 </span>
-                <span className="px-3 py-1 rounded-full bg-[#1FA88E]/15 text-[#13836E] text-xs font-bold">
+                <span className="px-3 py-1 rounded-full bg-jade/15 text-teal-deep text-xs font-bold">
                   {currentStepObj.timeSaved}
                 </span>
               </div>
 
-              <h3 className="ax-display-sm text-xl sm:text-2xl text-[#0A0908] mt-4">
+              <h3 className="ax-display-sm text-xl sm:text-2xl text-ink mt-4">
                 {currentStepObj.headline}
               </h3>
 
@@ -1157,13 +1154,13 @@ const ThirteenStepLifecycleSection = ({ onJumpToCinema, activeStepNum, setActive
             </div>
 
             <div className="mt-6">
-              <div className="text-xs font-bold text-[#6B6B6B] mb-2">Tools used in this step. Press one to watch it.</div>
+              <div className="text-xs font-bold text-grey-600 mb-2">Tools used in this step. Press one to watch it.</div>
               <div className="flex flex-wrap gap-1.5" data-step-tools>
                 {toolsForStep(currentStepObj.step).map((t) => (
                   <button
                     key={t.id}
                     onClick={() => onOpenTool(t.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white ring-1 ring-[#EBEBEB] hover:ring-black/30 text-xs font-bold transition"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white ring-1 ring-line hover:ring-black/30 text-xs font-bold transition"
                   >
                     <Play className="w-3 h-3" style={{ color: t.tint }} /> {t.name}
                   </button>
@@ -1172,7 +1169,7 @@ const ThirteenStepLifecycleSection = ({ onJumpToCinema, activeStepNum, setActive
             </div>
 
             {/* Prev / Next Step Navigation */}
-            <div className="mt-6 pt-4 border-t border-[#EBEBEB] flex items-center justify-between">
+            <div className="mt-6 pt-4 border-t border-line flex items-center justify-between">
               <button
                 onClick={() => {
                   const prevStep = activeStepNum > 1 ? activeStepNum - 1 : 13;
@@ -1193,9 +1190,9 @@ const ThirteenStepLifecycleSection = ({ onJumpToCinema, activeStepNum, setActive
                     setActiveStepNum(found.step);
                   }
                 }}
-                className="px-4 py-2 rounded-xl bg-[#0A0908] text-white text-xs font-bold hover:bg-[#2A2A2A]"
+                className="px-4 py-2 rounded-xl bg-ink text-white text-xs font-bold hover:bg-ink-soft"
               >
-                Next Step ({activeStepNum < 13 ? activeStepNum + 1 : 1}/13) →
+                Next step ({activeStepNum < 13 ? activeStepNum + 1 : 1} of 13)
               </button>
             </div>
           </div>
@@ -1326,13 +1323,13 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
 
   return (
     <div className="space-y-3">
-      <div className="text-xs font-bold text-[#9A7410] px-1">Animated demo • invented students</div>
+      <div className="text-xs font-bold text-gold-deep px-1">Animated demo • invented students</div>
       <div ref={stageRef} className="kv-stage">
         <div className={`kv-sc ${sceneIdx === 0 ? 'on' : ''}`} style={{ alignItems: 'center', textAlign: 'center' }}>
-          <div className="text-xs font-bold uppercase tracking-wider text-[#2B4BF2] mb-2">
+          <div className="text-xs font-bold text-cobalt mb-2">
             ASTRON bot
           </div>
-          <div className="ax-display text-2xl sm:text-4xl font-semibold text-[#0A0908]">
+          <div className="ax-display text-2xl sm:text-4xl font-semibold text-ink">
             The bot fills it. Your team approves it.
           </div>
           <div className="text-xs sm:text-sm text-slate-500 mt-2.5 max-w-md">
@@ -1342,7 +1339,7 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
 
         <div className={`kv-sc ${sceneIdx === 1 ? 'on' : ''}`}>
           <div className="text-xs text-slate-500 mb-2.5 font-medium">
-            Pick a student. Press "Apply visa".
+            Pick a student. Press “Apply visa”.
           </div>
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs sm:text-sm space-y-1">
             {[
@@ -1354,17 +1351,17 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
               <div
                 key={name}
                 className="flex justify-between items-center px-3 py-2 rounded-lg transition-colors duration-300"
-                style={{ background: idx === 0 && s2Selected ? '#e8edff' : 'transparent' }}
+                style={{ background: idx === 0 && s2Selected ? 'var(--color-xe8edff)' : 'transparent' }}
               >
-                <span className="font-semibold text-[#0A0908]">{name}</span>
+                <span className="font-semibold text-ink">{name}</span>
                 <span className="text-slate-500">{visa}</span>
-                <span className="text-[#16A34A] text-xs font-semibold">Ready</span>
+                <span className="text-leaf text-xs font-semibold">Ready</span>
                 <span
-                  className="text-xs rounded-md px-2.5 py-1 font-semibold border transition-all duration-300"
+                  className="text-xs rounded-md px-2.5 py-1 font-semibold border transition duration-300"
                   style={
                     idx === 0 && s2Clicked
-                      ? { background: '#2B4BF2', color: '#fff', borderColor: '#2B4BF2' }
-                      : { borderColor: '#cbd5e1', color: '#334155', background: '#fff' }
+                      ? { background: 'var(--color-cobalt)', color: 'var(--color-paper)', borderColor: 'var(--color-cobalt)' }
+                      : { borderColor: 'var(--color-xcbd5e1)', color: 'var(--color-x334155)', background: 'var(--color-paper)' }
                   }
                 >
                   Apply visa
@@ -1381,11 +1378,11 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
               <div className="kv-h">Select Diplomatic Office to visit</div>
               <div className="kv-r f">
                 <span>
-                  <b className="text-[#d7202a] mr-1">*</b>Diplomatic Office
+                  <b className="text-xd7202a mr-1">*</b>Diplomatic Office
                 </span>
                 <div>
                   <span className="kv-in" style={{ minWidth: 230 }}>{VISA_FORM_VALUES.a1}</span>
-                  <span className="text-[#b45309] font-bold">Picked by staff</span>
+                  <span className="text-xb45309 font-bold">Picked by staff</span>
                 </div>
               </div>
 
@@ -1470,12 +1467,12 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
 
               <div className="kv-sh">♦ Personal Information</div>
               <div className="flex">
-                <div className="w-[150px] p-2.5 border-b border-[#ccc]">
+                <div className="w-[150px] p-2.5 border-b border-xcccccc">
                   <div
-                    className="w-[92px] h-[110px] border border-[#ddd] flex items-center justify-center font-bold text-xs transition-colors"
+                    className="w-[92px] h-[110px] border border-xdddddd flex items-center justify-center font-bold text-xs transition-colors"
                     style={{
-                      background: activeFieldCount >= 9 ? '#e8f5e9' : '#fafafa',
-                      color: activeFieldCount >= 9 ? '#16A34A' : '#999'
+                      background: activeFieldCount >= 9 ? 'var(--color-xe8f5e9)' : 'var(--color-xfafafa)',
+                      color: activeFieldCount >= 9 ? 'var(--color-leaf)' : 'var(--color-x999999)'
                     }}
                   >
                     {activeFieldCount >= 9 ? 'PHOTO ✓' : 'NO IMAGE'}
@@ -1484,7 +1481,7 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
                 <div className="flex-1">
                   <div className="kv-r">
                     <span>
-                      <b className="text-[#d7202a] mr-1">*</b>Full Name in English
+                      <b className="text-xd7202a mr-1">*</b>Full Name in English
                     </span>
                     <div>
                       Family:{' '}
@@ -1499,7 +1496,7 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
                   </div>
                   <div className="kv-r">
                     <span>
-                      <b className="text-[#d7202a] mr-1">*</b>Date of Birth
+                      <b className="text-xd7202a mr-1">*</b>Date of Birth
                     </span>
                     <div>
                       <span className={`kv-in ${activeFieldCount >= 11 ? 'dn' : ''}`}>
@@ -1509,7 +1506,7 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
                   </div>
                   <div className="kv-r">
                     <span>
-                      <b className="text-[#d7202a] mr-1">*</b>Sex &amp; Nationality
+                      <b className="text-xd7202a mr-1">*</b>Sex &amp; Nationality
                     </span>
                     <div>
                       <span className="kv-o">
@@ -1577,7 +1574,7 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
               </div>
 
               <div className="flex justify-end items-center gap-2 mt-5 relative">
-                <span className="bg-[#2f3e55] text-white px-4 py-1.5 font-bold rounded-[3px]">Save</span>
+                <span className="bg-x2f3e55 text-white px-4 py-1.5 font-bold rounded-[3px]">Save</span>
                 <span
                   className={`kv-bN ${s3PausedForStaff ? 'wait' : ''}`}
                   style={{ transform: s3BtnPressed ? 'scale(0.92)' : 'none' }}
@@ -1585,16 +1582,17 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
                   Next &gt;&gt;
                 </span>
                 {s3PausedForStaff && (
-                  <span className="absolute right-0 -top-9 bg-[#111827] text-white text-xs px-2.5 py-1 rounded-lg whitespace-nowrap">
+                  <span className="absolute right-0 -top-9 bg-x111827 text-white text-xs px-2.5 py-1 rounded-lg whitespace-nowrap">
                     Staff reviews, then clicks Next
                   </span>
                 )}
                 {s3PausedForStaff && (
                   <MousePointer
-                    className="w-6 h-6 text-[#0A0908] fill-white absolute transition-all duration-700"
+                    className="w-6 h-6 text-ink fill-white absolute transition-transform duration-700"
                     style={{
-                      right: s3CursorArrived ? '16px' : '-90px',
-                      top: s3CursorArrived ? '14px' : '60px'
+                      right: '16px',
+                      top: '14px',
+                      transform: s3CursorArrived ? 'none' : 'translate(106px, 46px)'
                     }}
                   />
                 )}
@@ -1603,7 +1601,7 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
           </div>
 
           <div className={`kv-bdg ${s3PausedForStaff ? 'wt' : ''}`}>
-            <div className="font-bold" style={{ color: s3PausedForStaff ? '#b45309' : '#2B4BF2' }}>
+            <div className="font-bold" style={{ color: s3PausedForStaff ? 'var(--color-xb45309)' : 'var(--color-cobalt)' }}>
               {s3PausedForStaff ? 'ASTRON bot · paused' : 'ASTRON bot · filling Step 1'}
             </div>
             <div className="text-slate-600 mt-0.5">
@@ -1611,8 +1609,8 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
             </div>
             <div className="h-1.5 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
               <div
-                className="h-full bg-[#2B4BF2] transition-all duration-200"
-                style={{ width: `${(filledCount / BOT_FIELDS) * 100}%` }}
+                className="h-full w-full origin-left bg-cobalt transition-transform duration-200"
+                style={{ transform: `scaleX(${filledCount / BOT_FIELDS})` }}
               />
             </div>
           </div>
@@ -1632,7 +1630,7 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
                       <span className={`kv-in ${typed ? 'dn' : ''}`} style={{ minWidth: 340 }}>
                         {typed ? value : ''}
                       </span>
-                      {typed && <span className="text-[#16A34A] font-bold">✓ typed</span>}
+                      {typed && <span className="text-leaf font-bold">✓ typed</span>}
                     </div>
                   </div>
                 );
@@ -1641,11 +1639,11 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
               <div className="kv-h">Left for your staff</div>
               <div className="kv-r f">
                 <span>CAPTCHA</span>
-                <div className="text-[#b45309] font-bold">Staff check the page and solve the CAPTCHA</div>
+                <div className="text-xb45309 font-bold">Staff check the page and solve the CAPTCHA</div>
               </div>
 
               <div className="flex justify-end items-center gap-2 mt-6 relative">
-                <span className="bg-[#2f3e55] text-white px-4 py-1.5 font-bold rounded-[3px]">Save</span>
+                <span className="bg-x2f3e55 text-white px-4 py-1.5 font-bold rounded-[3px]">Save</span>
                 <span
                   className={`kv-bN ${s4PausedForStaff ? 'wait' : ''}`}
                   style={{ transform: s4BtnPressed ? 'scale(0.92)' : 'none' }}
@@ -1653,16 +1651,17 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
                   Next &gt;&gt;
                 </span>
                 {s4PausedForStaff && (
-                  <span className="absolute right-0 -top-9 bg-[#111827] text-white text-xs px-2.5 py-1 rounded-lg">
+                  <span className="absolute right-0 -top-9 bg-x111827 text-white text-xs px-2.5 py-1 rounded-lg">
                     Staff check, then continue
                   </span>
                 )}
                 {s4PausedForStaff && (
                   <MousePointer
-                    className="w-6 h-6 text-[#0A0908] fill-white absolute transition-all duration-700"
+                    className="w-6 h-6 text-ink fill-white absolute transition-transform duration-700"
                     style={{
-                      right: s4CursorArrived ? '16px' : '-90px',
-                      top: s4CursorArrived ? '14px' : '60px'
+                      right: '16px',
+                      top: '14px',
+                      transform: s4CursorArrived ? 'none' : 'translate(106px, 46px)'
                     }}
                   />
                 )}
@@ -1671,7 +1670,7 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
           </div>
 
           <div className={`kv-bdg ${s4PausedForStaff ? 'wt' : ''}`}>
-            <div className="font-bold" style={{ color: s4PausedForStaff ? '#b45309' : '#2B4BF2' }}>
+            <div className="font-bold" style={{ color: s4PausedForStaff ? 'var(--color-xb45309)' : 'var(--color-cobalt)' }}>
               {s4PausedForStaff ? 'ASTRON bot · paused' : 'ASTRON bot · filling Step 2'}
             </div>
             <div className="text-slate-600 mt-0.5">
@@ -1707,29 +1706,30 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
               </div>
 
               <div className="flex justify-end items-center gap-2 mt-6 relative">
-                <span className="bg-[#2f3e55] text-white px-4 py-1.5 font-bold rounded-[3px]">Previous</span>
+                <span className="bg-x2f3e55 text-white px-4 py-1.5 font-bold rounded-[3px]">Previous</span>
                 <span
                   className="kv-bN wait"
                   style={{
-                    background: s5Submitted ? '#16A34A' : '#c0303a',
+                    background: s5Submitted ? 'var(--color-leaf)' : 'var(--color-xc0303a)',
                     transform: s5Submitted ? 'scale(0.95)' : 'none'
                   }}
                 >
                   {s5Submitted ? 'Submitted ✓' : 'Submit Application'}
                 </span>
-                <span className="absolute right-0 -top-9 bg-[#111827] text-white text-xs px-2.5 py-1 rounded-lg">
+                <span className="absolute right-0 -top-9 bg-x111827 text-white text-xs px-2.5 py-1 rounded-lg">
                   Only your staff can submit
                 </span>
                 <MousePointer
-                  className="w-6 h-6 text-[#0A0908] fill-white absolute transition-all duration-700"
+                  className="w-6 h-6 text-ink fill-white absolute transition-transform duration-700"
                   style={{
-                    right: s5CursorArrived ? '34px' : '-90px',
-                    top: s5CursorArrived ? '14px' : '60px'
+                    right: '34px',
+                    top: '14px',
+                    transform: s5CursorArrived ? 'none' : 'translate(124px, 46px)'
                   }}
                 />
               </div>
               {s5Submitted && (
-                <div className="mt-4 text-right text-[#16A34A] font-bold text-sm">
+                <div className="mt-4 text-right text-leaf font-bold text-sm">
                   Your application has been submitted.
                 </div>
               )}
@@ -1737,19 +1737,19 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
           </div>
 
           <div className="kv-bdg wt">
-            <div className="text-[#b45309] font-bold">ASTRON bot · stopped</div>
+            <div className="text-xb45309 font-bold">ASTRON bot · stopped</div>
             <div className="text-amber-900 mt-0.5">Final submit is always done by your staff</div>
           </div>
         </div>
 
         <div className={`kv-sc ${sceneIdx === 5 ? 'on' : ''}`} style={{ alignItems: 'center' }}>
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 text-center max-w-lg">
-            <div className="text-xl sm:text-2xl font-bold text-[#16A34A]">Submitted by your staff ✓</div>
+            <div className="text-xl sm:text-2xl font-bold text-leaf">Submitted by your staff ✓</div>
             <div className="text-xs sm:text-sm text-slate-600 mt-2">
               The bot typed both pages · your staff checked and submitted
             </div>
-            <div className="text-xs sm:text-sm font-semibold text-[#2B4BF2] mt-3">
-              Typing one form by hand takes about 15–20 minutes. Nothing goes out without your approval.
+            <div className="text-xs sm:text-sm font-semibold text-cobalt mt-3">
+              Typing one form by hand takes about 15 to 20 minutes. Nothing goes out without your approval.
             </div>
           </div>
         </div>
@@ -1763,9 +1763,9 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
       <div className="flex items-center gap-3 px-1">
         <button
           onClick={() => setPlaying((p) => !p)}
-          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#0A0908] text-white text-xs font-semibold hover:bg-[#2A2A2A] transition shrink-0"
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-ink text-white text-xs font-semibold hover:bg-ink-soft transition shrink-0"
         >
-          {playing ? <Pause className="w-3.5 h-3.5 text-[#D4AF37]" /> : <Play className="w-3.5 h-3.5 text-[#D4AF37]" />}
+          {playing ? <Pause className="w-3.5 h-3.5 text-gold" /> : <Play className="w-3.5 h-3.5 text-gold" />}
           <span>{playing ? 'Pause' : 'Play demo'}</span>
         </button>
         <div
@@ -1774,11 +1774,11 @@ const VisaApplicationVideoPlayer = ({ autoStart = false }) => {
           className="flex-1 h-2 bg-black/[.08] rounded-full overflow-hidden cursor-pointer relative"
         >
           <div
-            className="h-full bg-[#2B4BF2] rounded-full transition-[width] duration-75"
-            style={{ width: `${(elapsed / TOT) * 100}%` }}
+            className="h-full w-full origin-left bg-cobalt rounded-full transition-transform duration-75"
+            style={{ transform: `scaleX(${elapsed / TOT})` }}
           />
         </div>
-        <span className="ax-num text-xs font-semibold text-[#6B6B6B] min-w-[54px] text-right">
+        <span className="ax-num text-xs font-semibold text-grey-600 min-w-[54px] text-right">
           {Math.floor(elapsed)}s / {TOT}s
         </span>
       </div>
@@ -1802,8 +1802,8 @@ const STATUS_STUDENTS = [
     s: 'Permission',
     dr: '2026-11-04',
     da: '2026-10-09',
-    c: '#16A34A',
-    b: '#dcfce7'
+    c: 'var(--color-leaf)',
+    b: 'var(--color-xdcfce7)'
   },
   {
     n: 'NUSRAT JAHAN',
@@ -1817,8 +1817,8 @@ const STATUS_STUDENTS = [
     s: 'Permission',
     dr: '2026-11-06',
     da: '2026-10-12',
-    c: '#16A34A',
-    b: '#dcfce7'
+    c: 'var(--color-leaf)',
+    b: 'var(--color-xdcfce7)'
   },
   {
     n: 'TANVIR HASAN',
@@ -1832,8 +1832,8 @@ const STATUS_STUDENTS = [
     s: 'Under Review',
     dr: '2026-11-15',
     da: '2026-10-20',
-    c: '#2B4BF2',
-    b: '#e0e7ff'
+    c: 'var(--color-cobalt)',
+    b: 'var(--color-xe0e7ff)'
   },
   {
     n: 'MIM AKTER',
@@ -1847,8 +1847,8 @@ const STATUS_STUDENTS = [
     s: 'Additional Documents Requested',
     dr: '2026-11-16',
     da: '2026-10-21',
-    c: '#b45309',
-    b: '#fef3c7'
+    c: 'var(--color-xb45309)',
+    b: 'var(--color-xfef3c7)'
   }
 ];
 
@@ -1919,13 +1919,13 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
 
   return (
     <div className="space-y-3">
-      <div className="text-xs font-bold text-[#9A7410] px-1">Animated demo • invented students</div>
+      <div className="text-xs font-bold text-gold-deep px-1">Animated demo • invented students</div>
       <div ref={stageRef} className="kv-stage">
         <div className={`kv-sc ${sceneIdx === 0 ? 'on' : ''}`} style={{ alignItems: 'center', textAlign: 'center' }}>
-          <div className="text-xs font-bold uppercase tracking-wider text-[#2B4BF2] mb-2">
+          <div className="text-xs font-bold text-cobalt mb-2">
             ASTRON bot
           </div>
-          <div className="ax-display text-2xl sm:text-4xl font-semibold text-[#0A0908]">
+          <div className="ax-display text-2xl sm:text-4xl font-semibold text-ink">
             The bot checks every visa status.
           </div>
           <div className="text-xs sm:text-sm text-slate-500 mt-2.5 max-w-md">
@@ -1935,7 +1935,7 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
 
         <div className={`kv-sc ${sceneIdx === 1 ? 'on' : ''}`}>
           <div className="text-xs text-slate-500 mb-2.5 font-medium">
-            Select all students. Press "Check status".
+            Select all students. Press “Check status”.
           </div>
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs sm:text-sm space-y-1">
             {STATUS_STUDENTS.map((st, idx) => {
@@ -1944,20 +1944,20 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
                 <div
                   key={st.ap}
                   className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors"
-                  style={{ background: checked ? '#eef2ff' : 'transparent' }}
+                  style={{ background: checked ? 'var(--color-xeef2ff)' : 'transparent' }}
                 >
                   <span
                     className="w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold text-white border"
                     style={
                       checked
-                        ? { background: '#2B4BF2', borderColor: '#2B4BF2' }
-                        : { borderColor: '#94a3b8', background: '#fff' }
+                        ? { background: 'var(--color-cobalt)', borderColor: 'var(--color-cobalt)' }
+                        : { borderColor: 'var(--color-x94a3b8)', background: 'var(--color-paper)' }
                     }
                   >
                     {checked ? '✓' : ''}
                   </span>
-                  <span className="flex-1 font-semibold text-[#0A0908]">{st.nameCap}</span>
-                  <span className="text-slate-500 font-mono text-xs">App. {st.ap}</span>
+                  <span className="flex-1 font-semibold text-ink">{st.nameCap}</span>
+                  <span className="text-slate-500 text-xs">App. {st.ap}</span>
                   <span className="text-slate-400 text-xs hidden sm:inline">Status unknown</span>
                 </div>
               );
@@ -1965,11 +1965,11 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
           </div>
           <div className="mt-3 flex justify-end">
             <span
-              className="text-xs rounded-lg px-4 py-1.5 font-bold border transition-all"
+              className="text-xs rounded-lg px-4 py-1.5 font-bold border transition"
               style={
                 s2BtnActive
-                  ? { background: '#2B4BF2', color: '#fff', borderColor: '#2B4BF2' }
-                  : { borderColor: '#cbd5e1', color: '#334155', background: '#fff' }
+                  ? { background: 'var(--color-cobalt)', color: 'var(--color-paper)', borderColor: 'var(--color-cobalt)' }
+                  : { borderColor: 'var(--color-xcbd5e1)', color: 'var(--color-x334155)', background: 'var(--color-paper)' }
               }
             >
               Check status (4)
@@ -1984,12 +1984,12 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
               style={{ transform: resultVisible ? 'translateY(-195px)' : 'none' }}
             >
               <div className="w-[170px] shrink-0">
-                <h3 className="text-lg font-normal mb-5 leading-tight text-[#222]">Check Application Status</h3>
-                <div className="text-xs font-bold text-[#b0202a] mb-3">Check Application Status &amp; Print</div>
+                <h3 className="text-lg font-normal mb-5 leading-tight text-x222222">Check Application Status</h3>
+                <div className="text-xs font-bold text-xb0202a mb-3">Check Application Status &amp; Print</div>
                 <div className="text-xs font-bold text-slate-600 mb-5">Work and Visit Lottery Results</div>
-                <div className="bg-[#2f3e55] text-white p-3 rounded-[2px]">
+                <div className="bg-x2f3e55 text-white p-3 rounded-[2px]">
                   <div className="text-base font-bold">
-                    <span className="text-[#8fd14f]">VISA</span> NAVIGATOR
+                    <span className="text-x8fd14f">VISA</span> NAVIGATOR
                   </div>
                   <div className="text-[10px] mt-1 opacity-85">Find a right visa for you</div>
                 </div>
@@ -1999,10 +1999,10 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
                 <div className="text-[10px] text-slate-500 mb-2">
                   ⌂ Check Application Status &gt; Check Application Status &amp; Print
                 </div>
-                <div className="text-[#c0303a] text-2xl font-bold mb-3">Check Application Status &amp; Print</div>
+                <div className="text-xc0303a text-2xl font-bold mb-3">Check Application Status &amp; Print</div>
                 <div className="border border-slate-300 p-3 text-[10.5px] text-slate-600 mb-3 leading-relaxed">
                   · Select your visa application type and enter{' '}
-                  <span className="text-[#c0303a] font-semibold">
+                  <span className="text-xc0303a font-semibold">
                     Application No. or Passport No. along with your full name and date of birth.
                   </span>
                 </div>
@@ -2011,7 +2011,7 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
                 <div className="border border-slate-300 p-3.5 flex gap-4 items-center">
                   <div className="flex-1 space-y-2.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[#d7202a] font-bold">*</span> Type of applications
+                      <span className="text-xd7202a font-bold">*</span> Type of applications
                       <span className="kv-o">
                         <i />
                         Diplomatic office
@@ -2026,31 +2026,31 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
                       </span>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[#d7202a] font-bold">*</span> Select{' '}
+                      <span className="text-xd7202a font-bold">*</span> Select{' '}
                       <span className="kv-in" style={{ minWidth: 105 }}>
                         Application No. ▾
                       </span>
                       <span className={`kv-in ${queryTyped ? 'dn' : ''}`} style={{ minWidth: 115 }}>
                         {queryTyped ? activeStudent.ap : ''}
                       </span>
-                      <span className="text-[#d7202a] font-bold ml-2">*</span> Passport No.
+                      <span className="text-xd7202a font-bold ml-2">*</span> Passport No.
                       <span className={`kv-in ${queryTyped ? 'dn' : ''}`} style={{ minWidth: 95 }}>
                         {queryTyped ? activeStudent.p : ''}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[#d7202a] font-bold">*</span> Name in English
+                      <span className="text-xd7202a font-bold">*</span> Name in English
                       <span className={`kv-in ${queryTyped ? 'dn' : ''}`} style={{ minWidth: 155 }}>
                         {queryTyped ? activeStudent.n : ''}
                       </span>
-                      <span className="text-[#d7202a] font-bold ml-2">*</span> Date of Birth
+                      <span className="text-xd7202a font-bold ml-2">*</span> Date of Birth
                       <span className={`kv-in ${queryTyped ? 'dn' : ''}`} style={{ minWidth: 95 }}>
                         {queryTyped ? activeStudent.d : ''}
                       </span>
                     </div>
                   </div>
                   <div
-                    className="w-[68px] h-[64px] bg-[#2f4466] text-white rounded-[3px] flex flex-col items-center justify-center font-bold text-xs transition-transform"
+                    className="w-[68px] h-[64px] bg-x2f4466 text-white rounded-[3px] flex flex-col items-center justify-center font-bold text-xs transition-transform"
                     style={{ transform: searchPressed ? 'scale(0.92)' : 'none' }}
                   >
                     <Search className="w-4 h-4 mb-1" />
@@ -2082,7 +2082,7 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
                       <th className="bg-slate-100 p-2 border-b text-left">Application Status</th>
                       <td
                         className="p-2 border-b font-bold"
-                        style={{ color: resultVisible ? activeStudent.c : '#222' }}
+                        style={{ color: resultVisible ? activeStudent.c : 'var(--color-x222222)' }}
                       >
                         {resultVisible ? activeStudent.s : ''}
                       </td>
@@ -2100,12 +2100,12 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
           </div>
 
           <div className="kv-bdg" style={{ top: 'auto', bottom: '12px', right: '12px', width: '175px' }}>
-            <div className="text-[#2B4BF2] font-bold">ASTRON bot · checking</div>
+            <div className="text-cobalt font-bold">ASTRON bot · checking</div>
             <div className="text-slate-600 mt-0.5">Student {activeStudentIdx + 1} of 4</div>
             <div className="h-1.5 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
               <div
-                className="h-full bg-[#2B4BF2] transition-all duration-300"
-                style={{ width: `${(activeStudentIdx + 1) * 25}%` }}
+                className="h-full w-full origin-left bg-cobalt transition-transform duration-300"
+                style={{ transform: `scaleX(${(activeStudentIdx + 1) / 4})` }}
               />
             </div>
           </div>
@@ -2120,14 +2120,14 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
               const updated = idx < boardUpdatedCount;
               return (
                 <div key={st.ap} className="flex items-center justify-between gap-3 px-3 py-2">
-                  <span className="font-semibold text-[#0A0908]">{st.nameCap}</span>
+                  <span className="font-semibold text-ink">{st.nameCap}</span>
                   <span className="text-slate-500 text-xs hidden sm:inline">{st.v}</span>
                   <span
                     className="text-[11px] font-bold px-2.5 py-0.5 rounded-full transition-colors"
                     style={
                       updated
                         ? { background: st.b, color: st.c }
-                        : { background: '#f1f5f9', color: '#64748b' }
+                        : { background: 'var(--color-xf1f5f9)', color: 'var(--color-grey-500)' }
                     }
                   >
                     {updated ? st.s : 'Checking…'}
@@ -2140,16 +2140,16 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
 
         <div className={`kv-sc ${sceneIdx === 4 ? 'on' : ''}`} style={{ justifyContent: 'flex-start', paddingTop: '20px' }}>
           <div className="flex flex-wrap justify-between items-baseline gap-2">
-            <div className="text-base sm:text-lg font-bold text-[#0A0908]">Visa status report</div>
+            <div className="text-base sm:text-lg font-bold text-ink">Visa status report</div>
             <div className="text-[11px] text-slate-500">Sample report</div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-3">
             {[
-              ['Students checked', '4', '#0f172a'],
-              ['Permission', '2', '#16A34A'],
-              ['Under review', '1', '#2B4BF2'],
-              ['Need action', '1', '#b45309']
+              ['Students checked', '4', 'var(--color-ink-deep)'],
+              ['Permission', '2', 'var(--color-leaf)'],
+              ['Under review', '1', 'var(--color-cobalt)'],
+              ['Need action', '1', 'var(--color-xb45309)']
             ].map(([lbl, num, col]) => (
               <div key={lbl} className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
                 <span className="text-[10.5px] text-slate-500 block">{lbl}</span>
@@ -2201,7 +2201,7 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
                 </div>
               </div>
               {reportSent && (
-                <div className="ax-arrive text-[#16A34A] font-semibold leading-relaxed px-1">
+                <div className="ax-arrive text-leaf font-semibold leading-relaxed px-1">
                   ✓ Saved as an Excel report
                   <br />✓ Result files downloaded
                 </div>
@@ -2221,9 +2221,9 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
       <div className="flex items-center gap-3 px-1">
         <button
           onClick={() => setPlaying((p) => !p)}
-          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#0A0908] text-white text-xs font-semibold hover:bg-[#2A2A2A] transition shrink-0"
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-ink text-white text-xs font-semibold hover:bg-ink-soft transition shrink-0"
         >
-          {playing ? <Pause className="w-3.5 h-3.5 text-[#D4AF37]" /> : <Play className="w-3.5 h-3.5 text-[#D4AF37]" />}
+          {playing ? <Pause className="w-3.5 h-3.5 text-gold" /> : <Play className="w-3.5 h-3.5 text-gold" />}
           <span>{playing ? 'Pause' : 'Play demo'}</span>
         </button>
         <div
@@ -2232,11 +2232,11 @@ const VisaStatusReportVideoPlayer = ({ autoStart = false }) => {
           className="flex-1 h-2 bg-black/[.08] rounded-full overflow-hidden cursor-pointer relative"
         >
           <div
-            className="h-full bg-[#1FA88E] rounded-full transition-[width] duration-75"
-            style={{ width: `${(elapsed / TOT) * 100}%` }}
+            className="h-full w-full origin-left bg-jade rounded-full transition-transform duration-75"
+            style={{ transform: `scaleX(${elapsed / TOT})` }}
           />
         </div>
-        <span className="ax-num text-xs font-semibold text-[#6B6B6B] min-w-[54px] text-right">
+        <span className="ax-num text-xs font-semibold text-grey-600 min-w-[54px] text-right">
           {Math.floor(elapsed)}s / {TOT}s
         </span>
       </div>
@@ -2252,17 +2252,14 @@ const DualVideoCinemaSection = () => {
 
   return (
     <section id="videos" className="px-4 sm:px-6 py-8 scroll-mt-20">
-      <div className="max-w-[1240px] mx-auto rounded-[32px] bg-[#F7F7F8] ring-1 ring-[#EBEBEB] px-5 sm:px-10 py-14 sm:py-20">
+      <div className="max-w-[1240px] mx-auto rounded-[32px] bg-mist ring-1 ring-line px-5 sm:px-10 py-14 sm:py-20">
         <div className="text-center max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0A0908] text-[#D4AF37] text-xs font-bold uppercase tracking-wider mb-3">
-            ANIMATED DEMOS • INVENTED STUDENTS
-          </div>
           <RevealHeading
             text="See how the bot fills visa forms and checks statuses."
             className="ax-display text-[32px] sm:text-[46px] leading-[1.05] font-semibold"
           />
-          <p className="mt-3 text-[15.5px] text-[#6B6B6B]">
-            These are animations of how the two bots work, not screen recordings. Book a demo to see the real ones.
+          <p className="mt-3 text-[15.5px] text-grey-600">
+            These are animations of how the two bots work, with invented students, not screen recordings. Book a demo to see the real ones.
           </p>
         </div>
 
@@ -2270,52 +2267,52 @@ const DualVideoCinemaSection = () => {
         <div className="mt-8 max-w-[980px] mx-auto grid sm:grid-cols-2 gap-3.5">
           <button
             onClick={() => setActiveVideo('evisa')}
-            className={`text-left p-5 rounded-2xl ring-1 transition-all flex items-start justify-between gap-3 ${
+            className={`text-left p-5 rounded-2xl ring-1 transition flex items-start justify-between gap-3 ${
               activeVideo === 'evisa'
-                ? 'bg-[#0A0908] text-white ring-[#0A0908] shadow-xl'
-                : 'bg-white text-[#0A0908] ring-[#EBEBEB] hover:ring-black/25'
+                ? 'bg-ink text-white ring-ink shadow-xl'
+                : 'bg-white text-ink ring-line hover:ring-black/25'
             }`}
           >
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="px-2.5 py-0.5 rounded-full bg-[#D4AF37] text-[#0A0908] text-[10.5px] font-extrabold">
+                <span className="px-2.5 py-0.5 rounded-full bg-gold text-ink text-[10.5px] font-extrabold">
                   DEMO 1 • 46s
                 </span>
-                <span className={`text-xs ${activeVideo === 'evisa' ? 'text-slate-300' : 'text-[#6B6B6B]'}`}>
+                <span className={`text-xs ${activeVideo === 'evisa' ? 'text-slate-300' : 'text-grey-600'}`}>
                   Form bot
                 </span>
               </div>
               <div className="text-base font-bold">Korean visa form bot</div>
-              <p className={`text-xs mt-1 ${activeVideo === 'evisa' ? 'text-slate-300' : 'text-[#6B6B6B]'}`}>
+              <p className={`text-xs mt-1 ${activeVideo === 'evisa' ? 'text-slate-300' : 'text-grey-600'}`}>
                 The bot types both pages from your Excel sheet. Staff pick the embassy, check, solve the CAPTCHA and submit.
               </p>
             </div>
-            <Plane className={`w-5 h-5 shrink-0 ${activeVideo === 'evisa' ? 'text-[#D4AF37]' : 'text-[#0A0908]'}`} />
+            <Plane className={`w-5 h-5 shrink-0 ${activeVideo === 'evisa' ? 'text-gold' : 'text-ink'}`} />
           </button>
 
           <button
             onClick={() => setActiveVideo('status')}
-            className={`text-left p-5 rounded-2xl ring-1 transition-all flex items-start justify-between gap-3 ${
+            className={`text-left p-5 rounded-2xl ring-1 transition flex items-start justify-between gap-3 ${
               activeVideo === 'status'
-                ? 'bg-[#0A0908] text-white ring-[#0A0908] shadow-xl'
-                : 'bg-white text-[#0A0908] ring-[#EBEBEB] hover:ring-black/25'
+                ? 'bg-ink text-white ring-ink shadow-xl'
+                : 'bg-white text-ink ring-line hover:ring-black/25'
             }`}
           >
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="px-2.5 py-0.5 rounded-full bg-[#1FA88E] text-white text-[10.5px] font-extrabold">
+                <span className="px-2.5 py-0.5 rounded-full bg-jade text-white text-[10.5px] font-extrabold">
                   DEMO 2 • 36s
                 </span>
-                <span className={`text-xs ${activeVideo === 'status' ? 'text-slate-300' : 'text-[#6B6B6B]'}`}>
+                <span className={`text-xs ${activeVideo === 'status' ? 'text-slate-300' : 'text-grey-600'}`}>
                   Status bot
                 </span>
               </div>
               <div className="text-base font-bold">Visa status bot with Excel report</div>
-              <p className={`text-xs mt-1 ${activeVideo === 'status' ? 'text-slate-300' : 'text-[#6B6B6B]'}`}>
+              <p className={`text-xs mt-1 ${activeVideo === 'status' ? 'text-slate-300' : 'text-grey-600'}`}>
                 The bot checks every student on the Korea Visa Portal: VIN result, e-Visa result and visa application status. It downloads the result and marks what changed.
               </p>
             </div>
-            <FileSearch className={`w-5 h-5 shrink-0 ${activeVideo === 'status' ? 'text-[#D4AF37]' : 'text-[#0A0908]'}`} />
+            <FileSearch className={`w-5 h-5 shrink-0 ${activeVideo === 'status' ? 'text-gold' : 'text-ink'}`} />
           </button>
         </div>
 
@@ -2382,36 +2379,32 @@ const StudentPortalFunnelSection = () => {
   const canSend = score === 100 && eligibleCount > 0;
 
   return (
-    <section id="student-portal" className="py-24 lg:py-32 bg-[#F7F7F8] border-b border-[#EBEBEB] scroll-mt-16">
+    <section id="student-portal" className="py-24 lg:py-32 bg-mist border-b border-line scroll-mt-16">
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0A0908] text-[#D4AF37] text-xs font-bold uppercase tracking-wider mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>STUDENT CHECKER DEMO • SAMPLE DATA</span>
-          </div>
           <RevealHeading
             text="Students check themselves. Their file comes to your agency."
             className="ax-display text-[34px] sm:text-[50px] leading-[1.04] font-semibold"
           />
-          <p className="mt-4 text-[16px] text-[#555]">
-            Students upload from their own portal. The Document Checker passes or rejects each file by fixed, written
-            rules — not by guessing. AI is used only as a fallback when the rules cannot decide. Students fix and
+          <p className="mt-4 text-[16px] text-grey-700">
+            A demo with sample data. Students upload from their own portal. The Document Checker passes or rejects each file by fixed, written
+            rules, not by guessing. AI is used only as a fallback when the rules cannot decide. Students fix and
             re-upload until everything passes, so your staff only open complete files.
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 rounded-[28px] bg-white ring-1 ring-[#EBEBEB] p-6 sm:p-8 shadow-sm">
+        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 rounded-[28px] bg-white ring-1 ring-line p-6 sm:p-8 shadow-sm">
           <div className="lg:col-span-6 space-y-4">
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#6B6B6B] mb-1">Target Country</label>
+                <label className="block text-xs font-bold text-grey-600 mb-1">Target Country</label>
                 <select
                   value={country}
                   onChange={(e) => {
                     setCountry(e.target.value);
                     setSentToAgency(false);
                   }}
-                  className="w-full h-11 px-3.5 rounded-xl bg-[#F7F7F8] ring-1 ring-black/10 text-sm font-semibold"
+                  className="w-full h-11 px-3.5 rounded-xl bg-mist ring-1 ring-black/10 text-sm font-semibold"
                 >
                   {Object.keys(PORTAL_UNIVERSITIES).map((c) => (
                     <option key={c} value={c}>
@@ -2421,7 +2414,7 @@ const StudentPortalFunnelSection = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#6B6B6B] mb-1">
+                <label className="block text-xs font-bold text-grey-600 mb-1">
                   Student CGPA: {cgpa.toFixed(2)} / 4.00
                 </label>
                 <input
@@ -2435,7 +2428,7 @@ const StudentPortalFunnelSection = () => {
                     setCgpa(parseFloat(e.target.value));
                     setSentToAgency(false);
                   }}
-                  className="w-full mt-3 accent-[#0A0908]"
+                  className="w-full mt-3 accent-ink"
                 />
               </div>
             </div>
@@ -2444,37 +2437,37 @@ const StudentPortalFunnelSection = () => {
               {results.map((u) => (
                 <div
                   key={u.name}
-                  className="p-3.5 rounded-xl bg-[#F7F7F8] ring-1 ring-[#EBEBEB] flex items-center justify-between text-xs"
+                  className="p-3.5 rounded-xl bg-mist ring-1 ring-line flex items-center justify-between text-xs"
                 >
                   <div>
                     <div className="font-bold text-sm">{u.name}</div>
-                    <div className="text-[#6B6B6B]">
+                    <div className="text-grey-600">
                       {u.city} • sample rule: CGPA {u.match.toFixed(2)}
                     </div>
                   </div>
                   <span
                     className={`px-2 py-0.5 rounded font-bold shrink-0 ${
                       u.tier === 'Below rule'
-                        ? 'bg-white ring-1 ring-black/10 text-[#6B6B6B]'
-                        : 'bg-[#0A0908] text-[#D4AF37]'
+                        ? 'bg-white ring-1 ring-black/10 text-grey-600'
+                        : 'bg-ink text-gold'
                     }`}
                   >
                     {u.tier}
                   </span>
                 </div>
               ))}
-              <p className="text-xs text-[#6B6B6B]">
+              <p className="text-xs text-grey-600">
                 Invented universities and rules, to show how it works. {eligibleCount} of {results.length} possible at
                 this CGPA.
               </p>
             </div>
           </div>
 
-          <div className="lg:col-span-6 rounded-2xl bg-[#0A0908] text-white p-6 flex flex-col justify-between">
+          <div className="lg:col-span-6 rounded-2xl bg-ink text-white p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase text-[#D4AF37]">DOCUMENTS IN HAND</span>
-                <span className="text-2xl font-bold text-[#1FA88E] ax-num">{score}% Ready</span>
+                <span className="text-xs font-bold text-gold">Documents in hand</span>
+                <span className="text-2xl font-bold text-jade ax-num">{score}% Ready</span>
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
@@ -2492,7 +2485,7 @@ const StudentPortalFunnelSection = () => {
                     }}
                     className={`p-3 rounded-xl text-left font-semibold flex items-center justify-between transition ${
                       docs[key]
-                        ? 'bg-[#1FA88E]/20 text-[#7FE0CB] ring-1 ring-[#1FA88E]/40'
+                        ? 'bg-jade/20 text-teal-light ring-1 ring-jade/40'
                         : 'bg-white/10 text-slate-400'
                     }`}
                   >
@@ -2506,7 +2499,7 @@ const StudentPortalFunnelSection = () => {
             <button
               onClick={() => setSentToAgency(true)}
               disabled={!canSend}
-              className="mt-6 w-full min-h-12 px-3 py-2 rounded-xl bg-[#D4AF37] text-[#0A0908] font-bold text-sm disabled:bg-white/15 disabled:text-slate-300 disabled:cursor-not-allowed"
+              className="mt-6 w-full min-h-12 px-3 py-2 rounded-xl bg-gold text-ink font-bold text-sm disabled:bg-white/15 disabled:text-slate-300 disabled:cursor-not-allowed"
             >
               {eligibleCount === 0
                 ? 'No university fits this CGPA'
@@ -2571,7 +2564,7 @@ const TypingTimeCalculator = () => {
   const [files, setFiles] = useState(30);
   const hours = (min) => Math.round((files * min) / 6) / 10;
   return (
-    <div className="mt-10 rounded-[26px] bg-white ring-1 ring-[#EBEBEB] p-6 sm:p-8 grid md:grid-cols-3 gap-6 items-center">
+    <div className="mt-10 rounded-[26px] bg-white ring-1 ring-line p-6 sm:p-8 grid md:grid-cols-3 gap-6 items-center">
       <div>
         <label htmlFor="visa-files" className="block text-sm font-bold">
           Visa forms your agency fills per month: {files}
@@ -2584,22 +2577,22 @@ const TypingTimeCalculator = () => {
           step="5"
           value={files}
           onChange={(e) => setFiles(Number(e.target.value))}
-          className="w-full mt-3 accent-[#0A0908]"
+          className="w-full mt-3 accent-ink"
         />
       </div>
       <div>
-        <div className="text-xs text-[#6B6B6B]">Typing by hand (15–20 min each)</div>
+        <div className="text-xs text-grey-600">Typing by hand (15 to 20 min each)</div>
         <div className="ax-display ax-num text-3xl font-bold">
-          {hours(HAND_MIN)}–{hours(HAND_MAX)} hours
+          {hours(HAND_MIN)} to {hours(HAND_MAX)} hours
         </div>
-        <div className="text-xs text-[#6B6B6B] mt-1">
+        <div className="text-xs text-grey-600 mt-1">
           The bot does this typing. Your staff still check and submit.
         </div>
       </div>
       <div>
-        <div className="text-xs text-[#6B6B6B]">Full System, paid once</div>
+        <div className="text-xs text-grey-600">Full System, paid once</div>
         <div className="ax-display ax-num text-3xl font-bold">Negotiable</div>
-        <div className="text-xs text-[#6B6B6B] mt-1">1 month training • 2 years IT support • no monthly fee</div>
+        <div className="text-xs text-grey-600 mt-1">1 month of training, 2 years of IT support, no monthly fee</div>
       </div>
     </div>
   );
@@ -2688,14 +2681,14 @@ export default function App() {
   };
 
   return (
-    <div className="ax-root min-h-screen bg-white text-[#0A0908] antialiased selection:bg-[#0A0908] selection:text-white">
+    <div className="ax-root min-h-screen bg-white text-ink antialiased selection:bg-ink selection:text-white">
       <MotionStyles />
 
       {/* Top Scroll Progress Bar */}
       <div className="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none">
         <div
-          className="h-full bg-gradient-to-r from-[#0A0908] via-[#D4AF37] to-[#1FA88E] transition-[width] duration-75"
-          style={{ width: `${scrollProgress}%` }}
+          className="h-full w-full origin-left bg-gradient-to-r from-ink via-gold to-jade transition-transform duration-75"
+          style={{ transform: `scaleX(${scrollProgress / 100})` }}
         />
       </div>
 
@@ -2705,10 +2698,10 @@ export default function App() {
       <header className="fixed inset-x-0 top-0 z-40 px-4 sm:px-6 pt-4">
         <nav
           aria-label="Main"
-          className={`mx-auto max-w-[1220px] h-[60px] pl-5 pr-2.5 flex items-center justify-between rounded-2xl bg-white/90 backdrop-blur-xl ring-1 transition-all duration-300 ${
+          className={`mx-auto max-w-[1220px] h-[60px] pl-5 pr-2.5 flex items-center justify-between rounded-2xl bg-white ring-1 transition duration-300 ${
             scrolled
-              ? 'ring-black/[.08] shadow-[0_12px_40px_-16px_rgba(0,0,0,.22)]'
-              : 'ring-black/[.05] shadow-[0_4px_20px_-12px_rgba(0,0,0,.1)]'
+              ? 'ring-black/[.08] shadow-nav'
+              : 'ring-black/[.05] shadow-nav-rest'
           }`}
         >
           <a
@@ -2722,7 +2715,7 @@ export default function App() {
             <AstronLogo darkText={true} size="sm" />
           </a>
 
-          <div className="hidden xl:flex items-center gap-6 whitespace-nowrap text-[13.5px] font-medium text-[#555]">
+          <div className="hidden xl:flex items-center gap-6 whitespace-nowrap text-[13.5px] font-medium text-grey-700">
             {[
               { id: 'product', label: 'Product' },
               { id: 'lifecycle', label: '13-Step Pipeline' },
@@ -2743,7 +2736,7 @@ export default function App() {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="absolute inset-0 translate-y-full text-[#0A0908] font-semibold transition-transform duration-300 ease-out group-hover:translate-y-0"
+                  className="absolute inset-0 translate-y-full text-ink font-semibold transition-transform duration-300 ease-out group-hover:translate-y-0"
                 >
                   {link.label}
                 </span>
@@ -2754,7 +2747,7 @@ export default function App() {
           <div className="hidden sm:flex items-center ml-auto mr-2.5 xl:ml-0 xl:mr-0">
             <button
               onClick={() => openDemo()}
-              className="px-4 sm:px-5 h-10 whitespace-nowrap rounded-xl text-[13.5px] font-bold bg-[#0A0908] text-white hover:bg-[#2A2A2A] shadow-md transition active:scale-[.98]"
+              className="px-4 sm:px-5 h-10 whitespace-nowrap rounded-xl text-[13.5px] font-bold bg-ink text-white hover:bg-ink-soft shadow-md transition active:scale-[.98]"
             >
               Book a Demo
             </button>
@@ -2762,7 +2755,7 @@ export default function App() {
 
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="xl:hidden w-10 h-10 grid place-items-center rounded-xl bg-[#F2F2F2]"
+            className="xl:hidden w-10 h-10 grid place-items-center rounded-xl bg-xf2f2f2"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
@@ -2772,12 +2765,12 @@ export default function App() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-white/95 backdrop-blur-xl p-6 flex flex-col xl:hidden">
+        <div className="fixed inset-0 z-50 bg-white p-6 flex flex-col xl:hidden">
           <div className="flex items-center justify-between">
             <AstronLogo darkText={true} size="sm" />
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="w-10 h-10 grid place-items-center rounded-xl bg-[#F2F2F2]"
+              className="w-10 h-10 grid place-items-center rounded-xl bg-xf2f2f2"
             >
               <X className="w-5 h-5" />
             </button>
@@ -2807,7 +2800,7 @@ export default function App() {
               setMobileMenuOpen(false);
               openDemo();
             }}
-            className="w-full h-12 rounded-xl bg-[#0A0908] text-white font-bold text-sm"
+            className="w-full h-12 rounded-xl bg-ink text-white font-bold text-sm"
           >
             Book a 15-Minute Demo
           </button>
@@ -2820,43 +2813,35 @@ export default function App() {
       <section id="top" className="relative overflow-hidden bg-white pt-32 sm:pt-36 pb-10">
         <div
           className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(65% 50% at 50% 0%, #F3F4F6 0%, #FFFFFF 75%)' }}
+          style={{ background: 'radial-gradient(65% 50% at 50% 0%, var(--color-xf3f4f6) 0%, var(--color-paper) 75%)' }}
         />
         <div className="relative max-w-[1240px] mx-auto px-5 sm:px-8 flex flex-col items-center text-center">
-          <div
-            className="ax-rise inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0A0908] text-[#D4AF37] text-xs font-bold tracking-wider uppercase shadow-sm"
-            style={{ animationDelay: '.05s' }}
-          >
-            <span className="w-2 h-2 rounded-full bg-[#D4AF37] ax-live" />
-            <span>FOR STUDY-ABROAD AGENCIES IN DHAKA</span>
-          </div>
-
           <h1
-            className="ax-display ax-rise mt-6 max-w-[1060px] text-[36px] leading-[1.05] sm:text-[54px] lg:text-[62px] font-semibold text-[#0A0908]"
+            className="ax-display ax-rise mt-6 max-w-[1060px] text-[36px] leading-[1.05] sm:text-[54px] lg:text-[62px] font-semibold text-ink"
             style={{ animationDelay: '.14s' }}
           >
             The bot types every form. Your staff press submit.
           </h1>
 
           <p
-            className="ax-rise mt-5 max-w-[720px] text-[16.5px] text-[#555]"
+            className="ax-rise mt-5 max-w-[720px] text-[16.5px] text-grey-700"
             style={{ animationDelay: '.2s' }}
           >
-            One Korea admission pipeline for your agency: students upload documents, the checker passes or rejects
+            One Korea admission pipeline for study-abroad agencies in Dhaka: students upload documents, the checker passes or rejects
             them by fixed rules, bots fill the university and visa forms, check VIN, e-Visa and visa status, and rename
             SWIFT slips and tickets. Your staff review and press submit. Buy it once; it runs on your own server.
           </p>
           <p
-            className="ax-rise mt-3 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm font-semibold text-[#13836E]"
+            className="ax-rise mt-3 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm font-semibold text-teal-deep"
             style={{ animationDelay: '.24s' }}
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>Used every working day by</span>
-            <a href="https://keystoneoverseasbd.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#0A0908]">
+            <a href="https://keystoneoverseasbd.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
               Keystone Overseas BD
             </a>
             <span>and</span>
-            <a href="https://hangeul.com.bd" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#0A0908]">
+            <a href="https://hangeul.com.bd" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
               Hangeul Bangladesh
             </a>
           </p>
@@ -2867,16 +2852,16 @@ export default function App() {
           >
             <button
               onClick={() => openDemo()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl h-12 px-6 text-[15px] font-bold bg-[#0A0908] text-white hover:bg-[#2A2A2A] shadow-lg transition active:scale-[.98]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl h-12 px-6 text-[15px] font-bold bg-ink text-white hover:bg-ink-soft shadow-lg transition active:scale-[.98]"
             >
               <span>Book a 15-Min Demo</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
               onClick={() => scrollTo('lifecycle')}
-              className="inline-flex items-center justify-center gap-2 rounded-xl h-12 px-6 text-[15px] font-semibold bg-white text-[#0A0908] ring-1 ring-inset ring-black/15 hover:ring-black/35 transition"
+              className="inline-flex items-center justify-center gap-2 rounded-xl h-12 px-6 text-[15px] font-semibold bg-white text-ink ring-1 ring-inset ring-black/15 hover:ring-black/35 transition"
             >
-              <Play className="w-4 h-4 text-[#2B4BF2]" />
+              <Play className="w-4 h-4 text-cobalt" />
               <span>See the 13 steps</span>
             </button>
           </div>
@@ -2929,19 +2914,16 @@ export default function App() {
       {/* =====================================================================
           7. TRANSPARENT TAKA PRICING (#pricing)
       ===================================================================== */}
-      <section id="pricing" className="py-24 lg:py-32 bg-[#F7F7F8] scroll-mt-16">
+      <section id="pricing" className="py-24 lg:py-32 bg-mist scroll-mt-16">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div>
-              <div className="text-xs font-bold uppercase tracking-widest text-[#9A7410] mb-2">
-                CLEAR PRICES IN TAKA
-              </div>
               <RevealHeading
                 text="Buy it once. It runs in your own office."
                 className="ax-display text-[34px] sm:text-[50px] leading-[1.04] font-semibold max-w-[740px]"
               />
-              <p className="mt-4 max-w-[640px] text-[15px] text-[#555]">
-                No monthly subscription. You pay one price, we install the system on your server, train your staff
+              <p className="mt-4 max-w-[640px] text-[15px] text-grey-700">
+                Clear prices in taka and no monthly subscription. You pay one price, we install the system on your server, train your staff
                 for a month and keep every bot working for two years.
               </p>
             </div>
@@ -2955,20 +2937,20 @@ export default function App() {
                 key={tier.name}
                 className={`rounded-[26px] p-8 flex flex-col justify-between ${
                   tier.featured
-                    ? 'bg-[#0A0908] text-white shadow-2xl ring-2 ring-[#D4AF37]'
-                    : 'bg-white ring-1 ring-[#EBEBEB]'
+                    ? 'bg-ink text-white shadow-2xl ring-2 ring-gold'
+                    : 'bg-white ring-1 ring-line'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="ax-display-sm text-xl">{tier.name}</h3>
                     {tier.featured && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#D4AF37] text-[#0A0908] text-[10.5px] font-extrabold uppercase">
+                      <span className="px-2.5 py-0.5 rounded-full bg-gold text-ink text-[10.5px] font-extrabold">
                         Whole pipeline
                       </span>
                     )}
                   </div>
-                  <p className={`text-xs mt-1 ${tier.featured ? 'text-slate-400' : 'text-[#6B6B6B]'}`}>
+                  <p className={`text-xs mt-1 ${tier.featured ? 'text-slate-400' : 'text-grey-600'}`}>
                     {tier.desc}
                   </p>
 
@@ -2979,31 +2961,31 @@ export default function App() {
                         <span aria-hidden="true" className="ax-display ax-num text-5xl font-bold blur-[7px] select-none">
                           ৳0,00,000
                         </span>
-                        <span className="text-sm font-bold text-[#D4AF37]">Let's negotiate</span>
+                        <span className="text-sm font-bold text-gold">Let’s negotiate</span>
                       </>
                     ) : (
                       <>
                         <span className="ax-display ax-num text-5xl font-bold">{tier.priceLabel}</span>
-                        <span className={`text-xs ${tier.featured ? 'text-slate-400' : 'text-[#6B6B6B]'}`}>
+                        <span className={`text-xs ${tier.featured ? 'text-slate-400' : 'text-grey-600'}`}>
                           one-time
                         </span>
                       </>
                     )}
                   </div>
-                  <div className={`mt-2 text-xs ${tier.featured ? 'text-[#F0DC9A]' : 'text-[#6B6B6B]'}`}>
+                  <div className={`mt-2 text-xs ${tier.featured ? 'text-xf0dc9a' : 'text-grey-600'}`}>
                     {tier.setup}
                   </div>
 
                   <ul
                     className={`mt-6 pt-6 border-t space-y-3 text-sm ${
-                      tier.featured ? 'border-white/10 text-slate-200' : 'border-[#EBEBEB] text-[#0A0908]'
+                      tier.featured ? 'border-white/10 text-slate-200' : 'border-line text-ink'
                     }`}
                   >
                     {tier.features.map((f) => (
                       <li key={f} className="flex gap-2.5">
                         <Check
                           className={`w-4 h-4 shrink-0 mt-0.5 ${
-                            tier.featured ? 'text-[#D4AF37]' : 'text-[#13836E]'
+                            tier.featured ? 'text-gold' : 'text-teal-deep'
                           }`}
                         />
                         <span>{f}</span>
@@ -3016,8 +2998,8 @@ export default function App() {
                   onClick={() => openDemo(`${tier.name}, one-time (${tier.priceLabel})`)}
                   className={`mt-8 w-full h-12 rounded-xl text-sm font-bold transition ${
                     tier.featured
-                      ? 'bg-[#D4AF37] text-[#0A0908] hover:bg-[#E5A93C]'
-                      : 'bg-[#0A0908] text-white hover:bg-[#2A2A2A]'
+                      ? 'bg-gold text-ink hover:bg-gold-hover'
+                      : 'bg-ink text-white hover:bg-ink-soft'
                   }`}
                 >
                   {tier.cta}
@@ -3026,10 +3008,10 @@ export default function App() {
             ))}
           </div>
 
-          <div className="mt-6 p-5 rounded-2xl bg-white ring-1 ring-[#EBEBEB] flex items-center gap-3 text-xs text-[#6B6B6B]">
-            <ShieldCheck className="w-5 h-5 text-[#0A0908] shrink-0" />
+          <div className="mt-6 p-5 rounded-2xl bg-white ring-1 ring-line flex items-center gap-3 text-xs text-grey-600">
+            <ShieldCheck className="w-5 h-5 text-ink shrink-0" />
             <span>
-              <strong className="text-[#0A0908]">Usage, billed on top:</strong> Outgoing 096 calls ~৳0.45–0.55/min • Masking SMS ~৳0.40–0.70/SMS • Official Meta WhatsApp fees at actuals.
+              <strong className="text-ink">Usage, billed on top:</strong> outgoing 096 calls about ৳0.45 to ৳0.55 a minute; masking SMS about ৳0.40 to ৳0.70 each; official Meta WhatsApp fees at actual cost.
             </span>
           </div>
         </div>
@@ -3041,7 +3023,7 @@ export default function App() {
       {/* =====================================================================
           FOOTER
       ===================================================================== */}
-      <footer className="bg-white border-t border-[#EBEBEB] py-12 text-xs text-[#6B6B6B]">
+      <footer className="bg-white border-t border-line py-12 text-xs text-grey-600">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
             <AstronLogo darkText={true} size="sm" />
@@ -3049,33 +3031,33 @@ export default function App() {
               Korea admission pipeline and visa bots for study-abroad agencies in Bangladesh.
             </p>
             <address className="mt-2 not-italic leading-relaxed">
-              ASTRON is a product of <strong className="text-[#0A0908]">ASM Traders</strong> · CEO Saemur Rahman
+              ASTRON is a product of <strong className="text-ink">ASM Traders</strong> · CEO Saemur Rahman
               <br />
               House 01, Manama Tower, Lift 08, Road 13, Dhanmondi, Dhaka 1209
             </address>
             <p className="mt-2">
               In daily use at{' '}
-              <a href="https://keystoneoverseasbd.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#0A0908]">
+              <a href="https://keystoneoverseasbd.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
                 Keystone Overseas BD
               </a>{' '}
               and{' '}
-              <a href="https://hangeul.com.bd" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#0A0908]">
+              <a href="https://hangeul.com.bd" target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
                 Hangeul Bangladesh
               </a>
-              . Student data stays on the agency's own server.
+              . Student data stays on the agency’s own server.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">
-            <button onClick={() => setLegalModal('privacy')} className="hover:text-[#0A0908]">
+            <button onClick={() => setLegalModal('privacy')} className="hover:text-ink">
               Privacy Policy
             </button>
-            <button onClick={() => setLegalModal('terms')} className="hover:text-[#0A0908]">
+            <button onClick={() => setLegalModal('terms')} className="hover:text-ink">
               Terms of Service
             </button>
-            <a href={`tel:+88${BUSINESS_PHONE}`} className="font-semibold text-[#0A0908]">
+            <a href={`tel:+88${BUSINESS_PHONE}`} className="font-semibold text-ink">
               Call / WhatsApp: {BUSINESS_PHONE}
             </a>
-            <button onClick={() => openDemo()} className="font-semibold text-[#0A0908]">
+            <button onClick={() => openDemo()} className="font-semibold text-ink">
               Book a Demo
             </button>
           </div>
@@ -3087,7 +3069,7 @@ export default function App() {
       ===================================================================== */}
       {demoModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
           onClick={() => setDemoModalOpen(false)}
         >
           <div
@@ -3097,7 +3079,7 @@ export default function App() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="ax-display-sm text-2xl">Book a 15-Minute Demo</h3>
-                <p className="text-xs text-[#6B6B6B] mt-1">Plan: {selectedPlan}</p>
+                <p className="text-xs text-grey-600 mt-1">Plan: {selectedPlan}</p>
               </div>
               <button
                 onClick={() => setDemoModalOpen(false)}
@@ -3109,11 +3091,11 @@ export default function App() {
 
             {leadLink ? (
               <div className="py-4 text-center space-y-3" role="status">
-                <MessageSquare className="w-10 h-10 mx-auto text-[#13836E]" />
+                <MessageSquare className="w-10 h-10 mx-auto text-teal-deep" />
                 <h4 className="text-lg font-bold">
                   {waOpened ? 'One more step: press Send in WhatsApp' : 'Your browser blocked the WhatsApp window'}
                 </h4>
-                <p className="text-xs text-[#6B6B6B]">
+                <p className="text-xs text-grey-600">
                   {waOpened
                     ? 'WhatsApp opened with your message ready. We only receive it after you press Send there.'
                     : 'Nothing was sent yet. Use the button below to open WhatsApp, then press Send.'}
@@ -3122,7 +3104,7 @@ export default function App() {
                   href={leadLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block w-full py-3 rounded-xl bg-[#0A0908] text-white text-sm font-bold"
+                  className="block w-full py-3 rounded-xl bg-ink text-white text-sm font-bold"
                 >
                   {waOpened ? 'Open WhatsApp again' : 'Open WhatsApp'}
                 </a>
@@ -3135,18 +3117,18 @@ export default function App() {
                   </p>
                 )}
                 <div>
-                  <label className="block text-xs font-semibold text-[#6B6B6B] mb-1">Your Name *</label>
+                  <label className="block text-xs font-semibold text-grey-600 mb-1">Your Name *</label>
                   <input
                     required
                     placeholder="Mahbubul Alam"
                     aria-label="Your Name"
                     value={demoForm.name}
                     onChange={(e) => setDemoForm({ ...demoForm, name: e.target.value })}
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#F7F7F8] ring-1 ring-black/10 text-sm"
+                    className="w-full h-11 px-3.5 rounded-xl bg-mist ring-1 ring-black/10 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#6B6B6B] mb-1">
+                  <label className="block text-xs font-semibold text-grey-600 mb-1">
                     Agency Name
                   </label>
                   <input
@@ -3154,11 +3136,11 @@ export default function App() {
                     aria-label="Agency Name"
                     value={demoForm.organization}
                     onChange={(e) => setDemoForm({ ...demoForm, organization: e.target.value })}
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#F7F7F8] ring-1 ring-black/10 text-sm"
+                    className="w-full h-11 px-3.5 rounded-xl bg-mist ring-1 ring-black/10 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#6B6B6B] mb-1">
+                  <label className="block text-xs font-semibold text-grey-600 mb-1">
                     WhatsApp Number or Email *
                   </label>
                   <input
@@ -3167,7 +3149,7 @@ export default function App() {
                     aria-label="WhatsApp Number or Email"
                     value={demoForm.phoneOrEmail}
                     onChange={(e) => setDemoForm({ ...demoForm, phoneOrEmail: e.target.value })}
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#F7F7F8] ring-1 ring-black/10 text-sm"
+                    className="w-full h-11 px-3.5 rounded-xl bg-mist ring-1 ring-black/10 text-sm"
                   />
                 </div>
                 {demoError && (
@@ -3178,15 +3160,15 @@ export default function App() {
                 <button
                   type="submit"
                   disabled={!LEADS_WHATSAPP}
-                  className="w-full h-12 rounded-xl bg-[#0A0908] text-white font-bold text-sm hover:bg-[#2A2A2A] disabled:bg-[#B5B5B5] disabled:cursor-not-allowed"
+                  className="w-full h-12 rounded-xl bg-ink text-white font-bold text-sm hover:bg-ink-soft disabled:bg-xb5b5b5 disabled:cursor-not-allowed"
                 >
                   {LEADS_WHATSAPP ? 'Continue in WhatsApp' : 'Booking not open yet'}
                 </button>
               </form>
             )}
-            <p className="text-xs text-center text-[#6B6B6B]">
+            <p className="text-xs text-center text-grey-600">
               Or call{' '}
-              <a href={`tel:+88${BUSINESS_PHONE}`} className="font-bold text-[#0A0908]">
+              <a href={`tel:+88${BUSINESS_PHONE}`} className="font-bold text-ink">
                 {BUSINESS_PHONE}
               </a>
             </p>
@@ -3199,7 +3181,7 @@ export default function App() {
       ===================================================================== */}
       {legalModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
           onClick={() => setLegalModal(null)}
         >
           <div
@@ -3217,7 +3199,7 @@ export default function App() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-sm text-[#6B6B6B] leading-relaxed">
+            <p className="text-sm text-grey-600 leading-relaxed">
               {legalModal === 'privacy'
                 ? 'This page does not save what you type. The demo form only opens WhatsApp with your message ready, and nothing is sent until you press Send there. All students shown on this page are invented.'
                 : 'ASTRON is sold as a monthly or annual subscription. Outgoing 096 calls, SMS and Meta WhatsApp fees are billed on top.'}
