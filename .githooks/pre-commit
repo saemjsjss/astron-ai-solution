@@ -1,2 +1,2 @@
 #!/bin/sh
-node scripts/guard-real-data.mjs
+node scripts/guard-real-data-cli.mjs
