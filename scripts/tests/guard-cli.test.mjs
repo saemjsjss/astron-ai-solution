@@ -82,3 +82,36 @@ test('the check reads the staged content, not the working copy', () => {
     assertBlocked(runCli(dir));
   });
 });
+
+const BIN = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0x01, 0x02, 0x00]);
+function stage(dir, rel, content) {
+  mkdirSync(dirname(join(dir, rel)), { recursive: true });
+  writeFileSync(join(dir, rel), content);
+  git(dir, 'add', rel);
+}
+test('a binary image staged under private/ blocks the commit', () => {
+  withRepo((dir) => {
+    stage(dir, 'private/x.png', BIN);
+    assertBlocked(runCli(dir));
+  });
+});
+test('a binary image staged under Import-Output/ blocks the commit', () => {
+  withRepo((dir) => {
+    stage(dir, 'Import-Output/y.jpg', BIN);
+    assertBlocked(runCli(dir));
+  });
+});
+test('a text file with a synthetic phone number named leak.png blocks the commit', () => {
+  withRepo((dir) => {
+    stage(dir, 'leak.png', `call ${PHONE}\n`);
+    const r = runCli(dir);
+    assertBlocked(r);
+    assert.match(r.stderr, /leak\.png:1/);
+  });
+});
+test('a genuine binary image elsewhere passes', () => {
+  withRepo((dir) => {
+    stage(dir, 'assets/logo.png', BIN);
+    assert.equal(runCli(dir).status, 0);
+  });
+});
