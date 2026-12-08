@@ -10,12 +10,12 @@ export function verifierFor(order, verifiers) {
   return null;
 }
 
-async function ensureStaff(c, agencyId, names) {
+async function ensureStaff(c, agencyId, names, role = 'accounts') {
   const ids = {};
   for (const name of names) {
     const { data: found } = await c.from('staff').select('id').eq('agency_id', agencyId).eq('full_name', name).maybeSingle();
     if (found) { ids[name] = found.id; continue; }
-    const { data, error } = await c.from('staff').insert({ agency_id: agencyId, full_name: name, role: 'accounts' }).select('id').single();
+    const { data, error } = await c.from('staff').insert({ agency_id: agencyId, full_name: name, role }).select('id').single();
     if (error) throw error; ids[name] = data.id;
   }
   return ids;
@@ -26,7 +26,8 @@ export async function load(c, agencyId, out, { verifiers = [] } = {}) {
   const { data: unis, error: ue } = await c.from('universities').upsert(uniNames.map((name) => ({ agency_id: agencyId, name })), { onConflict: 'agency_id,name' }).select();
   if (ue) throw ue;
   const uniId = Object.fromEntries(unis.map((u) => [u.name, u.id]));
-  const rows = out.students.map(({ consultant_name, chosen_university_name, ...s }) => ({ ...s, agency_id: agencyId, chosen_university_id: uniId[chosen_university_name] ?? null }));
+  const consultantIds = await ensureStaff(c, agencyId, [...new Set(out.students.map((s) => s.consultant_name).filter(Boolean))], 'consultant');
+  const rows = out.students.map(({ consultant_name, chosen_university_name, hangeul_stage, ...s }) => ({ ...s, agency_id: agencyId, chosen_university_id: uniId[chosen_university_name] ?? null, consultant_id: consultantIds[consultant_name] ?? null }));
   const { data: studs, error: se } = await c.from('students').upsert(rows, { onConflict: 'hangeul_student_id' }).select('id, hangeul_student_id');
   if (se) throw se;
   const sid = Object.fromEntries(studs.map((s) => [s.hangeul_student_id, s.id]));
@@ -34,8 +35,8 @@ export async function load(c, agencyId, out, { verifiers = [] } = {}) {
   await c.from('applications').delete().in('student_id', ids);
   const apps = out.applications.map((a) => ({ agency_id: agencyId, student_id: sid[a.hangeulId], university_id: uniId[a.university], program: a.program || "MASTER'S DEGREE", status: a.status }));
   if (apps.length) { const { error } = await c.from('applications').insert(apps); if (error) throw error; }
-  await c.from('flags').delete().in('student_id', ids).is('closed_at', null).eq('note', 'import');
-  const flags = out.flags.map((f) => ({ agency_id: agencyId, student_id: sid[f.hangeulId], kind: f.kind, note: 'import' }));
+  await c.from('flags').delete().in('student_id', ids).is('closed_at', null).like('note', 'import%');
+  const flags = out.flags.map((f) => ({ agency_id: agencyId, student_id: sid[f.hangeulId], kind: f.kind, note: f.note || 'import' }));
   if (flags.length) { const { error } = await c.from('flags').insert(flags); if (error) throw error; }
   const staffIds = await ensureStaff(c, agencyId, verifiers.map((v) => v.name));
   await c.from('payments').delete().in('student_id', ids).eq('kind', 'import');
@@ -50,5 +51,8 @@ export async function load(c, agencyId, out, { verifiers = [] } = {}) {
   if (docs.length) { const { error } = await c.from('documents').insert(docs); if (error) throw error; }
   const visa = (out.visa || []).map((x) => ({ agency_id: agencyId, student_id: sid[x.hangeulId], vin_status: x.vin_status, result: x.result }));
   if (visa.length) { const { error } = await c.from('visa_cases').upsert(visa, { onConflict: 'student_id' }); if (error) throw error; }
+  await c.from('stage_events').delete().in('student_id', ids).eq('reason', 'import');
+  const evs = out.students.map((s) => ({ agency_id: agencyId, student_id: sid[s.hangeul_student_id], from_stage: null, to_stage: s.stage, reason: 'import' }));
+  if (evs.length) { const { error } = await c.from('stage_events').insert(evs); if (error) throw error; }
   return { students: studs.length, applications: apps.length, flags: flags.length, payments: pays.length, documents: docs.length, visa: visa.length };
 }

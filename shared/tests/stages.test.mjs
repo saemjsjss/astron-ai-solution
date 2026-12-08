@@ -51,3 +51,13 @@ test('each stage needs its proof', () => {
   assert.equal(canMove('vin', 'visa_filed', { visa: { vin_status: 'Issued' } }).ok, true);
   assert.equal(canMove('visa_decided', 'departure', { visa: { result: 'refused' } }).ok, false);
 });
+
+import { deriveStage } from '../stages.js';
+test('import walks from Lead and stops at the first missing proof', () => {
+  const docs = [{ type: 'passport', status: 'checking' }, { type: 'payment_receipt', status: 'approved' }];
+  assert.deepEqual(deriveStage({ docs: [{ type: 'payment_receipt', status: 'approved' }], payments: [{ status: 'verified' }] }), { stage: 'lead', missing: ['passport not uploaded'] });
+  assert.equal(deriveStage({ docs, payments: [{ status: 'verified' }] }).stage, 'documents');
+  const far = deriveStage({ docs, payments: [{ status: 'verified' }], applications: [{ status: 'accepted' }], confirmedThrough: new Set(['documents', 'file_ready']) });
+  assert.deepEqual(far, { stage: 'offer_tuition', missing: ['checklist not complete'] });
+  assert.equal(deriveStage({ docs, payments: [{ status: 'verified' }], applications: [{ status: 'accepted' }], confirmedThrough: new Set(['file_ready']) }).stage, 'documents');
+});

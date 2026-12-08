@@ -103,3 +103,16 @@ export function canMove(from, to, facts) {
   const missing = missingProof(from, facts);
   return { ok: missing.length === 0, missing };
 }
+
+// ---- Import: walk a student from Lead, one stage at a time, as far as the proof goes ----
+// evidence = { docs, payments, applications, checklist, visa, confirmedThrough: Set of stages a person already confirmed }
+// Returns the first stage whose proof is missing (or 'completed'), plus what is missing there.
+export function deriveStage(evidence) {
+  let stage = 'lead';
+  for (;;) {
+    if (stage === 'completed') return { stage, missing: [] };
+    const missing = missingProof(stage, { ...evidence, confirmed: (evidence.confirmedThrough || new Set()).has(stage) });
+    if (missing.length) return { stage, missing };
+    stage = NEXT[stage];
+  }
+}

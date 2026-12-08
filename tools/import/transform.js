@@ -1,4 +1,4 @@
-import { mapHangeulStage, evidenceFlags, STAGES } from '../../shared/stages.js';
+import { mapHangeulStage, deriveStage, STAGES } from '../../shared/stages.js';
 import { stageOf, docsKind } from './validate.js';
 
 // Hangeul writes "—" for an empty field. ASTRON stores it as empty (null); the raw value stays in hangeul_record.
@@ -44,7 +44,8 @@ export function transform(run) {
       sponsor_relation: v(d['Sponsor']), sponsor_occupation: v(d['Sponsor Occupation']), bank_solvency: v(d['Bank Solvency']), source: v(d['How Heard']),
       preferred_university: v(d['Preferred University']), final_university: v(d['Final University']), applied_on: v(d['Applied On']),
       consultant_name: v(d['Consultant']), chosen_university_name: chosen,
-      stage: mapped.stage,
+      stage: null, // set below from the proof, not from Hangeul's stage
+      hangeul_stage: x.list.stage,
       hangeul_record: { list: x.list, detail: d, export: x.export ?? null, payment: x.payment ?? null, progress: x.progress ?? [] }
     });
     x.applications.forEach((a) => out.applications.push({ hangeulId: id, university: a.university, status: a.status, program: a.program || program }));
@@ -61,10 +62,28 @@ export function transform(run) {
       const res = (v(e['Visa Result']) || '').toLowerCase();
       out.visa.push({ hangeulId: id, vin_status: v(e['VIN Status']), result: res === 'approved' ? 'granted' : res === 'rejected' ? 'refused' : 'pending' });
     }
+    // ASTRON's own stage: walk from Lead, one stage at a time, as far as the proof goes.
     const kind = docsKind(x.list.docs);
-    const flags = new Set([...mapped.flags, ...evidenceFlags({ stage: mapped.stage, applications: x.applications, docsSummary: { missingAll: kind === 'allMissing', rejected: 0 } })]);
-    if (kind === 'rejected' && mapped.stage === 'documents') flags.add('waiting_on_student');
-    flags.forEach((k) => out.flags.push({ hangeulId: id, kind: k }));
+    const pct = Number((x.list.docs.match(/(\d+)%/) || [])[1] || 0);
+    const order = (k) => STAGES.find((st) => st.key === k)?.order ?? 0;
+    const confirmedThrough = new Set();
+    // Documents: all sent, none rejected, and Hangeul's staff verified them (a person checked the file).
+    if (pct === 100 && kind !== 'rejected' && order(mapped.stage) >= order('file_ready')) confirmedThrough.add('documents');
+    // File ready: the file was sent to at least one university.
+    if (x.applications.length > 0) confirmedThrough.add('file_ready');
+    const vin = (v(e['VIN Status']) || '').toLowerCase();
+    const evidence = {
+      docs: out.documents.filter((dd) => dd.hangeulId === id).map((dd) => ({ type: dd.doc_type, status: dd.status })),
+      payments: [{ status: payStatus }], applications: x.applications, confirmedThrough,
+      visa: { vin_status: vin === 'issued' ? 'Issued' : null }
+    };
+    const derived = deriveStage(evidence);
+    const row = out.students[out.students.length - 1];
+    row.stage = derived.stage;
+    const flags = new Map();
+    if (order(mapped.stage) > order(derived.stage)) flags.set('stage_skipped', `import: Hangeul has "${x.list.stage}"; ASTRON stops at ${derived.stage}: ${derived.missing.join(', ')}`);
+    if (kind === 'rejected') flags.set('waiting_on_student', 'import: documents rejected on the portal, re-upload requested');
+    flags.forEach((note, k) => out.flags.push({ hangeulId: id, kind: k, note }));
   });
   // ASTRON's order: earliest ASTRON stage first, ties in the portal's list order.
   const stageOrder = Object.fromEntries(STAGES.map((st) => [st.key, st.order]));

@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --rgb-slate-50: 248 248 247; --rgb-slate-100: 241 241 239; --rgb-slate-200: 227 227 224; --rgb-slate-300: 203 202 198;
+    --rgb-slate-400: 156 155 150; --rgb-slate-500: 110 109 104; --rgb-slate-600: 85 84 79; --rgb-slate-700: 66 65 61;
+    --rgb-slate-800: 43 42 39; --rgb-slate-900: 26 25 23;
+    --rgb-cobalt: 43 75 242; --rgb-gold: 212 175 55; --rgb-gold-deep: 154 116 16; --rgb-gold-wash: 255 251 235;
+    --rgb-ink: 10 9 8; --rgb-jade: 31 168 142; --rgb-line: 235 235 235; --rgb-mist: 247 247 248; --rgb-paper: 255 255 255;
+    --rgb-rose-text: 159 18 57; --rgb-rose-wash: 255 241 242; --rgb-teal-text: 14 107 89; --rgb-teal-wash: 240 251 248;
+  }
+  :focus-visible { outline: 2px solid rgb(var(--rgb-cobalt)); outline-offset: 2px; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-paper; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-dark { @apply btn bg-ink text-paper hover:bg-slate-800; }
+  .btn-line { @apply btn border border-slate-200 bg-paper text-slate-700 hover:bg-slate-100; }
+  .field { @apply w-full rounded-lg border border-slate-200 bg-paper px-3 py-2 text-sm text-ink placeholder:text-slate-400; }
+  .label { @apply text-xs font-medium text-slate-500; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+}

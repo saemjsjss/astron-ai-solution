@@ -212,5 +212,17 @@ The first working part of the product, for Hangeul's Master's students. Design:
   is shown in full, as Hangeul's portal shows it.
 - Imported payments are recorded as verified by two Accounts staff, set in `PAYMENT_VERIFIERS`
   (private `.env.local`): the first 10 in ASTRON's order (earliest stage first) by the first name, the rest by the second.
-- Still open: confirm the field labels and Student ID position on the live portal page (plan Task 6
-  Step 1 and Task 6b), the 3-student check, and the dashboard screens (a second plan).
+- **ASTRON's own stages, from proof (owner, 2026-12-08):** the import does not copy Hangeul's stage. It walks each
+  student from Lead, one stage at a time, and stops at the first stage whose proof is missing
+  (`deriveStage` in `shared/stages.js`). Hangeul's stage stays in `students.hangeul_record`; where Hangeul is
+  further than the proof, the student gets the flag *Stage skipped, needs review* with the reason.
+- **Real data path:** the owner downloads the portal's *Export* CSV and saves the Master's list page (Ctrl+S)
+  into `C:\ALL AI\ASTRON\private\import\`; `node tools/import/from-export.mjs <page.html> <export.csv> <out.json>`
+  combines them; `run.mjs` validates and loads. Field names were read view-only from the live page.
+- **Dashboard** (`dashboard/`, its own package): login, Home (students per stage, flags, payment verifiers,
+  latest moves), Students (search and filters), Student file (Now with the next-stage move, Details,
+  Documents, Applications, Payments, Visa, History, Notes, Hangeul record). Local run:
+  `node tools/dev/local-owner.mjs` (creates the local agency, checklists and an owner login written to
+  `C:\ALL AI\ASTRON\private\local-login.txt`), then `npm --prefix dashboard run dev` → http://localhost:5180.
+- Still open: deploy (a private Supabase project and hosting), student portal, required document list for
+  Master's, staff logins for consultants and accounts.
