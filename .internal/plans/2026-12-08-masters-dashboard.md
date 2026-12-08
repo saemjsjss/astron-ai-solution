@@ -434,11 +434,10 @@ insert into staff (id, agency_id, user_id, full_name, role) values
  ('20000000-0000-0000-0000-0000000000a2','10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-0000000000a2','Consultant Two','consultant'),
  ('20000000-0000-0000-0000-0000000000b1','10000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-0000000000b1','Consultant B','consultant');
 insert into students (agency_id, consultant_id, full_name, program, intake, stage) values
- ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-0000000000a1','Invented One',"MASTER'S DEGREE",'MARCH 2027','documents'),
- ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-0000000000a2','Invented Two',"MASTER'S DEGREE",'MARCH 2027','applied'),
- ('10000000-0000-0000-0000-00000000000b','20000000-0000-0000-0000-0000000000b1','Invented Three',"MASTER'S DEGREE",'MARCH 2027','offer_tuition');
+ ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-0000000000a1','Invented One','MASTER''S DEGREE','MARCH 2027','documents'),
+ ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-0000000000a2','Invented Two','MASTER''S DEGREE','MARCH 2027','applied'),
+ ('10000000-0000-0000-0000-00000000000b','20000000-0000-0000-0000-0000000000b1','Invented Three','MASTER''S DEGREE','MARCH 2027','offer_tuition');
 ```
-(Postgres string literals use single quotes: write the program value as `'MASTER''S DEGREE'`.)
 
 - [ ] **Step 3: Run and see it fail** · Run: `npx supabase db reset && npx supabase test db` · Expected: FAIL (no policies yet; RLS-off count > 0).
 
@@ -531,14 +530,15 @@ end $$;
 
 - [ ] **Step 2: Write** `tools/import/labels.js`
 ```js
-export const EXPECTED_LABELS = [/* the exact list from Step 1, in page order */];
+// Seen on 2026-12-08; Step 1 corrects this list to the live page before commit.
+export const EXPECTED_LABELS = ['DOB', 'Gender', 'Mobile', 'District', 'Address', 'Father', 'Mother', 'SSC', 'HSC', 'College', 'Passport', 'Surname', 'Email', 'Guardian WhatsApp', 'SSC Year', 'SSC GPA', 'SSC Group', 'SSC School', 'HSC Year', 'HSC GPA', 'HSC Group', 'HSC College', 'University', 'Subject', 'Degree', 'CGPA', 'Program', 'Intake', 'Field', 'IELTS/TOEFL', 'Applied to Korea Before', 'Visa Rejection History', 'Sponsor', 'Consultant'];
 export function checkLabels(found) {
   const f = new Set(found);
   const e = new Set(EXPECTED_LABELS);
   return { missing: EXPECTED_LABELS.filter((l) => !f.has(l)), extra: found.filter((l) => !e.has(l)) };
 }
 ```
-The comment above is the only allowed gap: Step 1 fills it from the live page before the file is committed.
+Step 1's corrections are applied to this list before the file is committed.
 
 - [ ] **Step 3: Write** `tools/import/extract-in-browser.js` using the DOM layout recorded in Step 1. Required shape (reads only):
 ```js
