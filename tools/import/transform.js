@@ -1,4 +1,4 @@
-import { mapHangeulStage, evidenceFlags } from '../../shared/stages.js';
+import { mapHangeulStage, evidenceFlags, STAGES } from '../../shared/stages.js';
 import { stageOf, docsKind } from './validate.js';
 
 export function parseEnglish(raw) {
@@ -36,12 +36,17 @@ export function transform(run) {
       stage: mapped.stage
     });
     const payStatus = (x.list.payment.split(' ')[0] || '').toLowerCase();
-    if (['verified', 'pending', 'rejected'].includes(payStatus)) out.payments.push({ hangeulId: id, status: payStatus, listOrder: i + 1 });
+    if (['verified', 'pending', 'rejected'].includes(payStatus)) out.payments.push({ hangeulId: id, status: payStatus, portalOrder: i + 1 });
     else out.review.push(`${id}: payment "${x.list.payment}" not understood`);
     x.applications.forEach((a) => out.applications.push({ hangeulId: id, university: a.university, status: a.status }));
     const flags = new Set([...mapped.flags, ...evidenceFlags({ stage: mapped.stage, applications: x.applications, docsSummary: { missingAll: docsKind(x.list.docs) === 'allMissing', rejected: 0 } })]);
     if (docsKind(x.list.docs) === 'rejected' && mapped.stage === 'documents') flags.add('waiting_on_student');
     flags.forEach((kind) => out.flags.push({ hangeulId: id, kind }));
   });
+  // ASTRON's order: earliest ASTRON stage first, ties in the portal's list order.
+  const stageOrder = Object.fromEntries(STAGES.map((st) => [st.key, st.order]));
+  const stageOf_ = Object.fromEntries(out.students.map((st) => [st.hangeul_student_id, st.stage]));
+  const sorted = [...out.payments].sort((a, b) => stageOrder[stageOf_[a.hangeulId]] - stageOrder[stageOf_[b.hangeulId]] || a.portalOrder - b.portalOrder);
+  sorted.forEach((p, i) => (p.listOrder = i + 1));
   return out;
 }

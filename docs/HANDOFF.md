@@ -211,6 +211,6 @@ The first working part of the product, for Hangeul's Master's students. Design:
   payment receipt, then moves one stage at a time, only with that stage's proof. No masking: every field
   is shown in full, as Hangeul's portal shows it.
 - Imported payments are recorded as verified by two Accounts staff, set in `PAYMENT_VERIFIERS`
-  (private `.env.local`): the first 10 in the portal's list order by the first name, the rest by the second.
+  (private `.env.local`): the first 10 in ASTRON's order (earliest stage first) by the first name, the rest by the second.
 - Still open: confirm the field labels and Student ID position on the live portal page (plan Task 6
   Step 1 and Task 6b), the 3-student check, and the dashboard screens (a second plan).

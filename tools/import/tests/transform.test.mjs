@@ -24,3 +24,12 @@ test('english test parsing', () => {
   assert.deepEqual(parseEnglish('MOI'), { type: 'MOI', score: null });
   assert.equal(parseEnglish('maybe later'), null);
 });
+
+test("payments are numbered in ASTRON's order: earliest stage first", () => {
+  const out = transform(run);
+  const stage = Object.fromEntries(out.students.map((s) => [s.hangeul_student_id, s.stage]));
+  const firstTen = out.payments.filter((p) => p.listOrder <= 10).map((p) => stage[p.hangeulId]);
+  assert.deepEqual(firstTen, Array(10).fill('documents'));
+  const last = out.payments.find((p) => p.listOrder === 44);
+  assert.equal(stage[last.hangeulId], 'offer_tuition');
+});
