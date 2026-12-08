@@ -8,3 +8,8 @@ backup
 
 # Real student data from imports never enters the repo
 import-output/
+
+# Private student data and local secrets (commit guard blocks these too)
+private/
+tools/import/.env.local
+supabase/.temp/

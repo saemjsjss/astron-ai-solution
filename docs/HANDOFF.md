@@ -98,6 +98,18 @@ Commits so far were made as `saemjsjss` with the GitHub no-reply email:
 `git -c user.name=saemjsjss -c user.email=131253259+saemjsjss@users.noreply.github.com commit ...`
 End commit messages with the co-author line your tool requires.
 
+### Commit guard
+
+Run this once after cloning, in the repo folder:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+The pre-commit guard (`scripts/guard-real-data.mjs`) blocks commits that look like real student data:
+phone numbers, passport numbers, email addresses, and any file from `import-output/` or `private/`.
+It prints the file and line. Replace the value with an invented one. Never bypass it with `--no-verify`.
+
 ## 5. History (newest first)
 
 | Commit | Who | What |
