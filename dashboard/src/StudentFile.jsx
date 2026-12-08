@@ -180,10 +180,12 @@ function Details({ s }) {
 
 const STATUS_CHIP = { approved: 'bg-teal-wash text-teal-text', rejected: 'bg-rose-wash text-rose-text', missing: 'bg-slate-100 text-slate-500', resubmitted: 'bg-gold-wash text-gold-deep', checking: 'bg-gold-wash text-gold-deep', waiting_staff: 'bg-gold-wash text-gold-deep' };
 
+// The tab opens on the click itself (so browsers don't block it as a pop-up), then loads a 2-minute link.
 async function openFile(path) {
+  const w = window.open('', '_blank');
   const { data, error } = await db.storage.from('student-files').createSignedUrl(path, 120);
-  if (error) return error;
-  window.open(data.signedUrl, '_blank', 'noopener');
+  if (error) { w?.close(); return error; }
+  if (w) { w.opener = null; w.location.href = data.signedUrl; } else window.location.href = data.signedUrl;
   return null;
 }
 
