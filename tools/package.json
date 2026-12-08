@@ -1,0 +1,17 @@
+{
+  "name": "astron-tools",
+  "version": "1.0.0",
+  "description": "Dashboard tools (Supabase CLI, import). Kept apart from the website package.",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "supabase": "^3.5.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "private": true
+}

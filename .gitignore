@@ -13,3 +13,4 @@ import-output/
 private/
 tools/import/.env.local
 supabase/.temp/
+!tools/import/.env.example
