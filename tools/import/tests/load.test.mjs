@@ -28,7 +28,7 @@ test('payments are verified by the right person in the database', { skip: !url &
   const { data: ag } = await c.from('agencies').insert({ name: 'Invented Verifier Test' }).select().single();
   const out = transform(JSON.parse(readFileSync(new URL('../fixtures/masters-invented.json', import.meta.url), 'utf8')));
   out.students.forEach((s) => (s.hangeul_student_id += '-V'));
-  [out.applications, out.flags, out.payments].forEach((xs) => xs.forEach((x) => (x.hangeulId += '-V')));
+  [out.applications, out.flags, out.payments, out.documents, out.visa].forEach((xs) => xs.forEach((x) => (x.hangeulId += '-V')));
   await load(c, ag.id, out, { verifiers: parseVerifiers('Invented Accounts One:10,Invented Accounts Two') });
   const { data } = await c.from('payments').select('verified_by, status').eq('agency_id', ag.id);
   const t = data.reduce((m, p) => ((m[p.verified_by] = (m[p.verified_by] || 0) + 1), m), {});

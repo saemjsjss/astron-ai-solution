@@ -8,6 +8,7 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "linkedom": "^0.18.15",
     "supabase": "^3.5.0"
   },
   "dependencies": {

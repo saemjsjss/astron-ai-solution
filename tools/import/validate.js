@@ -2,8 +2,9 @@ import { EXPECTED_LABELS, checkLabels } from './labels.js';
 
 export const MASTERS_EXPECTED = {
   students: 44,
-  stages: { 'Admission & Tuition': 24, 'Payment Verified': 8, 'University Applied': 7, 'Documents Under Review': 3, 'Documents Verified': 2 },
-  docs: { partial: 32, allMissing: 8, rejected: 3, resubmitted: 1 },
+  // The portal's own totals, read 2026-12-08 evening. Update them from the portal before each import.
+  stages: { 'Admission & Tuition': 24, 'Payment Verified': 8, 'University Applied': 7, 'Documents Under Review': 2, 'Documents Verified': 3 },
+  docs: { partial: 33, allMissing: 8, rejected: 3 },
   payment: { Verified: 44 },
   intake: { 'MARCH 2027': 44 }
 };
@@ -11,7 +12,8 @@ const STAGE_NAMES = ['Application Received','Payment Verified','Documents Under 
 export const stageOf = (cell) => STAGE_NAMES.find((n) => cell.startsWith(n)) ?? null;
 export const docsKind = (cell) => /All Missing/.test(cell) ? 'allMissing' : /rejected/.test(cell) ? 'rejected' : /Resubmitted/.test(cell) ? 'resubmitted' : /\d+%/.test(cell) ? 'partial' : 'unknown';
 const tally = (xs) => xs.reduce((m, x) => ((m[x] = (m[x] || 0) + 1), m), {});
-const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+const nz = (o) => Object.entries(o).filter(([, n]) => n > 0).sort();
+const same = (a, b) => JSON.stringify(nz(a)) === JSON.stringify(nz(b));
 
 export function validate(run, exp) {
   const problems = [];

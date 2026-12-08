@@ -32,7 +32,7 @@ export async function load(c, agencyId, out, { verifiers = [] } = {}) {
   const sid = Object.fromEntries(studs.map((s) => [s.hangeul_student_id, s.id]));
   const ids = Object.values(sid);
   await c.from('applications').delete().in('student_id', ids);
-  const apps = out.applications.map((a) => ({ agency_id: agencyId, student_id: sid[a.hangeulId], university_id: uniId[a.university], program: "MASTER'S DEGREE", status: a.status }));
+  const apps = out.applications.map((a) => ({ agency_id: agencyId, student_id: sid[a.hangeulId], university_id: uniId[a.university], program: a.program || "MASTER'S DEGREE", status: a.status }));
   if (apps.length) { const { error } = await c.from('applications').insert(apps); if (error) throw error; }
   await c.from('flags').delete().in('student_id', ids).is('closed_at', null).eq('note', 'import');
   const flags = out.flags.map((f) => ({ agency_id: agencyId, student_id: sid[f.hangeulId], kind: f.kind, note: 'import' }));
@@ -41,8 +41,14 @@ export async function load(c, agencyId, out, { verifiers = [] } = {}) {
   await c.from('payments').delete().in('student_id', ids).eq('kind', 'import');
   const pays = (out.payments || []).map((p) => {
     const who = p.status === 'verified' ? verifierFor(p.listOrder, verifiers) : null;
-    return { agency_id: agencyId, student_id: sid[p.hangeulId], kind: 'import', status: p.status, verified_by: who, verified_by_staff: who ? staffIds[who] : null };
+    return { agency_id: agencyId, student_id: sid[p.hangeulId], kind: 'import', status: p.status, amount: p.amount ?? null, method: p.method ?? null,
+      hangeul_verified_by: p.hangeulVerifiedBy ?? null, verified_by: who, verified_by_staff: who ? staffIds[who] : null };
   });
   if (pays.length) { const { error } = await c.from('payments').insert(pays); if (error) throw error; }
-  return { students: studs.length, applications: apps.length, flags: flags.length, payments: pays.length };
+  await c.from('documents').delete().in('student_id', ids).in('doc_type', ['passport', 'payment_receipt']);
+  const docs = (out.documents || []).map((d) => ({ agency_id: agencyId, student_id: sid[d.hangeulId], doc_type: d.doc_type, status: d.status }));
+  if (docs.length) { const { error } = await c.from('documents').insert(docs); if (error) throw error; }
+  const visa = (out.visa || []).map((x) => ({ agency_id: agencyId, student_id: sid[x.hangeulId], vin_status: x.vin_status, result: x.result }));
+  if (visa.length) { const { error } = await c.from('visa_cases').upsert(visa, { onConflict: 'student_id' }); if (error) throw error; }
+  return { students: studs.length, applications: apps.length, flags: flags.length, payments: pays.length, documents: docs.length, visa: visa.length };
 }
