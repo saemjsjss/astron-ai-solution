@@ -16,7 +16,7 @@ Keystone Overseas BD as users.
 
 | What | Where |
 |---|---|
-| **GitHub repo (public)** | https://github.com/saemjsjss/astron-ai-solution |
+| **GitHub repo (private since 2026-12-08)** | https://github.com/saemjsjss/astron-ai-solution |
 | Branch to work on | `main` (deployed). `old-site` keeps the previous website (commit `64b3b40`) |
 | **Local checkout on the owner's PC** | `C:\ALL AI\astron-ai-solution` |
 | **Live website** | https://astron-ai-solution.vercel.app (Vercel, imported from GitHub) |
@@ -27,6 +27,11 @@ repository. It only holds private working files (see section 9) and the dev-serv
 `C:\ALL AI\ASTRON\.claude\launch.json`. Do not build features there.
 
 **Never touch:** `C:\ALL AI\SHOHOG_BOT` (the separate "Jarvis" project). It is a different product.
+
+**The repo is private and must stay private while it holds the dashboard.** The website it deploys
+is public, so a push to `main` still goes live. Private repo or not, real student data and the
+customer's business figures never go into it. To make the website's code public again, move the
+website to its own repo first.
 
 ## 3. What is built today
 
@@ -159,7 +164,7 @@ dates per intake; whether visa results are recorded; WhatsApp message wording an
 sees which students and how many branches; university entry rules (GPA, IELTS/TOPIK); what "DHL to
 send" carries; who owns the old portal's code and data (for the import).
 
-## 9. Private material (never push to this public repo)
+## 9. Private material (never push to this repo)
 
 Some files contain the customer's real business figures. They live only on the owner's PC, in
 `C:\ALL AI\ASTRON\private\` and `C:\ALL AI\ASTRON\from-jarvis\`, with a private handoff at
