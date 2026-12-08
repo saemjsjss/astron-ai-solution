@@ -19,7 +19,8 @@
 - Every table has Row Level Security on; the service-role key is never in `dashboard/`, `shared/` or any committed file; it lives only in `tools/import/.env.local` (gitignored).
 - Stage names, in order: Lead, Enrolled, Documents, File ready, Applied, Offer & tuition, VIN, Visa filed, Visa decided, Departure; final state Completed. Flags: Needs action, Waiting on student, Stage skipped needs review, Payment rejected, Moved to next intake, Withdrawn / refunded.
 - Master's totals the import must reproduce: 44 students; stages Admission & Tuition 24, Payment Verified 8, University Applied 7, Documents Under Review 3, Documents Verified 2; documents 32 partial, 8 All Missing, 3 with rejected, 1 resubmitted; payment Verified 44; intake MARCH 2027 44.
-- Tests: `node --test` for JavaScript (name the files; `node --test tests/` does not find them on this PC), `npx supabase test db` for pgTAP.
+- **The website's `package.json` never changes.** Dashboard tools have their own `tools/package.json` (Supabase CLI, `@supabase/supabase-js`); run them as `npm --prefix tools exec -- supabase <cmd>` from the repo root. Every task ends with `npm run build` passing.
+- Tests: `node --test` for JavaScript (name the files; `node --test tests/` does not find them on this PC), `npm --prefix tools exec -- supabase test db` for pgTAP.
 
 ## File Structure
 
@@ -45,6 +46,7 @@
 | `scripts/guard-real-data.mjs` | Pre-commit check for real student data |
 | `.githooks/pre-commit` | Runs the guard |
 | `docs/SWITCH_OVER.md` | The owner's switch-over steps |
+| `tools/package.json` | Dashboard tools' own dependencies (keeps the website build unchanged) |
 
 ---
 
@@ -52,7 +54,7 @@
 
 **Files:**
 - Create: `scripts/guard-real-data.mjs`, `.githooks/pre-commit`, `scripts/tests/guard.test.mjs`
-- Modify: `.gitignore` (append), `package.json` (add `prepare` script)
+- Modify: `.gitignore` (append), `docs/HANDOFF.md` (one-time guard command)
 
 **Interfaces:**
 - Produces: `findRealData(text: string, path: string) => Array<{path, line, kind}>` exported from `scripts/guard-real-data.mjs`; CLI `node scripts/guard-real-data.mjs` checks staged files and exits 1 on any finding.
@@ -60,6 +62,7 @@
 **Acceptance Criteria:**
 - A staged file containing a Bangladeshi mobile number (`01[3-9]` + 8 digits), a passport-like number (`[A-Z]{1,2}[0-9]{7}`), an email address, or any path under `import-output/` or `private/` blocks the commit with the file and line.
 - Files under `supabase/seed.sql`, `tools/import/fixtures/` and `shared/tests/` are still checked (invented data must not look real).
+- Lock files (`package-lock.json`), `dist/` and `node_modules/` are skipped; `noreply@anthropic.com` and the GitHub no-reply address are allowed.
 - `npm run build` and the 12 website tests still pass.
 
 - [ ] **Step 1: Write the failing test** `scripts/tests/guard.test.mjs`
@@ -81,6 +84,13 @@ test('flags a passport-like number and an email', () => {
 test('flags files from the import folders by path', () => {
   assert.equal(findRealData('{}', 'import-output/run.json')[0].kind, 'import-path');
   assert.equal(findRealData('{}', 'private/x.json')[0].kind, 'import-path');
+});
+test('skips lock files and built output', () => {
+  assert.deepEqual(findRealData('"integrity": "sha512-AB1234567xyz"', 'tools/package-lock.json'), []);
+  assert.deepEqual(findRealData('x@y.com A1234567', 'dist/assets/index.js'), []);
+});
+test('allows the two known safe emails', () => {
+  assert.deepEqual(findRealData('Co-Authored-By: Claude <noreply@anthropic.com> 131253259+saemjsjss@users.noreply.github.com', 'NOTES.md'), []);
 });
 test('passes invented, clearly fake values', () => {
   assert.deepEqual(findRealData('phone: 01X-XXXX-XX45 passport: INV-0001', 'seed.sql'), []);
@@ -104,8 +114,11 @@ const RULES = [
 ];
 const ALLOWED_EMAIL = [/noreply@anthropic\.com/, /users\.noreply\.github\.com/];
 
+const SKIP = /(^|\/)(package-lock\.json|dist\/|node_modules\/)/;
 export function findRealData(text, path) {
-  if (/(^|\/)(import-output|private)\//.test(path.replace(/\\/g, '/'))) return [{ path, line: 0, kind: 'import-path' }];
+  const norm = path.replace(/\\/g, '/');
+  if (/(^|\/)(import-output|private)\//.test(norm)) return [{ path, line: 0, kind: 'import-path' }];
+  if (SKIP.test(norm)) return [];
   const hits = [];
   text.split(/\r?\n/).forEach((l, i) => {
     for (const [kind, re] of RULES) {
@@ -132,14 +145,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 #!/bin/sh
 node scripts/guard-real-data.mjs
 ```
-Append to `.gitignore`: `private/`, `tools/import/.env.local`, `supabase/.temp/`. In `package.json` scripts add `"prepare": "git config core.hooksPath .githooks"` and run `npm run prepare` once.
+Append to `.gitignore`: `private/`, `tools/import/.env.local`, `supabase/.temp/`. Switch the hook on once with `git config core.hooksPath .githooks` and write that command into `docs/HANDOFF.md` (no `prepare` script: the website's `package.json` stays unchanged).
 
 - [ ] **Step 5: Run the tests and the website checks**
 Run: `node --test scripts/tests/guard.test.mjs` (PASS), `npm run build` (PASS), `node --test tests/docRules.test.mjs tests/calendar.test.mjs` (12 pass). Then run `node scripts/guard-real-data.mjs` with the whole tree staged in a scratch check (`git add -A --dry-run` list) and fix any false alarm in committed files by allow-listing the exact line, never by weakening a rule.
 
 - [ ] **Step 6: Commit**
 ```bash
-git add scripts .githooks .gitignore package.json
+git add scripts .githooks .gitignore docs/HANDOFF.md
 git commit -m "Add a pre-commit guard against real student data"
 ```
 
@@ -307,18 +320,18 @@ export const maskDob = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? '••
 
 **Files:**
 - Create: `supabase/config.toml` (via CLI), `supabase/migrations/20261208000001_core.sql`
-- Modify: `package.json` (devDependency `supabase`)
+- Create: `tools/package.json`, `tools/package-lock.json`
 
 **Interfaces:**
 - Produces tables (all with `id uuid default gen_random_uuid() primary key`, `created_at`, `updated_at timestamptz default now()`, `agency_id uuid not null`, `branch_id uuid`): `agencies`, `staff`, `students`, `stage_checklist_items`, `student_checklist`, `stage_events`, `flags`, `documents`, `universities`, `applications`, `payments`, `visa_cases`, `notes`, `activity_log`, `view_log`, `import_runs`. Enum `staff_role` = `owner | ceo | consultant | accounts`.
 
 **Acceptance Criteria:**
-- `npx supabase start` runs in Docker; `npx supabase db reset` applies the migration with no error.
+- `npm --prefix tools exec -- supabase start` runs in Docker; `npm --prefix tools exec -- supabase db reset` applies the migration with no error.
 - `students` has `hangeul_student_id text unique` and typed columns for every field in spec §2; English test is `english_test_type` + `english_test_score`.
 - No table is created without `enable row level security` (checked in Task 5's tests).
 
 - [ ] **Step 1: Install and init**
-Run: `npm i -D supabase` then `npx supabase init` (creates `supabase/config.toml`). Make sure Docker Desktop is running, then `npx supabase start`. Expected: local API and DB URLs printed.
+Run: `npm init -y --prefix tools` then `npm i -D supabase --prefix tools` and `npm i @supabase/supabase-js --prefix tools`; then `npm --prefix tools exec -- supabase init` from the repo root (creates `supabase/config.toml`). With Docker Desktop running: `npm --prefix tools exec -- supabase start`. Expected: local API and DB URLs printed. Confirm `git diff package.json` is empty.
 
 - [ ] **Step 2: Write** `supabase/migrations/20261208000001_core.sql`
 
@@ -370,8 +383,8 @@ create table view_log (id uuid primary key default gen_random_uuid(), agency_id 
 create table import_runs (id uuid primary key default gen_random_uuid(), agency_id uuid not null references agencies, branch_id uuid, source text not null, counts jsonb not null, checks_passed boolean not null, created_at timestamptz default now(), updated_at timestamptz default now());
 ```
 
-- [ ] **Step 3: Apply** · Run: `npx supabase db reset` · Expected: "Finished supabase db reset" with no SQL error.
-- [ ] **Step 4: Commit** `git add supabase package.json package-lock.json && git commit -m "Add local Supabase and the core tables"`
+- [ ] **Step 3: Apply** · Run: `npm --prefix tools exec -- supabase db reset` · Expected: "Finished supabase db reset" with no SQL error.
+- [ ] **Step 4: Commit** `git add supabase tools/package.json tools/package-lock.json && git commit -m "Add local Supabase and the core tables"`
 
 ---
 
@@ -382,20 +395,21 @@ create table import_runs (id uuid primary key default gen_random_uuid(), agency_
 
 **Interfaces:**
 - Consumes: tables from Task 4.
-- Produces: SQL functions `app_role() returns staff_role`, `app_staff_id() returns uuid`, `app_agency() returns uuid` (read from the caller's `staff` row via `auth.uid()`); view `ceo_totals(stage, students)`; function `log_view(p_student uuid, p_what text)` (security definer, inserts into `view_log`).
+- Produces: view `accounts_students(id, full_name, hangeul_student_id)`; SQL functions `app_role() returns staff_role`, `app_staff_id() returns uuid`, `app_agency() returns uuid` (read from the caller's `staff` row via `auth.uid()`); view `ceo_totals(stage, students)`; function `log_view(p_student uuid, p_what text)` (security definer, inserts into `view_log`).
 
 **Acceptance Criteria (pgTAP):**
 - Every table in `public` has RLS enabled.
 - A consultant sees only students where `consultant_id` is their staff id, and cannot update another consultant's student.
 - The owner sees all students of the agency; staff of another agency see none.
 - The CEO can read `ceo_totals` and gets zero rows from `students`.
+- Accounts can read and verify every payment of the agency and see each student's name and Student ID through `accounts_students`, but reads zero rows from `students` (no passport, family, education or documents).
 - `view_log` rows are insertable only through `log_view`, and readable only by the owner.
 
 - [ ] **Step 1: Write the failing pgTAP test** `supabase/tests/rls.test.sql`
 
 ```sql
 begin;
-select plan(7);
+select plan(9);
 
 select is((select count(*)::int from pg_tables t where schemaname = 'public' and not exists (select 1 from pg_class c where c.relname = t.tablename and c.relrowsecurity)), 0, 'every public table has RLS on');
 
@@ -415,6 +429,10 @@ select ok((select count(*) from ceo_totals) >= 1, 'CEO reads totals');
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a1')::text, true); -- K1
 select throws_ok($$insert into view_log (agency_id, actor, student_id, what) values (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'details')$$, '42501', null, 'view_log only via log_view');
 
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d0')::text, true); -- Accounts A
+select ok((select count(*) from payments) >= 1, 'accounts reads payments');
+select is((select count(*)::int from students), 0, 'accounts cannot read student details such as passport');
+
 select * from finish();
 rollback;
 ```
@@ -425,21 +443,23 @@ rollback;
 insert into auth.users (id, email) values
  ('00000000-0000-0000-0000-0000000000a0','owner@invented.test'), ('00000000-0000-0000-0000-0000000000c0','ceo@invented.test'),
  ('00000000-0000-0000-0000-0000000000a1','k1@invented.test'), ('00000000-0000-0000-0000-0000000000a2','k2@invented.test'),
- ('00000000-0000-0000-0000-0000000000b1','kb@invented.test');
+ ('00000000-0000-0000-0000-0000000000b1','kb@invented.test'), ('00000000-0000-0000-0000-0000000000d0','acc@invented.test');
 insert into agencies (id, name) values ('10000000-0000-0000-0000-00000000000a','Invented Agency A'), ('10000000-0000-0000-0000-00000000000b','Invented Agency B');
 insert into staff (id, agency_id, user_id, full_name, role) values
  ('20000000-0000-0000-0000-0000000000a0','10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-0000000000a0','Owner A','owner'),
  ('20000000-0000-0000-0000-0000000000c0','10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-0000000000c0','CEO A','ceo'),
  ('20000000-0000-0000-0000-0000000000a1','10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-0000000000a1','Consultant One','consultant'),
  ('20000000-0000-0000-0000-0000000000a2','10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-0000000000a2','Consultant Two','consultant'),
- ('20000000-0000-0000-0000-0000000000b1','10000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-0000000000b1','Consultant B','consultant');
+ ('20000000-0000-0000-0000-0000000000b1','10000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-0000000000b1','Consultant B','consultant'),
+ ('20000000-0000-0000-0000-0000000000d0','10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-0000000000d0','Accounts A','accounts');
+insert into payments (agency_id, student_id, kind, status) select agency_id, id, 'first payment', 'verified' from students where full_name = 'Invented One';
 insert into students (agency_id, consultant_id, full_name, program, intake, stage) values
  ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-0000000000a1','Invented One','MASTER''S DEGREE','MARCH 2027','documents'),
  ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-0000000000a2','Invented Two','MASTER''S DEGREE','MARCH 2027','applied'),
  ('10000000-0000-0000-0000-00000000000b','20000000-0000-0000-0000-0000000000b1','Invented Three','MASTER''S DEGREE','MARCH 2027','offer_tuition');
 ```
 
-- [ ] **Step 3: Run and see it fail** · Run: `npx supabase db reset && npx supabase test db` · Expected: FAIL (no policies yet; RLS-off count > 0).
+- [ ] **Step 3: Run and see it fail** · Run: `npm --prefix tools exec -- supabase db reset && npm --prefix tools exec -- supabase test db` · Expected: FAIL (no policies yet; RLS-off count > 0).
 
 - [ ] **Step 4: Write** `supabase/migrations/20261208000002_rls.sql`
 
@@ -478,6 +498,12 @@ create policy activity_owner on activity_log for select to authenticated using (
 create policy view_log_owner on view_log for select to authenticated using (agency_id = app_agency() and app_role() = 'owner');
 create policy import_runs_owner on import_runs for select to authenticated using (agency_id = app_agency() and app_role() = 'owner');
 
+create policy payments_accounts on payments for all to authenticated
+  using (agency_id = app_agency() and app_role() = 'accounts') with check (agency_id = app_agency() and app_role() = 'accounts');
+create view accounts_students with (security_invoker = false) as
+  select s.id, s.full_name, s.hangeul_student_id from students s where s.agency_id = app_agency() and app_role() in ('owner','accounts');
+grant select on accounts_students to authenticated;
+
 create view ceo_totals with (security_invoker = false) as
   select s.stage, count(*)::int as students from students s
   where s.agency_id = app_agency() and app_role() in ('owner','ceo') group by s.stage;
@@ -508,7 +534,7 @@ do $$ declare t text; begin
 end $$;
 ```
 
-- [ ] **Step 6: Run and pass** · Run: `npx supabase db reset && npx supabase test db` · Expected: `ok 1..7`, all pass. If a test fails, fix the policy, never the test.
+- [ ] **Step 6: Run and pass** · Run: `npm --prefix tools exec -- supabase db reset && npm --prefix tools exec -- supabase test db` · Expected: `ok 1..7`, all pass. If a test fails, fix the policy, never the test.
 - [ ] **Step 7: Commit** `git add supabase && git commit -m "Add access rules, CEO totals, view log, activity log, and their tests"`
 
 ---
@@ -576,6 +602,23 @@ Run: `node --test tools/import/tests/readonly.test.mjs` · Expected: PASS.
 - [ ] **Step 5: Write** `tools/import/compare-full-details.md`: the 3-student check. For students 1, 22 and 44 in the list: run the extractor, then open each one's *Full Details* view page (link text "Full Details"; view only) and list every field shown there. Record, per field: present in list panel (yes/no), same value (yes/no). Decision rule: if any field differs or is missing from the list panel, the import switches to reading each student's Full Details page; write the result and the decision at the bottom of this file **with no student values**, only field names.
 
 - [ ] **Step 6: Commit** `git add tools/import && git commit -m "Add the expected labels and the read-only extractor"`
+
+---
+
+### Task 6b: Real-shape checkpoint (runs after Task 6, again after Task 9)
+
+**Files:**
+- Modify: `tools/import/make-fixture.mjs`, `tools/import/fixtures/masters-invented.json`, `tools/import/transform.js` (Student ID position and name split only)
+
+**Acceptance Criteria:**
+- The invented fixture copies the real page's exact shape: same labels, same Student ID position, same cell wording for docs, payment, stage and Applied/Accepted; every value invented.
+- All `tools/import/tests` pass on the rebuilt fixture.
+- After Task 9: a dry run on the real extract against the **local** database only (`--target local`) prints 44 students, the stage totals and the review list, and writes nothing to the test or live project.
+
+- [ ] **Step 1:** From the Task 6 Step 1 notes (field names and layout only, no values), update `make-fixture.mjs` and regenerate the fixture.
+- [ ] **Step 2:** Run `node --test tools/import/tests/validate.test.mjs tools/import/tests/transform.test.mjs tools/import/tests/readonly.test.mjs` · Expected: all pass. Fix `transform.js` where the real shape differs.
+- [ ] **Step 3 (after Task 9):** Owner runs the extractor and saves to `C:\ALL AI\ASTRON\private\import\masters-YYYY-MM-DD.json`; run `node tools/import/run.mjs <that file> --target local`. Expected: 44 loaded locally, the review list printed. Report counts only; then `npm --prefix tools exec -- supabase db reset` to clear the real data from the local database.
+- [ ] **Step 4: Commit** `git add tools/import && git commit -m "Match the invented fixture to the real page's shape"`
 
 ---
 
@@ -760,7 +803,7 @@ The fixture generator (Task 7) must put a Student ID in the form `HG-INV-001` in
 
 **Files:**
 - Create: `tools/import/load.js`, `tools/import/run.mjs`, `tools/import/.env.example`, `tools/import/tests/load.test.mjs`
-- Modify: `package.json` (dependency `@supabase/supabase-js`)
+- Uses: `tools/package.json` (`@supabase/supabase-js`, installed in Task 4)
 
 **Interfaces:**
 - Consumes: `validate` + `MASTERS_EXPECTED` (Task 7), `transform` (Task 8), tables (Task 4).
@@ -769,6 +812,7 @@ The fixture generator (Task 7) must put a Student ID in the form `HG-INV-001` in
 **Acceptance Criteria:**
 - Against local Supabase with the invented fixture: first run inserts 44 students; a second run inserts 0 new students (upsert on `hangeul_student_id`) and the totals are unchanged.
 - `--target live` refuses to run unless `ASTRON_LIVE_CONFIRM=yes` is set by the owner in their own shell (Claude never sets it).
+- After one live import, `--target live` stops unless the owner also sets `ASTRON_LIVE_REIMPORT=I_UNDERSTAND`, and even then prints what would change and needs the owner to type `REIMPORT`.
 - The service-role key is read only from `tools/import/.env.local`; `.env.example` holds names only.
 
 - [ ] **Step 1: Failing test** `tools/import/tests/load.test.mjs` (runs against local Supabase; skips with a message if `SUPABASE_URL` is unset)
@@ -831,13 +875,24 @@ console.log(`review list (${out.review.length}):\n` + out.review.join('\n'));
 const url = process.env[`SUPABASE_URL_${target.toUpperCase()}`], key = process.env[`SUPABASE_SERVICE_ROLE_KEY_${target.toUpperCase()}`];
 const c = createClient(url, key);
 const agencyId = process.env[`AGENCY_ID_${target.toUpperCase()}`];
+if (target === 'live') {
+  const { count } = await c.from('import_runs').select('*', { count: 'exact', head: true }).eq('agency_id', agencyId);
+  if (count > 0 && process.env.ASTRON_LIVE_REIMPORT !== 'I_UNDERSTAND') { console.error('A live import already ran. Re-importing would overwrite staff work. Stopped.'); process.exit(3); }
+  if (count > 0) {
+    const { count: now } = await c.from('students').select('*', { count: 'exact', head: true }).eq('agency_id', agencyId);
+    console.log(`Re-import would update ${out.students.length} students (now ${now}) and replace their applications and import flags.`);
+    const rl = (await import('node:readline/promises')).createInterface({ input: process.stdin, output: process.stdout });
+    const ok = (await rl.question('Type REIMPORT to continue: ')) === 'REIMPORT'; rl.close();
+    if (!ok) process.exit(4);
+  }
+}
 const counts = await load(c, agencyId, out);
 await c.from('import_runs').insert({ agency_id: agencyId, source: run.page, counts, checks_passed: true });
 console.log('loaded', counts);
 ```
 `.env.example`: `SUPABASE_URL_LOCAL=`, `SUPABASE_SERVICE_ROLE_KEY_LOCAL=`, `AGENCY_ID_LOCAL=`, and the same three for `TEST` and `LIVE`.
-- [ ] **Step 4: Run** · `npx supabase start`, export the local URL and service key, `node --test tools/import/tests/load.test.mjs` · Expected: PASS. Then `node tools/import/run.mjs tools/import/fixtures/masters-invented.json --target local` twice; second run prints the same counts.
-- [ ] **Step 5: Commit** `git add tools/import package.json package-lock.json && git commit -m "Add the import loader with idempotent upsert and an import record"`
+- [ ] **Step 4: Run** · `npm --prefix tools exec -- supabase start`, export the local URL and service key, `node --test tools/import/tests/load.test.mjs` · Expected: PASS. Then `node tools/import/run.mjs tools/import/fixtures/masters-invented.json --target local` twice; second run prints the same counts.
+- [ ] **Step 5: Commit** `git add tools/import && git commit -m "Add the import loader with idempotent upsert and an import record"`
 
 ---
 
@@ -868,3 +923,21 @@ npm run build && node --test tests/docRules.test.mjs tests/calendar.test.mjs && 
 - **Required document list for Master's**: unknown; `canAutoFileReady` stays off until the owner sets it (spec §3).
 - **Real-data load** is never run by Claude; Task 10 hands it to the owner (Global Constraints).
 - **2-step login enforcement** is configured in the live Supabase project's Auth settings by the owner (Task 10), because it is a project setting, not a migration.
+
+## Stress Test Results: Master's dashboard plan
+
+### Resolved Decisions
+- P1 Website safety (agreed): dashboard tools live in `tools/package.json`; the website's `package.json` and Vercel build never change; the guard is switched on with a one-time `git config` command.
+- P2 Guard false alarms (agreed): skip lock files, `dist/`, `node_modules/`; allow the two known safe emails; tests include a lock-file line; seed, fixtures and tests stay fully checked.
+- P3 Re-import after switch-over (agreed): the live import refuses a second run unless the owner sets `ASTRON_LIVE_REIMPORT=I_UNDERSTAND` and types `REIMPORT` after seeing what would change.
+- P4 Accounts role (agreed): payments only plus name and Student ID via `accounts_students`; two new access tests.
+- P5 Real shape (agreed): new Task 6b rebuilds the invented fixture from the real page's shape and dry-runs the real extract against the local database only before the live hand-off.
+
+### Changes Made
+- Global Constraints, File Structure and Tasks 1, 4, 5 and 9 updated; Task 6b added.
+
+### Deferred / Parking Lot
+- Dashboard screens (owner's changes to spec section 4 pending): second plan.
+
+### Confidence Assessment
+- Overall: High for rules, database and import; Medium for the extractor until Task 6 reads the real DOM.
