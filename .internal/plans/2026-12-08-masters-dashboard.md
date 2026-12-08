@@ -78,7 +78,7 @@ test('flags a Bangladeshi mobile number', () => {
   assert.equal(hits[0].kind, 'bd-mobile');
 });
 test('flags a passport-like number and an email', () => {
-  const kinds = findRealData('A12345678 x@y.com', 'a.js').map((h) => h.kind).sort();
+  const kinds = findRealData('A1234567 x@y.com', 'a.js').map((h) => h.kind).sort();
   assert.deepEqual(kinds, ['email', 'passport']);
 });
 test('flags files from the import folders by path', () => {
