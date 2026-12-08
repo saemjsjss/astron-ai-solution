@@ -178,25 +178,61 @@ function Details({ s }) {
   );
 }
 
+const STATUS_CHIP = { approved: 'bg-teal-wash text-teal-text', rejected: 'bg-rose-wash text-rose-text', missing: 'bg-slate-100 text-slate-500', resubmitted: 'bg-gold-wash text-gold-deep', checking: 'bg-gold-wash text-gold-deep', waiting_staff: 'bg-gold-wash text-gold-deep' };
+
+async function openFile(path) {
+  const { data, error } = await db.storage.from('student-files').createSignedUrl(path, 120);
+  if (error) return error;
+  window.open(data.signedUrl, '_blank', 'noopener');
+  return null;
+}
+
 function Documents({ s, act }) {
   const [type, setType] = useState('passport');
   const [required, setRequired] = useState(false);
+  const order = { rejected: 0, missing: 1, resubmitted: 2, checking: 3, waiting_staff: 3, approved: 4 };
+  const docs = [...s.documents].sort((a, b) => (order[a.status] ?? 5) - (order[b.status] ?? 5));
+  const upload = (d) => async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const key = `${s.id}/${Date.now()}_${f.name.replace(/[^\w.\-]+/g, '_')}`;
+    await act(async () => {
+      const up = await db.storage.from('student-files').upload(key, f, { contentType: f.type || undefined });
+      if (up.error) return up;
+      return db.from('documents').update({ storage_path: key, status: 'checking', uploaded_at: new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }).eq('id', d.id);
+    }, 'File uploaded. Status set to Checking.');
+    e.target.value = '';
+  };
+  const counts = docs.reduce((m, d) => ((m[d.status] = (m[d.status] || 0) + 1), m), {});
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-500">Files stay on Hangeul's portal for now. Portal summary: {s.hangeul_record?.list?.docs || '—'}</p>
+      <p className="text-sm text-slate-500">
+        {Object.entries(counts).map(([k, n]) => `${n} ${nice(k).toLowerCase()}`).join(' · ') || 'No documents yet.'}
+        {s.hangeul_record?.list?.docs && <> · On Hangeul: {s.hangeul_record.list.docs}</>}
+      </p>
       <ul className="divide-y divide-line">
-        {s.documents.length === 0 && <li className="py-2 text-sm text-slate-500">No documents yet.</li>}
-        {s.documents.map((d) => (
-          <li key={d.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
-            <span className="min-w-[10rem] font-medium">{nice(d.doc_type)}</span>
-            {d.required && <span className="chip bg-slate-100 text-slate-600">Required</span>}
-            <label className="ml-auto flex items-center gap-2"><span className="sr-only">Status of {nice(d.doc_type)}</span>
-              <select className="field w-40 py-1" value={d.status} onChange={(e) => act(() => db.from('documents').update({ status: e.target.value }).eq('id', d.id), 'Document updated.')}>
-                {DOC_STATUS.map((o) => <option key={o} value={o}>{nice(o)}</option>)}</select></label>
+        {docs.map((d) => (
+          <li key={d.id} className="py-2.5 text-sm">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="min-w-[11rem] font-medium">{d.label || nice(d.doc_type)}</span>
+              <span className={`chip ${STATUS_CHIP[d.status] || STATUS_CHIP.checking}`}>{nice(d.status)}</span>
+              {d.uploaded_at && <span className="text-xs text-slate-500">{d.uploaded_at}</span>}
+              {d.required && <span className="chip bg-slate-100 text-slate-600">Required</span>}
+              <span className="ml-auto flex flex-wrap items-center gap-2">
+                {d.storage_path
+                  ? <button type="button" className="btn-line px-2.5 py-1 text-xs" onClick={async () => { const err = await openFile(d.storage_path); if (err) act(async () => ({ error: err })); }}>Open file</button>
+                  : d.hangeul_file ? <span className="text-xs text-slate-400">File not copied yet</span> : null}
+                <label className="btn-line cursor-pointer px-2.5 py-1 text-xs">Upload<input type="file" className="sr-only" onChange={upload(d)} /></label>
+                <label><span className="sr-only">Status of {d.label || nice(d.doc_type)}</span>
+                  <select className="field w-36 py-1 text-xs" value={d.status} onChange={(e) => act(() => db.from('documents').update({ status: e.target.value }).eq('id', d.id), 'Document updated.')}>
+                    {DOC_STATUS.map((o) => <option key={o} value={o}>{nice(o)}</option>)}</select></label>
+              </span>
+            </div>
+            {d.reason && <p className="mt-1 text-xs text-rose-text">Rejected: {d.reason}</p>}
+            {d.previous_reason && <p className="mt-1 text-xs text-slate-500">Was rejected before: {d.previous_reason}</p>}
           </li>
         ))}
       </ul>
-      <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); act(() => db.from('documents').insert({ agency_id: s.agency_id, student_id: s.id, doc_type: type, required, status: 'checking' }), 'Document added.'); }}>
+      <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); act(() => db.from('documents').insert({ agency_id: s.agency_id, student_id: s.id, doc_type: type, label: nice(type), required, status: 'missing' }), 'Document added. Upload its file from the list.'); }}>
         <label className="block"><span className="label">Add document</span>
           <select className="field mt-1 w-48" value={type} onChange={(e) => setType(e.target.value)}>{DOC_TYPES.map((t) => <option key={t} value={t}>{nice(t)}</option>)}</select></label>
         <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} />Required</label>

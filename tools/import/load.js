@@ -46,13 +46,16 @@ export async function load(c, agencyId, out, { verifiers = [] } = {}) {
       hangeul_verified_by: p.hangeulVerifiedBy ?? null, verified_by: who, verified_by_staff: who ? staffIds[who] : null };
   });
   if (pays.length) { const { error } = await c.from('payments').insert(pays); if (error) throw error; }
-  await c.from('documents').delete().in('student_id', ids).in('doc_type', ['passport', 'payment_receipt']);
-  const docs = (out.documents || []).map((d) => ({ agency_id: agencyId, student_id: sid[d.hangeulId], doc_type: d.doc_type, status: d.status }));
+  await c.from('documents').delete().in('student_id', ids).eq('source', 'hangeul');
+  const docs = (out.documents || []).map((d) => ({ agency_id: agencyId, student_id: sid[d.hangeulId], doc_type: d.doc_type, label: d.label ?? null, status: d.status,
+    reason: d.reason ?? null, previous_reason: d.previous_reason ?? null, uploaded_at: d.uploaded_at ?? null, hangeul_file: d.hangeul_file ?? null, source: 'hangeul' }));
   if (docs.length) { const { error } = await c.from('documents').insert(docs); if (error) throw error; }
   const visa = (out.visa || []).map((x) => ({ agency_id: agencyId, student_id: sid[x.hangeulId], vin_status: x.vin_status, result: x.result }));
   if (visa.length) { const { error } = await c.from('visa_cases').upsert(visa, { onConflict: 'student_id' }); if (error) throw error; }
   await c.from('stage_events').delete().in('student_id', ids).eq('reason', 'import');
-  const evs = out.students.map((s) => ({ agency_id: agencyId, student_id: sid[s.hangeul_student_id], from_stage: null, to_stage: s.stage, reason: 'import' }));
+  // History from Lead up to the imported stage, one step per stage, a second apart so the order is kept.
+  const t0 = Date.now() - 60_000;
+  const evs = (out.history || []).flatMap((h) => h.path.map((st, i) => ({ agency_id: agencyId, student_id: sid[h.hangeulId], from_stage: i ? h.path[i - 1] : null, to_stage: st, reason: 'import', created_at: new Date(t0 + i * 1000).toISOString() })));
   if (evs.length) { const { error } = await c.from('stage_events').insert(evs); if (error) throw error; }
   return { students: studs.length, applications: apps.length, flags: flags.length, payments: pays.length, documents: docs.length, visa: visa.length };
 }

@@ -8,16 +8,15 @@ test('44 rows and stage totals', () => {
   const out = transform(run);
   assert.equal(out.students.length, 44);
   const t = out.students.reduce((m, s) => ((m[s.stage] = (m[s.stage] || 0) + 1), m), {});
-  assert.deepEqual(t, { lead: 1, documents: 10, file_ready: 3, applied: 10, offer_tuition: 20 });
+  assert.deepEqual(t, { documents: 10, file_ready: 3, applied: 7, offer_tuition: 24 });
 });
-test("ASTRON's stage comes from the proof; Hangeul ahead of the proof is flagged, never followed", () => {
+test("each student starts at Hangeul's latest stage, with history from Lead", () => {
   const out = transform(run);
   const byId = Object.fromEntries(out.students.map((x) => [x.hangeul_student_id, x]));
-  assert.equal(byId['INV-2026-003'].stage, 'lead'); // no passport copy: real life stops at Lead
-  assert.equal(byId['INV-2026-041'].stage, 'applied'); // Hangeul says Admission & Tuition, but no accepted application
-  const skipped = out.flags.filter((f) => f.kind === 'stage_skipped').map((f) => f.hangeulId).sort();
-  assert.deepEqual(skipped, ['INV-2026-003', 'INV-2026-015', 'INV-2026-041', 'INV-2026-042', 'INV-2026-043', 'INV-2026-044']);
-  assert.match(out.flags.find((f) => f.hangeulId === 'INV-2026-041').note, /Hangeul has "Admission & Tuition"; ASTRON stops at applied: no accepted application/);
+  assert.equal(byId['INV-2026-041'].stage, 'offer_tuition');
+  const h = out.history.find((x) => x.hangeulId === 'INV-2026-041').path;
+  assert.deepEqual(h, ['lead', 'enrolled', 'documents', 'file_ready', 'applied', 'offer_tuition']);
+  assert.equal(out.flags.filter((f) => f.kind === 'stage_skipped').length, 0);
 });
 test('english test parsing', () => {
   assert.deepEqual(parseEnglish('IELTS 6.5'), { type: 'IELTS', score: '6.5' });

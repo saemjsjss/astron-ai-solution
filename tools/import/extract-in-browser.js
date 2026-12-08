@@ -35,7 +35,9 @@
         stageMeta: text(r.querySelector('.c-stage .stu-sub'))
       },
       detail,
-      payment: { paid: pf('paid'), method: pf('method'), verified: pf('verified'), by: text(d && d.querySelector('.pf-by')), hasReceipt: !!(d && d.querySelector('.pay-facts .pf.receipt')), hasPassportCopy: !!(d && d.querySelector('.pp-box a[href*="view_doc"]')) },
+      payment: { paid: pf('paid'), method: pf('method'), verified: pf('verified'), by: text(d && d.querySelector('.pf-by')), hasReceipt: !!(d && d.querySelector('.pay-facts .pf.receipt')), hasPassportCopy: !!(d && d.querySelector('.pp-box a[href*="view_doc"]')),
+        passportFile: d && d.querySelector('.pp-box a[href*="view_doc"]') ? decodeURIComponent(d.querySelector('.pp-box a[href*="view_doc"]').getAttribute('href').split('f=')[1] || '') : null,
+        receiptFile: d && d.querySelector('.pay-facts a.receipt') ? decodeURIComponent((d.querySelector('.pay-facts a.receipt').getAttribute('href') || '').split('f=')[1] || '') : null },
       progress,
       chosenUniversity,
       applications
