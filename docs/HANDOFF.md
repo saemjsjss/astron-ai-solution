@@ -192,9 +192,9 @@ The first working part of the product, for Hangeul's Master's students. Design:
 
 | Part | Where | Test |
 |---|---|---|
-| Stage rules (10 stages, flags, Hangeul mapping, evidence check) | `shared/stages.js` | `node --test shared/tests/stages.test.mjs shared/tests/mask.test.mjs` |
-| Masking passport and birth date | `shared/mask.js` | same |
-| Database: tables, access rules, CEO totals, view log | `supabase/migrations/` | `npm --prefix tools exec -- supabase test db` (13 tests) |
+| Stage rules (10 stages, flags, Hangeul mapping, evidence check, one stage at a time with proof) | `shared/stages.js` | `node --test shared/tests/stages.test.mjs` |
+| Same stage order enforced in the database | `supabase/migrations/20261208000004_stage_order.sql` | in the database tests |
+| Database: tables, access rules, CEO totals, view log | `supabase/migrations/` | `npm --prefix tools exec -- supabase test db` (19 tests) |
 | Import: labels, read-only extractor, validator, transform, loader | `tools/import/` | `node --test tools/import/tests/readonly.test.mjs tools/import/tests/validate.test.mjs tools/import/tests/transform.test.mjs` |
 | Owner's switch-over steps | `docs/SWITCH_OVER.md` | — |
 
@@ -207,5 +207,10 @@ The first working part of the product, for Hangeul's Master's students. Design:
 - The owner runs Hangeul, so their OK covers copying Hangeul's data. Real data still never goes into the
   repo, chat, mockups or anything public; it lives only in `C:\ALL AI\ASTRON\private\import\` and the
   private Supabase project.
+- **No stage is ever skipped** (owner's rule): a new student starts at Lead by uploading passport and
+  payment receipt, then moves one stage at a time, only with that stage's proof. No masking: every field
+  is shown in full, as Hangeul's portal shows it.
+- Imported payments are recorded as verified by two Accounts staff, set in `PAYMENT_VERIFIERS`
+  (private `.env.local`): the first 10 in the portal's list order by the first name, the rest by the second.
 - Still open: confirm the field labels and Student ID position on the live portal page (plan Task 6
   Step 1 and Task 6b), the 3-student check, and the dashboard screens (a second plan).

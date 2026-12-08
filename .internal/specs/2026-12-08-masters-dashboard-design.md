@@ -68,11 +68,19 @@ inside the stage.
 **Flags** sit next to the stage and never replace it: Needs action · Waiting on student · Stage skipped,
 needs review · Payment rejected · Moved to next intake · Withdrawn / refunded.
 
-**Moving stages:** staff can move a student forward; ASTRON asks for the stage's proof. A move that skips
-a stage or lacks its proof is allowed but raises *Stage skipped, needs review* until a person fills it in.
+**Moving stages (owner, 2026-12-08: work like real life, never skip a stage):** a new student starts at
+Lead. The first step is the student uploading their passport and payment receipt; then staff verify the
+payment (Enrolled), and so on. A student moves **only to the next stage, and only when the current
+stage's proof is there**; any other move is refused, in the app (`shared/stages.js` `canMove`) and in the
+database (trigger `enforce_stage_order`). Every move is written to `stage_events`.
 Documents → File ready happens by itself when all required documents are approved, **but only once the
 owner has set the required document list for Master's** (unknown today); until then a person confirms
 File ready.
+
+**Payments on import (owner, 2026-12-08):** two Accounts staff, Munim and Antora, are recorded as having
+verified the imported payments: Munim the first 10 students in the portal's list order, Antora the rest.
+Their names live only in the private settings file (`PAYMENT_VERIFIERS` in `tools/import/.env.local`).
+Every other field is imported exactly as Hangeul has it.
 
 **Stage evidence check on import:** each imported stage is kept as Hangeul has it, then checked against
 the data (e.g. Offer & tuition needs an accepted application; File ready needs no missing documents).
@@ -211,7 +219,7 @@ or the repo.
 - B3 Switch-over (modified): one switch-over day run by the owner; Hangeul's portal is read-only for
   Claude forever; after the build Claude does not operate ASTRON, it tells the owner.
 - B4 Stage accuracy (agreed): keep Hangeul's stage, check it against the data, flag mismatches.
-- B5 Security (agreed): 2-step login for all staff, view log, masked passport and birth date, leavers
+- B5 Security (agreed): 2-step login for all staff, view log, no masking (owner's change), leavers
   switched off at once, key never in app or repo.
 - B6 Test setup (agreed): local Supabase in Docker, cloud test project, real project only at
   switch-over, Supabase CLI as dev tool.
