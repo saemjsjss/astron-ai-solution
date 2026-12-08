@@ -77,8 +77,8 @@ Documents → File ready happens by itself when all required documents are appro
 owner has set the required document list for Master's** (unknown today); until then a person confirms
 File ready.
 
-**Payments on import (owner, 2026-12-08):** two Accounts staff, Munim and Antora, are recorded as having
-verified the imported payments: Munim the first 10 students in the portal's list order, Antora the rest.
+**Payments on import (owner, 2026-12-08):** two Accounts staff are recorded as having
+verified the imported payments: the first one the first 10 students in the portal's list order, the second the rest.
 Their names live only in the private settings file (`PAYMENT_VERIFIERS` in `tools/import/.env.local`).
 Every other field is imported exactly as Hangeul has it.
 
