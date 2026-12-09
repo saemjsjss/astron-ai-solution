@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Check, ArrowRight } from 'lucide-react';
 import { db, stageName, flagName, taka, dash, say } from './lib.js';
+import { StudentDeadlines } from './Calendar.jsx';
 import StageBar from './StageBar.jsx';
 
 const SELECT = `*, consultant:staff!students_consultant_id_fkey(full_name), chosen:universities!students_chosen_university_id_fkey(name),
@@ -9,7 +10,7 @@ const SELECT = `*, consultant:staff!students_consultant_id_fkey(full_name), chos
   notes(id, body, created_at, by:staff!notes_by_staff_fkey(full_name)),
   stage_events(id, from_stage, to_stage, reason, skipped, created_at, by:staff!stage_events_by_staff_fkey(full_name))`;
 
-const TABS = ['Now', 'Details', 'Documents', 'Applications', 'Payments', 'Visa', 'History', 'Notes', 'Hangeul record'];
+const TABS = ['Now', 'Deadlines', 'Details', 'Documents', 'Applications', 'Payments', 'Visa', 'History', 'Notes', 'Hangeul record'];
 const DOC_TYPES = ['passport', 'payment_receipt', 'photo', 'ssc_certificate', 'hsc_certificate', 'bachelor_certificate', 'transcript', 'english_test', 'bank_statement', 'sponsor_documents', 'other'];
 const DOC_STATUS = ['missing', 'checking', 'waiting_staff', 'approved', 'rejected', 'resubmitted'];
 const nice = (s) => String(s || '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -97,6 +98,7 @@ export default function StudentFile({ id, me }) {
 
       <section role="tabpanel" aria-label={tab} className="card p-5">
         {tab === 'Now' && <Now s={s} next={next} items={items} act={act} setTab={setTab} />}
+        {tab === 'Deadlines' && <StudentDeadlines s={s} me={me} />}
         {tab === 'Details' && <Details s={s} />}
         {tab === 'Documents' && <Documents s={s} act={act} />}
         {tab === 'Applications' && <Applications s={s} act={act} />}

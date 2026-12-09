@@ -1,6 +1,35 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, CalendarDays } from 'lucide-react';
 import { db, STAGES, STUDENT_LIST, stageName, flagName, taka, say } from './lib.js';
+import { loadCalendar, ItemRow, isLate, today, addDays } from './Calendar.jsx';
+
+// Reminders: what is late, due today and due in the next 7 days, for this person (the owner sees everyone's).
+function Reminders({ me }) {
+  const [items, setItems] = useState(null);
+  const load = () => loadCalendar().then((r) => setItems(r.items));
+  useEffect(() => { load(); }, []);
+  if (!items) return null;
+  const t = today();
+  const late = items.filter(isLate);
+  const now = items.filter((it) => it.date === t);
+  const soon = items.filter((it) => it.date > t && it.date <= addDays(t, 7));
+  const show = [...late, ...now, ...soon].slice(0, 8);
+  const more = late.length + now.length + soon.length - show.length;
+  return (
+    <section className="card p-5" aria-labelledby="rem-h">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 id="rem-h" className="flex items-center gap-2 text-base font-semibold"><CalendarDays size={16} aria-hidden="true" />Reminders</h2>
+        <span className={`chip ${late.length ? 'bg-rose-wash text-rose-text' : 'bg-slate-100 text-slate-500'}`}>{late.length} late</span>
+        <span className="chip bg-gold-wash text-gold-deep">{now.length} today</span>
+        <span className="chip bg-slate-100 text-slate-600">{soon.length} next 7 days</span>
+        <a href="#/calendar" className="ml-auto text-sm font-medium text-cobalt hover:underline">Open calendar</a>
+      </div>
+      {show.length === 0 ? <p className="mt-3 text-sm text-slate-500">Nothing late, today or this week.</p>
+        : <ul className="mt-1 divide-y divide-line">{show.map((it) => <ItemRow key={it.key} it={it} me={me} onChange={load} />)}</ul>}
+      {more > 0 && <a href="#/calendar" className="mt-2 inline-block text-sm text-slate-500 hover:underline">+{more} more in the calendar</a>}
+    </section>
+  );
+}
 
 export default function Home({ me }) {
   const [students, setStudents] = useState(null);
@@ -28,6 +57,8 @@ export default function Home({ me }) {
         <h1 className="text-2xl font-semibold">Good to see you, {me.full_name}</h1>
         <p className="mt-1 text-sm text-slate-500">{students.length} students. Each moves one stage at a time, only when that stage's proof is in.</p>
       </div>
+
+      {['owner', 'consultant'].includes(me.role) && <Reminders me={me} />}
 
       <section className="card p-5" aria-labelledby="stages-h">
         <h2 id="stages-h" className="text-base font-semibold">Students per stage</h2>

@@ -9,7 +9,7 @@ const T = {
     docs: 'Your documents', upload: 'Upload', again: 'Upload again', uploading: 'Uploading…', sent: 'Sent. Staff will check it.', rejected: 'Not accepted', reason: 'Why', missing: 'Not sent yet',
     checking: 'Sent, being checked', approved: 'Approved', resubmitted: 'Sent again, being checked', waiting_staff: 'Being checked', view: 'View',
     payment: 'Payment', paid: 'Paid', verified: 'Verified', pending: 'Waiting', unis: 'Universities', applied: 'Applied', accepted: 'Accepted', rejectedUni: 'Not accepted', pendingUni: 'Waiting',
-    visa: 'Visa', vin: 'VIN', result: 'Result', signout: 'Sign out', help: 'Questions? Contact your consultant', placeholder: 'sample receipt',
+    visa: 'Visa', vin: 'VIN', result: 'Result', signout: 'Sign out', help: 'Questions? Contact your consultant', dates: 'Dates to remember', late: 'late', todayW: 'today', done: 'done', placeholder: 'sample receipt',
     stages: { lead: 'Enquiry', enrolled: 'Enrolled', documents: 'Documents', file_ready: 'File ready', applied: 'Applied to universities', offer_tuition: 'Offer & tuition', vin: 'VIN', visa_filed: 'Visa filed', visa_decided: 'Visa decision', departure: 'Departure', completed: 'Completed' },
     nowText: {
       lead: 'Upload your passport and your payment receipt.', enrolled: 'Our staff are checking your payment.', documents: 'Send every document on the list. We check each one.',
@@ -23,7 +23,7 @@ const T = {
     docs: 'আপনার কাগজপত্র', upload: 'আপলোড', again: 'আবার আপলোড', uploading: 'আপলোড হচ্ছে…', sent: 'পাঠানো হয়েছে। স্টাফ যাচাই করবেন।', rejected: 'গ্রহণ হয়নি', reason: 'কারণ', missing: 'এখনও পাঠানো হয়নি',
     checking: 'পাঠানো হয়েছে, যাচাই চলছে', approved: 'অনুমোদিত', resubmitted: 'আবার পাঠানো হয়েছে, যাচাই চলছে', waiting_staff: 'যাচাই চলছে', view: 'দেখুন',
     payment: 'পেমেন্ট', paid: 'পরিশোধ', verified: 'যাচাই হয়েছে', pending: 'অপেক্ষমাণ', unis: 'বিশ্ববিদ্যালয়', applied: 'আবেদন করা হয়েছে', accepted: 'গৃহীত', rejectedUni: 'গৃহীত হয়নি', pendingUni: 'অপেক্ষমাণ',
-    visa: 'ভিসা', vin: 'VIN', result: 'ফলাফল', signout: 'সাইন আউট', help: 'প্রশ্ন থাকলে আপনার কনসালট্যান্টের সাথে যোগাযোগ করুন', placeholder: 'নমুনা রসিদ',
+    visa: 'ভিসা', vin: 'VIN', result: 'ফলাফল', signout: 'সাইন আউট', help: 'প্রশ্ন থাকলে আপনার কনসালট্যান্টের সাথে যোগাযোগ করুন', dates: 'মনে রাখার তারিখ', late: 'দেরি হয়েছে', todayW: 'আজ', done: 'সম্পন্ন', placeholder: 'নমুনা রসিদ',
     stages: { lead: 'আগ্রহী', enrolled: 'ভর্তি', documents: 'কাগজপত্র', file_ready: 'ফাইল প্রস্তুত', applied: 'বিশ্ববিদ্যালয়ে আবেদন', offer_tuition: 'অফার ও টিউশন', vin: 'VIN', visa_filed: 'ভিসা জমা', visa_decided: 'ভিসার সিদ্ধান্ত', departure: 'যাত্রা', completed: 'সম্পন্ন' },
     nowText: {
       lead: 'আপনার পাসপোর্ট ও পেমেন্টের রসিদ আপলোড করুন।', enrolled: 'আমাদের স্টাফ আপনার পেমেন্ট যাচাই করছেন।', documents: 'তালিকার প্রতিটি কাগজ পাঠান। আমরা একে একে যাচাই করি।',
@@ -48,7 +48,7 @@ export default function Portal({ studentId }) {
   const [msg, setMsg] = useState(null);
 
   const load = useCallback(async () => {
-    const { data, error } = await db.from('students').select('id, full_name, hangeul_student_id, program, intake, stage, consultant_id, documents(id, doc_type, label, status, reason, storage_path, uploaded_at), payments(status, amount), applications(status, university:universities(name)), visa_cases(vin_status, result)').eq('id', studentId).single();
+    const { data, error } = await db.from('students').select('id, full_name, hangeul_student_id, program, intake, stage, consultant_id, documents(id, doc_type, label, status, reason, storage_path, uploaded_at), payments(status, amount), applications(status, university:universities(name)), visa_cases(vin_status, result), deadlines(id, title, due_on, due_time, done_at)').eq('id', studentId).single();
     if (error) setMsg({ bad: true, text: say(error) }); else setS(data);
   }, [studentId]);
   useEffect(() => { load(); }, [load]);
@@ -135,6 +135,28 @@ export default function Portal({ studentId }) {
             </ul>
           )}
         </section>
+
+        {s.deadlines?.length > 0 && (
+          <section className="card p-4" aria-labelledby="dates-h">
+            <h2 id="dates-h" className="flex items-center gap-2 text-base font-semibold"><Clock size={17} aria-hidden="true" />{t.dates}</h2>
+            <ul className="mt-2 divide-y divide-line">
+              {[...s.deadlines].sort((a, b) => Number(!!a.done_at) - Number(!!b.done_at) || a.due_on.localeCompare(b.due_on)).map((d) => {
+                const day = new Date(`${d.due_on}T00:00`);
+                const late = !d.done_at && day < new Date(new Date().toDateString());
+                const isToday = day.toDateString() === new Date().toDateString();
+                return (
+                  <li key={d.id} className="flex items-center gap-3 py-2.5 text-sm">
+                    <span className={`w-20 shrink-0 text-xs font-medium ${late ? 'text-rose-text' : 'text-slate-500'}`}>{day.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short' })}{d.due_time ? ` ${d.due_time.slice(0, 5)}` : ''}</span>
+                    <span className={`min-w-0 flex-1 ${d.done_at ? 'text-slate-400 line-through' : ''}`}>{d.title}</span>
+                    {d.done_at ? <span className="chip bg-teal-wash text-teal-text">{t.done}</span>
+                      : late ? <span className="chip bg-rose-wash text-rose-text">{t.late}</span>
+                        : isToday ? <span className="chip bg-gold-wash text-gold-deep">{t.todayW}</span> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
         <section className="card p-4" aria-labelledby="docs-h">
           <h2 id="docs-h" className="flex items-center gap-2 text-base font-semibold"><FileText size={17} aria-hidden="true" />{t.docs}</h2>
