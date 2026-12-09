@@ -12,10 +12,14 @@ export const flagName = (k) => FLAGS.find((f) => f.key === k)?.name ?? k;
 export const taka = (n) => (n == null ? '—' : '৳' + Number(n).toLocaleString('en-IN'));
 export const dash = (v) => (v == null || v === '' ? '—' : v);
 
-export const STUDENT_LIST = `id, hangeul_student_id, full_name, stage, program, intake, passport_number, mobile, email,
+export const STUDENT_LIST = `id, hangeul_student_id, full_name, stage, program, intake, passport_number, passport_expiry, mobile, email,
   consultant:staff!students_consultant_id_fkey(id, full_name), chosen:universities!students_chosen_university_id_fkey(name),
   applications(status, university:universities(name)), flags(id, kind, note, closed_at),
   payments(status, amount, verified_by), docs_summary:hangeul_record->list->>docs`;
 
 // Turn a database error into a sentence for staff.
 export const say = (e) => String(e?.message || e || 'Something went wrong').replace(/^.*?ERROR:\s*/, '');
+
+// A document's name without Hangeul's placeholder and status words ("Passport Resubmitted", "… Not uploaded Request from student").
+export const docName = (d) => (d.label || d.doc_type || '').replace(/\s*\(PLACEHOLDER.*$/, '')
+  .replace(/\s+Not uploaded.*$/i, '').replace(/\s+(Resubmitted|Uploaded|Checking|Approved|Rejected)$/i, '').replace(/_/g, ' ');

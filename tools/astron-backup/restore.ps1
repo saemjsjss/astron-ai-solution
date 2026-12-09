@@ -60,7 +60,7 @@ try {
 
   if (-not $NoSafetyBackup -and $Database -eq 'postgres' -and $FilesTarget -eq '/mnt') {
     Write-Host 'Taking a before-restore backup of the current state...'
-    & (Join-Path $PSScriptRoot 'backup.ps1') -Dest $Dest -Tag 'before-restore' -Keep 1000
+    & (Join-Path $PSScriptRoot 'backup.ps1') -Dest $Dest -Tag 'before-restore' -Keep 1000 -NoUpload
     if ($LASTEXITCODE -ne 0) { throw 'The before-restore backup failed, so nothing was restored.' }
   }
 

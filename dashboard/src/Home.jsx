@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CalendarDays, ChevronDown } from 'lucide-react';
-import { db, STAGES, STUDENT_LIST, stageName, flagName, taka, say } from './lib.js';
+import { db, STAGES, STUDENT_LIST, stageName, flagName, taka, say, docName } from './lib.js';
 import { loadCalendar, ItemRow, isLate, today, addDays } from './Calendar.jsx';
 
 // Reminders: what is late, due today and due in the next 7 days, for this person (the owner sees everyone's).
@@ -33,7 +33,21 @@ function Reminders({ me }) {
 
 const TO_CHECK = ['checking', 'resubmitted', 'waiting_staff'];
 const DAY = 86400000;
-const docName = (d) => (d.label || d.doc_type).replace(/\s*\(PLACEHOLDER.*$/, '');
+// Documents every student needs. The others (death certificates, trade licence, tax papers…) depend on the family.
+const CORE_DOCS = ['passport', 'picture', 'academic_cert', 'birth_cert', 'student_nid', 'family_cert', 'bank_statement', 'personal_statement', 'recommendation'];
+// Stages where a missing document or a short passport can still hurt the application.
+const OPEN_STAGES = ['lead', 'enrolled', 'documents', 'file_ready', 'applied', 'offer_tuition', 'vin', 'visa_filed'];
+const PASSPORT_MONTHS = 6; // the passport must stay valid this many months after the intake starts
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const ymd = (d) => d.toISOString().slice(0, 10);
+const nice = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+// "MARCH 2027" -> the last day the passport may expire on: 2027-09-01.
+function passportCutoff(intake) {
+  const m = /([A-Za-z]{3})[A-Za-z]*\s+(\d{4})/.exec(intake || '');
+  const mi = m ? MONTHS.indexOf(m[1].toUpperCase()) : -1;
+  return mi < 0 ? null : ymd(new Date(Date.UTC(Number(m[2]), mi + PASSPORT_MONTHS, 1)));
+}
+const daysAgo = (t) => Math.floor((Date.now() - new Date(t)) / DAY);
 
 function Tile({ label, value, sub, href, tone }) {
   const body = (
@@ -87,7 +101,7 @@ export default function Home({ me }) {
     db.from('stage_events').select('id, from_stage, to_stage, reason, created_at, student:students(id, full_name)')
       .neq('reason', 'import').order('created_at', { ascending: false }).limit(8).then(({ data }) => setEvents(data || []));
     if (!staffView) return;
-    db.from('documents').select('student_id, doc_type, label, status, reason').then(({ data }) => setDocs(data || []));
+    db.from('documents').select('student_id, doc_type, label, status, reason, storage_path, reviewed_at, updated_at').then(({ data }) => setDocs(data || []));
     db.from('consult_requests').select('id, full_name, status, consultant_id, created_at').eq('status', 'new').then(({ data }) => setRequests(data || []));
     db.from('deadlines').select('id, assigned_to').is('done_at', null).lt('due_on', today()).then(({ data }) => setLate(data || []));
     if (me.role === 'owner') db.from('staff').select('id, full_name, active').eq('role', 'consultant').order('full_name').then(({ data }) => setStaff(data || []));
@@ -109,7 +123,18 @@ export default function Home({ me }) {
     }, {})).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
     return {
       toCheck: docsOf((d) => TO_CHECK.includes(d.status)),
-      rejected: docsOf((d) => d.status === 'rejected'),
+      rejected: docsOf((d) => d.status === 'rejected')
+        .map((r) => ({ ...r, days: Math.max(...r.list.map((d) => daysAgo(d.reviewed_at || d.updated_at))) }))
+        .sort((a, b) => b.days - a.days),
+      noFile: docsOf((d) => CORE_DOCS.includes(d.doc_type) && !d.storage_path && d.status !== 'approved')
+        .filter((r) => OPEN_STAGES.includes(byId[r.key].stage)),
+      passportShort: students.filter((s) => OPEN_STAGES.includes(s.stage) && s.passport_expiry)
+        .map((s) => ({ s, cut: passportCutoff(s.intake) }))
+        .filter(({ s, cut }) => s.passport_expiry < ymd(new Date()) || (cut && s.passport_expiry < cut))
+        .sort((a, b) => a.s.passport_expiry.localeCompare(b.s.passport_expiry))
+        .map(({ s, cut }) => ({ key: s.id, name: s.full_name, href: `#/student/${s.id}`,
+          detail: s.passport_expiry < ymd(new Date()) ? `expired ${nice(s.passport_expiry)}` : `expires ${nice(s.passport_expiry)}, needs to last until ${nice(cut)}` })),
+      passportUnknown: students.filter((s) => OPEN_STAGES.includes(s.stage) && !s.passport_expiry),
       missing: docsOf((d) => d.status === 'missing'),
       pendingPay: students.filter((s) => s.payments.some((p) => p.status === 'pending')),
       noPay: students.filter((s) => s.payments.length === 0),
@@ -131,7 +156,7 @@ export default function Home({ me }) {
   const max = Math.max(1, ...STAGES.map((s) => count(s.key)));
   const offers = view.apps.filter((a) => a.status === 'accepted').length;
   const docCount = (list) => list.reduce((n, r) => n + r.n, 0);
-  const attention = view.flags.length + view.toCheck.length + view.rejected.length + view.pendingPay.length + view.oldNew.length + view.noConsultant.length;
+  const attention = view.flags.length + view.toCheck.length + view.rejected.length + view.noFile.length + view.passportShort.length + view.passportUnknown.length + view.pendingPay.length + view.oldNew.length + view.noConsultant.length;
   const th = 'py-1 text-right font-medium';
   const td = 'py-1.5 text-right tabular-nums';
 
@@ -162,10 +187,17 @@ export default function Home({ me }) {
             <ul className="mt-1 divide-y divide-line">
               <Attention title="Requests not answered for over 24 hours" tone="bg-rose-wash text-rose-text"
                 rows={view.oldNew.map((r) => ({ key: r.id, name: r.full_name, href: '#/requests', detail: new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }))} />
+              <Attention title="Passport runs out too early" tone="bg-rose-wash text-rose-text"
+                note={`It has to stay valid ${PASSPORT_MONTHS} months after the intake starts. The student needs to renew it.`} rows={view.passportShort} />
               <Attention title="Documents waiting for a staff check" tone="bg-gold-wash text-gold-deep" note="Uploaded or re-uploaded. Check them on the Review page."
                 rows={view.toCheck.map((r) => ({ ...r, detail: r.list.map(docName).join(', ') }))} />
               <Attention title="Rejected documents, waiting on the student" tone="bg-rose-wash text-rose-text"
-                rows={view.rejected.map((r) => ({ ...r, detail: r.list.map((d) => `${docName(d)}${d.reason ? ` (${d.reason})` : ''}`).join(', ') }))} />
+                note={view.rejected.some((r) => r.days >= 3) ? `${view.rejected.filter((r) => r.days >= 3).length} rejected 3 or more days ago and still not re-uploaded. Remind them.` : null}
+                rows={view.rejected.map((r) => ({ ...r, detail: `${r.list.map((d) => `${docName(d)}${d.reason ? ` (${d.reason})` : ''}`).join(', ')} · ${r.days === 0 ? 'today' : `${r.days} day${r.days === 1 ? '' : 's'} ago`}` }))} />
+              <Attention title="Key documents with no file yet" tone="bg-gold-wash text-gold-deep" note="Passport, photo, certificates, NID, family and bank papers, statement and recommendation."
+                rows={view.noFile.map((r) => ({ ...r, detail: r.list.map(docName).join(', ') }))} />
+              <Attention title="No passport expiry date recorded" tone="bg-slate-100 text-slate-700" note="Add it in the student's file so ASTRON can warn you in time."
+                rows={view.passportUnknown.map((s) => ({ key: s.id, name: s.full_name, href: `#/student/${s.id}` }))} />
               <Attention title="Open flags" tone="bg-gold-wash text-gold-deep" rows={view.flags} />
               <Attention title="Payments not yet verified" tone="bg-slate-100 text-slate-700" rows={view.pendingPay.map((s) => ({ key: s.id, name: s.full_name, href: `#/student/${s.id}` }))} />
               <Attention title="Students with no consultant" tone="bg-slate-100 text-slate-700" rows={view.noConsultant.map((s) => ({ key: s.id, name: s.full_name, href: `#/student/${s.id}` }))} />

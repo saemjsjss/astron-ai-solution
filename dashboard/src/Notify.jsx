@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, FileText, Inbox } from 'lucide-react';
-import { db } from './lib.js';
+import { db, docName } from './lib.js';
 
 // Notifications: counts on the menu tabs and a bell listing what is new since this person last opened it.
 // Everything is read through row security, so a consultant only hears about their own students and requests.
@@ -8,7 +8,6 @@ import { db } from './lib.js';
 
 const TO_CHECK = ['checking', 'resubmitted', 'waiting_staff'];
 const DAYS = 14;
-const docName = (d) => (d.label || d.doc_type || '').replace(/\s*\(PLACEHOLDER.*$/, '').replace(/\s+(Resubmitted|Uploaded|Checking|Approved|Rejected)$/i, '').replace(/_/g, ' ');
 const parse = (s) => { const t = Date.parse(String(s || '').replace(',', '')); return Number.isNaN(t) ? null : t; };
 const pad = (n) => String(n).padStart(2, '0');
 const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

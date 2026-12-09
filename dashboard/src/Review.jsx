@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, X, ExternalLink, ArrowLeft, Undo2, FileWarning } from 'lucide-react';
-import { db, say } from './lib.js';
+import { db, say, docName } from './lib.js';
 import { changed } from './Notify.jsx';
 
 // Document review queue: every document waiting for a staff check, oldest first, with the file
@@ -9,7 +9,6 @@ import { changed } from './Notify.jsx';
 
 const TO_CHECK = ['checking', 'resubmitted', 'waiting_staff'];
 const REASONS = ['Blurry or hard to read', 'Wrong document', 'Pages missing', 'Expired', 'Name does not match passport', 'Needs notary or attestation'];
-const docName = (d) => (d.label || d.doc_type || '').replace(/\s*\(PLACEHOLDER.*$/, '').replace(/\s+(Resubmitted|Uploaded|Checking|Approved|Rejected)$/i, '').replace(/_/g, ' ');
 const when = (s) => { const t = Date.parse(String(s || '').replace(',', '')); return Number.isNaN(t) ? null : t; };
 function ago(s) {
   const t = when(s); if (t == null) return '';

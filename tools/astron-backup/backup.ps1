@@ -8,12 +8,14 @@
 #   info.txt    when it was taken, row counts and the migrations it was taken on
 # Only the newest -Keep backups are kept. The folder is written as *.partial and renamed
 # at the end, so a half-finished backup is never mistaken for a good one.
+# With Google Drive connected (connect-drive.ps1) each backup is also uploaded there.
 # This script holds no data itself; the backups go to the private folder, never the repo.
 
 param(
   [string]$Dest = 'C:\ALL AI\ASTRON\private\backups',
   [int]$Keep = 14,
-  [string]$Tag = ''
+  [string]$Tag = '',
+  [switch]$NoUpload
 )
 
 $ErrorActionPreference = 'Continue'
@@ -81,6 +83,12 @@ try {
          Where-Object { $_.Name -notlike '*.partial' } |
          Sort-Object Name -Descending | Select-Object -Skip $Keep
   foreach ($o in $old) { Remove-Item -Recurse -Force $o.FullName; Write-Log "Removed old backup $($o.Name)" }
+
+  # 5. Send a copy to Google Drive when it is connected (connect-drive.ps1). A failed upload is
+  #    logged but does not undo the local backup; the next run uploads its own newer copy.
+  if (-not $NoUpload -and (Test-Path 'C:\ALL AI\ASTRON\private\rclone.conf')) {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'upload-drive.ps1') -Backup $final -Dest $Dest
+  }
   exit 0
 }
 catch {
