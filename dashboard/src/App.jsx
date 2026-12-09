@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
-import { LogOut, Home as HomeIcon, Users } from 'lucide-react';
+import { LogOut, Home as HomeIcon, Users, Inbox, Wallet, UserCog } from 'lucide-react';
 import { db, say } from './lib.js';
 import Home from './Home.jsx';
 import Students from './Students.jsx';
 import StudentFile from './StudentFile.jsx';
 import Portal from './Portal.jsx';
+import Staff from './Staff.jsx';
+import Requests from './Requests.jsx';
+import Payments from './Payments.jsx';
+import Apply from './Apply.jsx';
 
 // Routes: #/ (home), #/students, #/student/<id>
 function useRoute() {
@@ -92,13 +96,17 @@ export default function App() {
   useEffect(() => {
     if (!session) { setMe(null); return; }
     (async () => {
-      const { data: staff } = await db.from('staff').select('id, full_name, role, agency:agencies(name)').eq('user_id', session.user.id).maybeSingle();
+      // A saved sign-in can be stale (login removed, keys changed): check it with the server, else sign in again.
+      const { error: bad } = await db.auth.getUser();
+      if (bad) { await db.auth.signOut({ scope: 'local' }); return; }
+      const { data: staff } = await db.from('staff').select('id, full_name, role, agency_id, agency:agencies!staff_agency_id_fkey(name)').eq('user_id', session.user.id).maybeSingle();
       if (staff) return setMe(staff);
       const { data: st } = await db.from('students').select('id').eq('user_id', session.user.id).maybeSingle();
       setMe(st ? { student: st.id } : false);
     })();
   }, [session]);
 
+  if (route === '/apply') return <Apply />; // the public consultation form needs no login
   if (session === undefined) return null;
   if (!session) return <Login />;
   if (recovery) return <SetPassword done={() => { setRecovery(false); window.history.replaceState(null, '', window.location.pathname + '#/'); }} />;
@@ -118,16 +126,24 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
           <a href="#/" className="mr-2 text-sm font-semibold tracking-[0.2em]">ASTRON</a>
           <span className="hidden text-sm text-slate-500 sm:inline">{me.agency?.name} · Master's · March 2027</span>
-          <nav className="ml-auto flex items-center gap-1" aria-label="Main">
-            {tab('#/', 'Home', HomeIcon, route === '/')}
-            {tab('#/students', 'Students', Users, route === '/students' || !!studentId)}
+          <nav className="ml-auto flex flex-wrap items-center gap-1" aria-label="Main">
+            {me.role !== 'accounts' && tab('#/', 'Home', HomeIcon, route === '/')}
+            {['owner', 'consultant'].includes(me.role) && tab('#/requests', 'Requests', Inbox, route === '/requests')}
+            {['owner', 'consultant'].includes(me.role) && tab('#/students', 'Students', Users, route === '/students' || !!studentId)}
+            {['owner', 'accounts'].includes(me.role) && tab('#/payments', 'Payments', Wallet, route === '/payments' || (me.role === 'accounts' && route === '/'))}
+            {me.role === 'owner' && tab('#/staff', 'Staff', UserCog, route === '/staff')}
             <button className="btn-line ml-1 px-2.5" onClick={() => db.auth.signOut()} aria-label="Sign out" title={`Signed in as ${me.full_name} (${me.role})`}>
               <LogOut size={16} aria-hidden="true" /></button>
           </nav>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
-        {studentId ? <StudentFile id={studentId} me={me} /> : route === '/students' ? <Students /> : <Home me={me} />}
+        {studentId ? <StudentFile id={studentId} me={me} />
+          : route === '/students' ? <Students />
+          : route === '/requests' ? <Requests me={me} />
+          : route === '/payments' || me.role === 'accounts' ? <Payments me={me} />
+          : route === '/staff' && me.role === 'owner' ? <Staff me={me} />
+          : <Home me={me} />}
       </main>
     </div>
   );

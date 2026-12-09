@@ -10,16 +10,41 @@ Deno.serve(async (req) => {
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
     const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
-    const { student_id, redirect_to } = await req.json();
+    const { student_id, staff_id, email: givenEmail, redirect_to } = await req.json();
 
     const { data: role } = await caller.rpc('app_role');
+    const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+    const linkFor = async (email: string) => {
+      const gen = await admin.auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo: redirect_to } });
+      if (gen.error) throw gen.error;
+      const action = new URL(gen.data.properties.action_link);
+      return `${new URL(redirect_to).origin}/sb${action.pathname}${action.search}`;
+    };
+
+    // Staff login: only the owner makes one, for staff of their own agency.
+    if (staff_id) {
+      if (role !== 'owner') return reply(403, { error: 'Only the owner can make staff logins.' });
+      const { data: sf } = await caller.from('staff').select('id, email, user_id, role').eq('id', staff_id).maybeSingle();
+      if (!sf) return reply(403, { error: 'Not a member of your staff.' });
+      const email = String(givenEmail || sf.email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400, { error: 'Give a valid email address for this person.' });
+      let uid = sf.user_id as string | null;
+      if (!uid) {
+        const made = await admin.auth.admin.createUser({ email, password: crypto.randomUUID() + crypto.randomUUID(), email_confirm: true, user_metadata: { kind: 'staff' } });
+        if (made.error) return reply(409, { error: 'This email already has a login.' });
+        uid = made.data.user.id;
+      }
+      const up = await admin.from('staff').update({ user_id: uid, email }).eq('id', sf.id);
+      if (up.error) return reply(500, { error: up.error.message });
+      return reply(200, { link: await linkFor(email), email });
+    }
+
     if (role !== 'owner' && role !== 'consultant') return reply(403, { error: 'Only the owner or the student\'s consultant can make a portal link.' });
     // The caller's own access rules decide whether they may see this student.
     const { data: st } = await caller.from('students').select('id, email, user_id').eq('id', student_id).maybeSingle();
     if (!st) return reply(403, { error: 'Not one of your students.' });
     if (!st.email) return reply(400, { error: 'This student has no email address. Add one first.' });
 
-    const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
     let userId = st.user_id as string | null;
     if (!userId) {
       const pw = crypto.randomUUID() + crypto.randomUUID(); // never shown to anyone; the student sets their own
@@ -29,13 +54,8 @@ Deno.serve(async (req) => {
       const link = await admin.from('students').update({ user_id: userId }).eq('id', st.id);
       if (link.error) return reply(500, { error: link.error.message });
     }
-    const gen = await admin.auth.admin.generateLink({ type: 'recovery', email: st.email, options: { redirectTo: redirect_to } });
-    if (gen.error) return reply(500, { error: gen.error.message });
     // The link goes through the ASTRON app's own address (same as redirect_to), so it opens on phones too.
-    const action = new URL(gen.data.properties.action_link);
-    const app = new URL(redirect_to);
-    const link = `${app.origin}/sb${action.pathname}${action.search}`;
-    return reply(200, { link, email: st.email });
+    return reply(200, { link: await linkFor(st.email), email: st.email });
   } catch (e) {
     return reply(500, { error: String(e?.message ?? e) });
   }
