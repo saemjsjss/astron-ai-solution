@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LogOut, Home as HomeIcon, Users, Inbox, Wallet, UserCog, CalendarDays } from 'lucide-react';
+import { LogOut, Home as HomeIcon, Users, Inbox, Wallet, UserCog, CalendarDays, FileCheck2 } from 'lucide-react';
 import { db, say } from './lib.js';
 import Home from './Home.jsx';
 import Students from './Students.jsx';
@@ -10,8 +10,9 @@ import Requests from './Requests.jsx';
 import Payments from './Payments.jsx';
 import Apply from './Apply.jsx';
 import Calendar from './Calendar.jsx';
+import Review from './Review.jsx';
 
-// Routes: #/ (home), #/students, #/student/<id>, #/requests, #/calendar, #/payments, #/staff, #/apply (public)
+// Routes: #/ (home), #/students, #/student/<id>, #/requests, #/review, #/calendar, #/payments, #/staff, #/apply (public)
 function useRoute() {
   const read = () => window.location.hash.replace(/^#/, '') || '/';
   const [route, setRoute] = useState(read);
@@ -130,6 +131,7 @@ export default function App() {
           <nav className="ml-auto flex flex-wrap items-center gap-1" aria-label="Main">
             {me.role !== 'accounts' && tab('#/', 'Home', HomeIcon, route === '/')}
             {['owner', 'consultant'].includes(me.role) && tab('#/requests', 'Requests', Inbox, route === '/requests')}
+            {['owner', 'consultant'].includes(me.role) && tab('#/review', 'Review', FileCheck2, route === '/review')}
             {['owner', 'consultant'].includes(me.role) && tab('#/students', 'Students', Users, route === '/students' || !!studentId)}
             {['owner', 'consultant'].includes(me.role) && tab('#/calendar', 'Calendar', CalendarDays, route === '/calendar')}
             {['owner', 'accounts'].includes(me.role) && tab('#/payments', 'Payments', Wallet, route === '/payments' || (me.role === 'accounts' && route === '/'))}
@@ -143,6 +145,7 @@ export default function App() {
         {studentId ? <StudentFile id={studentId} me={me} />
           : route === '/students' ? <Students />
           : route === '/requests' ? <Requests me={me} />
+          : route === '/review' && ['owner', 'consultant'].includes(me.role) ? <Review me={me} />
           : route === '/calendar' && ['owner', 'consultant'].includes(me.role) ? <Calendar me={me} />
           : route === '/payments' || me.role === 'accounts' ? <Payments me={me} />
           : route === '/staff' && me.role === 'owner' ? <Staff me={me} />

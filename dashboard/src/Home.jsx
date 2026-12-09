@@ -145,7 +145,7 @@ export default function Home({ me }) {
       {staffView && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Tile label="Students" value={students.length} sub={`${count('documents') + count('file_ready')} still on their file`} href="#/students" />
-          <Tile label="Documents to check" value={docCount(view.toCheck)} sub={`${view.toCheck.length} students`} tone={view.toCheck.length ? 'text-gold-deep' : ''} />
+          <Tile label="Documents to check" value={docCount(view.toCheck)} sub={`${view.toCheck.length} students`} tone={view.toCheck.length ? 'text-gold-deep' : ''} href="#/review" />
           <Tile label="Documents missing" value={docCount(view.missing)} sub={`${view.missing.length} students`} />
           <Tile label="Offers" value={offers} sub={`of ${view.apps.length} applications`} tone="text-teal-text" />
           <Tile label="Payments pending" value={view.pendingPay.length} sub={`${view.noPay.length} with no payment`} />

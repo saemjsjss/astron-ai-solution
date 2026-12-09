@@ -264,7 +264,7 @@ function Documents({ s, act }) {
                   : d.hangeul_file ? <span className="text-xs text-slate-400">File not copied yet</span> : null}
                 <label className="btn-line cursor-pointer px-2.5 py-1 text-xs">Upload<input type="file" className="sr-only" onChange={upload(d)} /></label>
                 <label><span className="sr-only">Status of {d.label || nice(d.doc_type)}</span>
-                  <select className="field w-36 py-1 text-xs" value={d.status} onChange={(e) => act(() => db.from('documents').update({ status: e.target.value }).eq('id', d.id), 'Document updated.')}>
+                  <select className="field w-36 py-1 text-xs" value={d.status} onChange={(e) => { const status = e.target.value; let reason; if (status === 'rejected') { reason = window.prompt('Why is it rejected? The student sees this.', d.reason || ''); if (!reason?.trim()) return; } act(() => db.from('documents').update(status === 'rejected' ? { status, reason: reason.trim() } : { status }).eq('id', d.id), 'Document updated.'); }}>
                     {DOC_STATUS.map((o) => <option key={o} value={o}>{nice(o)}</option>)}</select></label>
               </span>
             </div>
