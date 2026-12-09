@@ -31,7 +31,11 @@ Deno.serve(async (req) => {
     }
     const gen = await admin.auth.admin.generateLink({ type: 'recovery', email: st.email, options: { redirectTo: redirect_to } });
     if (gen.error) return reply(500, { error: gen.error.message });
-    return reply(200, { link: gen.data.properties.action_link, email: st.email });
+    // The link goes through the ASTRON app's own address (same as redirect_to), so it opens on phones too.
+    const action = new URL(gen.data.properties.action_link);
+    const app = new URL(redirect_to);
+    const link = `${app.origin}/sb${action.pathname}${action.search}`;
+    return reply(200, { link, email: st.email });
   } catch (e) {
     return reply(500, { error: String(e?.message ?? e) });
   }

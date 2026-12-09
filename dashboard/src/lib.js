@@ -2,7 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { STAGES, FLAGS, NEXT } from '@shared/stages.js';
 
 // Only the public (anon) key lives here. The service key never enters the dashboard.
-export const db = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
+// The database is reached through this app's own address (/sb), so it works on this PC and on office phones alike.
+export const db = createClient(import.meta.env.VITE_SUPABASE_URL || `${window.location.origin}/sb`, import.meta.env.VITE_SUPABASE_ANON_KEY);
 export { STAGES, FLAGS, NEXT };
 
 export const stageName = (k) => (k === 'completed' ? 'Completed' : STAGES.find((s) => s.key === k)?.name ?? k);

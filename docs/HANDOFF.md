@@ -232,5 +232,10 @@ The first working part of the product, for Hangeul's Master's students. Design:
   `supabase/functions/portal-invite`); the student chooses their own password. A student can only read their own
   file and hand in a not-yet-approved document (`student_submit_document`); tests in `supabase/tests/portal.test.sql`.
   Because everything is local, the link and portal open only on this PC until ASTRON is reachable on the network.
-- Still open: making it reachable for students' phones, required document list for Master's, staff logins for
+- **Office network (owner, 2026-12-09):** phones and PCs on the office network open `http://<this PC's address>:5180`
+  (shown by the launcher). Windows Firewall rules on this PC: "ASTRON - block database ports" (54321-54329 inbound)
+  and "ASTRON - dashboard (office network only)" (5180 from the local subnet). The app forwards `/sb/*` to the local
+  database and refuses admin-level keys and database-admin routes (`dashboard/vite.config.js`). The signing secret
+  and the office address live only in `supabase/.env` (gitignored); the launcher refreshes the address.
+- Still open: required document list for Master's, staff logins for
   consultants and accounts, 8 passport copies.
