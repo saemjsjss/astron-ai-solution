@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LogOut, Home as HomeIcon, Users, Inbox, Wallet, UserCog, CalendarDays, FileCheck2 } from 'lucide-react';
+import { LogOut, Home as HomeIcon, Users, Inbox, Wallet, UserCog, CalendarDays, FileCheck2, History } from 'lucide-react';
 import { db, say } from './lib.js';
 import Home from './Home.jsx';
 import Students from './Students.jsx';
@@ -11,9 +11,10 @@ import Payments from './Payments.jsx';
 import Apply from './Apply.jsx';
 import Calendar from './Calendar.jsx';
 import Review from './Review.jsx';
+import Activity from './Activity.jsx';
 import { useAlerts, Count, BellMenu } from './Notify.jsx';
 
-// Routes: #/ (home), #/students, #/student/<id>, #/requests, #/review, #/calendar, #/payments, #/staff, #/apply (public)
+// Routes: #/ (home), #/students, #/student/<id>, #/requests, #/review, #/calendar, #/activity (owner), #/payments, #/staff, #/apply (public)
 function useRoute() {
   const read = () => window.location.hash.replace(/^#/, '') || '/';
   const [route, setRoute] = useState(read);
@@ -137,6 +138,7 @@ export default function App() {
             {['owner', 'consultant'].includes(me.role) && tab('#/students', 'Students', Users, route === '/students' || !!studentId)}
             {['owner', 'consultant'].includes(me.role) && tab('#/calendar', 'Calendar', CalendarDays, route === '/calendar', <Count n={alerts.late} tone="bg-rose-text text-white" label={`${alerts.late} late or due today`} />)}
             {['owner', 'accounts'].includes(me.role) && tab('#/payments', 'Payments', Wallet, route === '/payments' || (me.role === 'accounts' && route === '/'))}
+            {me.role === 'owner' && tab('#/activity', 'Activity', History, route === '/activity')}
             {me.role === 'owner' && tab('#/staff', 'Staff', UserCog, route === '/staff')}
             {['owner', 'consultant'].includes(me.role) && <BellMenu me={me} feed={alerts.feed} />}
             <button className="btn-line ml-1 px-2.5" onClick={() => db.auth.signOut()} aria-label="Sign out" title={`Signed in as ${me.full_name} (${me.role})`}>
@@ -151,6 +153,7 @@ export default function App() {
           : route === '/review' && ['owner', 'consultant'].includes(me.role) ? <Review me={me} />
           : route === '/calendar' && ['owner', 'consultant'].includes(me.role) ? <Calendar me={me} />
           : route === '/payments' || me.role === 'accounts' ? <Payments me={me} />
+          : route === '/activity' && me.role === 'owner' ? <Activity />
           : route === '/staff' && me.role === 'owner' ? <Staff me={me} />
           : <Home me={me} />}
       </main>
