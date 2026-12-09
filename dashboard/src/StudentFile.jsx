@@ -12,7 +12,14 @@ const SELECT = `*, consultant:staff!students_consultant_id_fkey(full_name), chos
   stage_events(id, from_stage, to_stage, reason, skipped, created_at, by:staff!stage_events_by_staff_fkey(full_name))`;
 
 const TABS = ['Now', 'Deadlines', 'Details', 'Documents', 'Applications', 'Payments', 'Visa', 'History', 'Notes', 'Hangeul record'];
-const DOC_TYPES = ['passport', 'payment_receipt', 'photo', 'ssc_certificate', 'hsc_certificate', 'bachelor_certificate', 'transcript', 'english_test', 'bank_statement', 'sponsor_documents', 'other'];
+// Same names as Hangeul's documents, so an added document counts toward the key-document list.
+const DOC_LABEL = { passport: 'Passport', picture: 'Photo', academic_cert: 'Academic certificates', birth_cert: 'Birth certificate',
+  student_nid: 'Student NID', father_nid: 'Father NID', mother_nid: 'Mother NID', family_cert: 'Family certificate',
+  bank_statement: 'Bank statement', personal_statement: 'Personal statement & study plan', recommendation: 'Recommendation letter',
+  id_card_cv: 'ID card / CV', ielts_cert: 'IELTS / TOPIK', affidavit: 'Affidavit', eca: 'ECA', income_tax: 'Income tax papers',
+  trade_license: 'Trade licence', father_death_cert: 'Father death certificate', mother_death_cert: 'Mother death certificate',
+  payment_receipt: 'Payment receipt', other: 'Other' };
+const DOC_TYPES = Object.keys(DOC_LABEL);
 const DOC_STATUS = ['missing', 'checking', 'waiting_staff', 'approved', 'rejected', 'resubmitted'];
 const nice = (s) => String(s || '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const when = (t) => new Date(t).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -21,7 +28,7 @@ const when = (t) => new Date(t).toLocaleString('en-GB', { day: '2-digit', month:
 const HELP = {
   lead: ['The student uploads their passport and payment receipt.', 'Documents'],
   enrolled: ['Staff verify the payment.', 'Payments'],
-  documents: ['Every required document is approved. Until the required list is set, a person confirms the file.', 'Documents'],
+  documents: ['Every key document (passport, photo, certificates, NID, family and bank papers, statement, recommendation) is approved with its file.', 'Documents'],
   file_ready: ['A person confirms the complete file is ready to send to universities.', null],
   applied: ['At least one university accepts the student.', 'Applications'],
   offer_tuition: ['Tick every item: COA, invoice, tuition, SWIFT, originals by DHL, admission letter.', null],
@@ -234,6 +241,7 @@ function Documents({ s, act }) {
   const [required, setRequired] = useState(false);
   const order = { rejected: 0, missing: 1, resubmitted: 2, checking: 3, waiting_staff: 3, approved: 4 };
   const docs = [...s.documents].sort((a, b) => (order[a.status] ?? 5) - (order[b.status] ?? 5));
+  const addable = DOC_TYPES.filter((t) => t === 'other' || !s.documents.some((d) => d.doc_type === t));
   const upload = (d) => async (e) => {
     const f = e.target.files?.[0]; if (!f) return;
     const key = `${s.id}/${Date.now()}_${f.name.replace(/[^\w.\-]+/g, '_')}`;
@@ -274,12 +282,12 @@ function Documents({ s, act }) {
           </li>
         ))}
       </ul>
-      <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); act(() => db.from('documents').insert({ agency_id: s.agency_id, student_id: s.id, doc_type: type, label: nice(type), required, status: 'missing' }), 'Document added. Upload its file from the list.'); }}>
+      {addable.length > 0 && <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); const t = addable.includes(type) ? type : addable[0]; act(() => db.from('documents').insert({ agency_id: s.agency_id, student_id: s.id, doc_type: t, label: DOC_LABEL[t], required, status: 'missing' }), 'Document added. Upload its file from the list.'); }}>
         <label className="block"><span className="label">Add document</span>
-          <select className="field mt-1 w-48" value={type} onChange={(e) => setType(e.target.value)}>{DOC_TYPES.map((t) => <option key={t} value={t}>{nice(t)}</option>)}</select></label>
+          <select className="field mt-1 w-56" value={addable.includes(type) ? type : addable[0]} onChange={(e) => setType(e.target.value)}>{addable.map((t) => <option key={t} value={t}>{DOC_LABEL[t]}</option>)}</select></label>
         <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} />Required</label>
         <button className="btn-line">Add</button>
-      </form>
+      </form>}
     </div>
   );
 }

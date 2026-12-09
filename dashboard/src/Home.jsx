@@ -33,7 +33,8 @@ function Reminders({ me }) {
 
 const TO_CHECK = ['checking', 'resubmitted', 'waiting_staff'];
 const DAY = 86400000;
-// Documents every student needs. The others (death certificates, trade licence, tax papers…) depend on the family.
+// Documents every student needs (same list as core_doc_types() in the database). The others (death certificates, trade licence, tax papers…) depend on the family.
+const CORE_LABEL = { passport: 'Passport', picture: 'Photo', academic_cert: 'Academic certificates', birth_cert: 'Birth certificate', student_nid: 'Student NID', family_cert: 'Family certificate', bank_statement: 'Bank statement', personal_statement: 'Personal statement', recommendation: 'Recommendation' };
 const CORE_DOCS = ['passport', 'picture', 'academic_cert', 'birth_cert', 'student_nid', 'family_cert', 'bank_statement', 'personal_statement', 'recommendation'];
 // Stages where a missing document or a short passport can still hurt the application.
 const OPEN_STAGES = ['lead', 'enrolled', 'documents', 'file_ready', 'applied', 'offer_tuition', 'vin', 'visa_filed'];
@@ -126,8 +127,12 @@ export default function Home({ me }) {
       rejected: docsOf((d) => d.status === 'rejected')
         .map((r) => ({ ...r, days: Math.max(...r.list.map((d) => daysAgo(d.reviewed_at || d.updated_at))) }))
         .sort((a, b) => b.days - a.days),
-      noFile: docsOf((d) => CORE_DOCS.includes(d.doc_type) && !d.storage_path && d.status !== 'approved')
-        .filter((r) => OPEN_STAGES.includes(byId[r.key].stage)),
+      // A key document counts as missing when no row of that type has a file (or there is no row at all).
+      noFile: students.filter((s) => OPEN_STAGES.includes(s.stage)).map((s) => {
+        const have = new Set(docs.filter((d) => d.student_id === s.id && d.storage_path).map((d) => d.doc_type));
+        const list = CORE_DOCS.filter((t) => !have.has(t));
+        return { key: s.id, name: s.full_name, href: `#/student/${s.id}`, n: list.length, list: list.map((t) => ({ doc_type: t, label: CORE_LABEL[t] })) };
+      }).filter((r) => r.n > 0),
       passportShort: students.filter((s) => OPEN_STAGES.includes(s.stage) && s.passport_expiry)
         .map((s) => ({ s, cut: passportCutoff(s.intake) }))
         .filter(({ s, cut }) => s.passport_expiry < ymd(new Date()) || (cut && s.passport_expiry < cut))
