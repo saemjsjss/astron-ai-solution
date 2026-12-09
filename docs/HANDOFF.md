@@ -224,5 +224,13 @@ The first working part of the product, for Hangeul's Master's students. Design:
   Documents, Applications, Payments, Visa, History, Notes, Hangeul record). Local run:
   `node tools/dev/local-owner.mjs` (creates the local agency, checklists and an owner login written to
   `C:\ALL AI\ASTRON\private\local-login.txt`), then `npm --prefix dashboard run dev` → http://localhost:5180.
-- Still open: deploy (a private Supabase project and hosting), student portal, required document list for
-  Master's, staff logins for consultants and accounts.
+- **Runs on this PC only (owner, 2026-12-09):** local Supabase in Docker, no cloud. `C:\ALL AI\ASTRON\Start ASTRON.cmd`
+  starts Docker, the database and the dashboard. Each student starts at Hangeul's latest stage with a history from
+  Lead; documents are one row each from the portal, and their files sit in the private `student-files` bucket.
+- **Student portal** (same app; a student login sees only `Portal.jsx`): stage, what to do now, documents with upload,
+  payment, visa, universities, English / বাংলা. Staff make a one-time link in the student file (function
+  `supabase/functions/portal-invite`); the student chooses their own password. A student can only read their own
+  file and hand in a not-yet-approved document (`student_submit_document`); tests in `supabase/tests/portal.test.sql`.
+  Because everything is local, the link and portal open only on this PC until ASTRON is reachable on the network.
+- Still open: making it reachable for students' phones, required document list for Master's, staff logins for
+  consultants and accounts, 8 passport copies.

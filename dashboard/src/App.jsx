@@ -4,6 +4,7 @@ import { db, say } from './lib.js';
 import Home from './Home.jsx';
 import Students from './Students.jsx';
 import StudentFile from './StudentFile.jsx';
+import Portal from './Portal.jsx';
 
 // Routes: #/ (home), #/students, #/student/<id>
 function useRoute() {
@@ -31,8 +32,8 @@ function Login() {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-5">
       <p className="text-sm font-semibold tracking-[0.2em] text-ink">ASTRON</p>
-      <h1 className="mt-3 text-2xl font-semibold">Sign in to the dashboard</h1>
-      <p className="mt-1 text-sm text-slate-500">Staff only. Students use their own portal.</p>
+      <h1 className="mt-3 text-2xl font-semibold">Sign in</h1>
+      <p className="mt-1 text-sm text-slate-500">Staff and students. / স্টাফ ও শিক্ষার্থী।</p>
       <form onSubmit={submit} className="card mt-6 space-y-4 p-5">
         <label className="block"><span className="label">Email</span>
           <input className="field mt-1" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
@@ -45,24 +46,65 @@ function Login() {
   );
 }
 
+// The one-time link signs the student in for a moment; they choose their own password here.
+function SetPassword({ done }) {
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault(); setError('');
+    if (pw.length < 8) return setError('Use at least 8 characters. / অন্তত ৮ অক্ষর দিন।');
+    if (pw !== pw2) return setError('The two passwords are not the same. / দুটি পাসওয়ার্ড মিলছে না।');
+    setBusy(true);
+    const { error: err } = await db.auth.updateUser({ password: pw });
+    setBusy(false);
+    if (err) setError(say(err)); else done();
+  };
+  return (
+    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-5">
+      <p className="text-sm font-semibold tracking-[0.2em]">ASTRON</p>
+      <h1 className="mt-3 text-2xl font-semibold">Choose your password</h1>
+      <p className="mt-1 text-sm text-slate-500">আপনার পাসওয়ার্ড নির্বাচন করুন। Only you know it; staff never see it.</p>
+      <form onSubmit={submit} className="card mt-6 space-y-4 p-5">
+        <label className="block"><span className="label">New password / নতুন পাসওয়ার্ড</span>
+          <input className="field mt-1" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
+        <label className="block"><span className="label">Type it again / আবার লিখুন</span>
+          <input className="field mt-1" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} required /></label>
+        {error && <p role="alert" className="rounded-lg bg-rose-wash px-3 py-2 text-sm text-rose-text">{error}</p>}
+        <button className="btn-dark w-full" disabled={busy}>{busy ? 'Saving…' : 'Save and open my portal'}</button>
+      </form>
+    </main>
+  );
+}
+
 export default function App() {
   const [session, setSession] = useState(undefined);
-  const [me, setMe] = useState(null);
+  const [me, setMe] = useState(null);       // staff row, or { student: id } for a student, or false
+  const [recovery, setRecovery] = useState(() => /type=recovery|setpw=1/.test(window.location.href));
   const route = useRoute();
 
   useEffect(() => {
     db.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = db.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data: sub } = db.auth.onAuthStateChange((event, s) => { if (event === 'PASSWORD_RECOVERY') setRecovery(true); setSession(s); });
     return () => sub.subscription.unsubscribe();
   }, []);
   useEffect(() => {
     if (!session) { setMe(null); return; }
-    db.from('staff').select('id, full_name, role, agency:agencies(name)').eq('user_id', session.user.id).maybeSingle().then(({ data }) => setMe(data));
+    (async () => {
+      const { data: staff } = await db.from('staff').select('id, full_name, role, agency:agencies(name)').eq('user_id', session.user.id).maybeSingle();
+      if (staff) return setMe(staff);
+      const { data: st } = await db.from('students').select('id').eq('user_id', session.user.id).maybeSingle();
+      setMe(st ? { student: st.id } : false);
+    })();
   }, [session]);
 
   if (session === undefined) return null;
   if (!session) return <Login />;
+  if (recovery) return <SetPassword done={() => { setRecovery(false); window.history.replaceState(null, '', window.location.pathname + '#/'); }} />;
   if (me === null) return <p className="p-6 text-sm text-slate-500">Loading…</p>;
+  if (me === false) return <main className="p-6 text-sm">This login has no ASTRON access. <button className="underline" onClick={() => db.auth.signOut()}>Sign out</button></main>;
+  if (me.student) return <Portal studentId={me.student} />;
 
   const studentId = route.startsWith('/student/') ? route.slice('/student/'.length) : null;
   const tab = (href, label, Icon, active) => (

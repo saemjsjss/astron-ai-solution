@@ -72,6 +72,7 @@ export default function StudentFile({ id, me }) {
           </div>
           <div className="w-full sm:w-72"><StageBar stage={s.stage} /></div>
         </div>
+        <PortalLink s={s} me={me} />
         {openFlags.length > 0 && (
           <ul className="mt-4 space-y-2">
             {openFlags.map((f) => (
@@ -105,6 +106,42 @@ export default function StudentFile({ id, me }) {
         {tab === 'Notes' && <Notes s={s} act={act} />}
         {tab === 'Hangeul record' && <HangeulRecord s={s} />}
       </section>
+    </div>
+  );
+}
+
+// The student's one-time link to set their own password. Staff copy it or send it on WhatsApp.
+function PortalLink({ s, me }) {
+  const [link, setLink] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (!['owner', 'consultant'].includes(me.role)) return null;
+  const make = async () => {
+    setBusy(true); setErr(''); setLink(null);
+    const { data, error } = await db.functions.invoke('portal-invite', { body: { student_id: s.id, redirect_to: `${window.location.origin}/?setpw=1` } });
+    setBusy(false);
+    if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch { /* keep message */ } setErr(m); } else setLink(data.link);
+  };
+  const phone = String(s.mobile || '').replace(/\D/g, '').replace(/^0/, '880');
+  const text = `ASTRON student portal: open this link once to choose your password. / একবার এই লিংক খুলে আপনার পাসওয়ার্ড দিন: ${link}`;
+  return (
+    <div className="mt-4 rounded-lg border border-line px-3 py-2.5 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-medium">Student portal</span>
+        <span className="text-slate-500">{s.user_id ? 'has a login' : 'no login yet'}{s.email ? ` · ${s.email}` : ' · no email on file'}</span>
+        <button className="btn-line ml-auto px-2.5 py-1 text-xs" onClick={make} disabled={busy || !s.email}>{busy ? 'Making…' : s.user_id ? 'New one-time link' : 'Make one-time link'}</button>
+      </div>
+      {err && <p role="alert" className="mt-2 text-xs text-rose-text">{err}</p>}
+      {link && (
+        <div className="mt-2 space-y-2">
+          <input readOnly className="field text-xs" value={link} onFocus={(e) => e.target.select()} aria-label="One-time link" />
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-line px-2.5 py-1 text-xs" onClick={() => navigator.clipboard.writeText(link)}>Copy link</button>
+            {phone && <a className="btn-line px-2.5 py-1 text-xs" href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Send on WhatsApp</a>}
+          </div>
+          <p className="text-xs text-slate-500">Works once. The student chooses their own password; nobody else sees it. On this PC-only setup the link opens only on this computer.</p>
+        </div>
+      )}
     </div>
   );
 }
