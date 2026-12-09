@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Copy } from 'lucide-react';
 import { db, say } from './lib.js';
+import { changed } from './Notify.jsx';
 
 export const PROGRAMS = ["Master's Degree", "Bachelor's Degree", 'KLP', 'EAP', 'PhD Program'];
 const STATUS = { new: 'New', no_answer: 'No answer', wrong_number: 'Wrong number', consulted: 'Consulted', file_opened: 'File opened', closed: 'Closed' };
@@ -32,7 +33,7 @@ export default function Requests({ me }) {
   }, [owner]);
   useEffect(() => { load(); }, [load]);
 
-  const act = async (fn, ok) => { setMsg(null); const { error } = await fn(); if (error) setMsg({ bad: true, text: say(error) }); else { if (ok) setMsg({ text: ok }); load(); } };
+  const act = async (fn, ok) => { setMsg(null); const { error } = await fn(); if (error) setMsg({ bad: true, text: say(error) }); else { if (ok) setMsg({ text: ok }); load(); changed(); } };
   const name = (id) => staff.find((s) => s.id === id)?.full_name || (id === me.id ? me.full_name : '—');
   const shown = useMemo(() => (rows || []).filter((r) => (status === 'open' ? ['new', 'no_answer', 'consulted'].includes(r.status) : !status || r.status === status) && (!who || r.consultant_id === who)), [rows, status, who]);
   const late = (rows || []).filter((r) => r.status === 'new' && hours(r.created_at) > 24).length;

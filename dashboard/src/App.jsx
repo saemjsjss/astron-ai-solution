@@ -11,6 +11,7 @@ import Payments from './Payments.jsx';
 import Apply from './Apply.jsx';
 import Calendar from './Calendar.jsx';
 import Review from './Review.jsx';
+import { useAlerts, Count, BellMenu } from './Notify.jsx';
 
 // Routes: #/ (home), #/students, #/student/<id>, #/requests, #/review, #/calendar, #/payments, #/staff, #/apply (public)
 function useRoute() {
@@ -89,6 +90,7 @@ export default function App() {
   const [me, setMe] = useState(null);       // staff row, or { student: id } for a student, or false
   const [recovery, setRecovery] = useState(() => /type=recovery|setpw=1/.test(window.location.href));
   const route = useRoute();
+  const alerts = useAlerts(me);
 
   useEffect(() => {
     db.auth.getSession().then(({ data }) => setSession(data.session));
@@ -117,10 +119,10 @@ export default function App() {
   if (me.student) return <Portal studentId={me.student} />;
 
   const studentId = route.startsWith('/student/') ? route.slice('/student/'.length) : null;
-  const tab = (href, label, Icon, active) => (
+  const tab = (href, label, Icon, active, badge) => (
     <a href={href} aria-current={active ? 'page' : undefined}
       className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${active ? 'bg-ink text-paper' : 'text-slate-600 hover:bg-slate-100'}`}>
-      <Icon size={16} aria-hidden="true" />{label}</a>
+      <Icon size={16} aria-hidden="true" />{label}{badge}</a>
   );
   return (
     <div className="min-h-screen">
@@ -130,12 +132,13 @@ export default function App() {
           <span className="hidden text-sm text-slate-500 sm:inline">{me.agency?.name} · Master's · March 2027</span>
           <nav className="ml-auto flex flex-wrap items-center gap-1" aria-label="Main">
             {me.role !== 'accounts' && tab('#/', 'Home', HomeIcon, route === '/')}
-            {['owner', 'consultant'].includes(me.role) && tab('#/requests', 'Requests', Inbox, route === '/requests')}
-            {['owner', 'consultant'].includes(me.role) && tab('#/review', 'Review', FileCheck2, route === '/review')}
+            {['owner', 'consultant'].includes(me.role) && tab('#/requests', 'Requests', Inbox, route === '/requests', <Count n={alerts.requests} label={`${alerts.requests} new`} />)}
+            {['owner', 'consultant'].includes(me.role) && tab('#/review', 'Review', FileCheck2, route === '/review', <Count n={alerts.review} label={`${alerts.review} to check`} />)}
             {['owner', 'consultant'].includes(me.role) && tab('#/students', 'Students', Users, route === '/students' || !!studentId)}
-            {['owner', 'consultant'].includes(me.role) && tab('#/calendar', 'Calendar', CalendarDays, route === '/calendar')}
+            {['owner', 'consultant'].includes(me.role) && tab('#/calendar', 'Calendar', CalendarDays, route === '/calendar', <Count n={alerts.late} tone="bg-rose-text text-white" label={`${alerts.late} late or due today`} />)}
             {['owner', 'accounts'].includes(me.role) && tab('#/payments', 'Payments', Wallet, route === '/payments' || (me.role === 'accounts' && route === '/'))}
             {me.role === 'owner' && tab('#/staff', 'Staff', UserCog, route === '/staff')}
+            {['owner', 'consultant'].includes(me.role) && <BellMenu me={me} feed={alerts.feed} />}
             <button className="btn-line ml-1 px-2.5" onClick={() => db.auth.signOut()} aria-label="Sign out" title={`Signed in as ${me.full_name} (${me.role})`}>
               <LogOut size={16} aria-hidden="true" /></button>
           </nav>

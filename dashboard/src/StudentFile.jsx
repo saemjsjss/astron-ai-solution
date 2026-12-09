@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Check, ArrowRight } from 'lucide-react';
 import { db, stageName, flagName, taka, dash, say } from './lib.js';
+import { changed } from './Notify.jsx';
 import { StudentDeadlines } from './Calendar.jsx';
 import StageBar from './StageBar.jsx';
 
@@ -53,7 +54,7 @@ export default function StudentFile({ id, me }) {
   const act = async (fn, ok) => {
     setMsg(null);
     const { error } = await fn();
-    if (error) setMsg({ bad: true, text: say(error) }); else { if (ok) setMsg({ text: ok }); await load(); }
+    if (error) setMsg({ bad: true, text: say(error) }); else { if (ok) setMsg({ text: ok }); await load(); changed(); }
   };
 
   if (!s) return msg ? <p role="alert" className="text-sm text-rose-text">{msg.text}</p> : <p className="text-sm text-slate-500">Loading…</p>;

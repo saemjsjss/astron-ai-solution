@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, X, ExternalLink, ArrowLeft, Undo2, FileWarning } from 'lucide-react';
 import { db, say } from './lib.js';
+import { changed } from './Notify.jsx';
 
 // Document review queue: every document waiting for a staff check, oldest first, with the file
 // beside it and Approve / Reject in one place. Consultants see their own students (row security);
@@ -104,6 +105,12 @@ export default function Review({ me }) {
     setStaff(s.data || []); setCheckedToday(t.data || []);
   }, []);
   useEffect(() => { load(); }, [load]);
+  // Opened from a notification: show that document.
+  useEffect(() => {
+    const pick = () => { const id = sessionStorage.getItem('review-doc'); if (id) { sessionStorage.removeItem('review-doc'); setWho('all'); setType('all'); setQ(''); setSel(id); } };
+    pick(); window.addEventListener('astron:open-doc', pick);
+    return () => window.removeEventListener('astron:open-doc', pick);
+  }, []);
 
   const name = (id) => staff.find((x) => x.id === id)?.full_name;
   const consultants = staff.filter((x) => x.role === 'consultant');
@@ -136,6 +143,7 @@ export default function Review({ me }) {
     const { error: err } = await db.from('documents').update(status === 'rejected' ? { status, reason } : { status }).eq('id', doc.id);
     setBusy(false);
     if (err) return setError(say(err));
+    changed();
     const i = withFile.findIndex((d) => d.id === doc.id);
     const next = withFile[i + 1] || withFile[i - 1];
     setDocs((all) => all.filter((d) => d.id !== doc.id));
@@ -146,7 +154,7 @@ export default function Review({ me }) {
       undo: async () => {
         const r = await db.from('documents').update({ status: doc.status, reason: null }).eq('id', doc.id);
         if (r.error) return setError(say(r.error));
-        setToast(null); setSel(doc.id); load();
+        setToast(null); setSel(doc.id); load(); changed();
       },
     });
   }, [withFile, me.id, load]);

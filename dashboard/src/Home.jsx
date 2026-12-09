@@ -162,7 +162,7 @@ export default function Home({ me }) {
             <ul className="mt-1 divide-y divide-line">
               <Attention title="Requests not answered for over 24 hours" tone="bg-rose-wash text-rose-text"
                 rows={view.oldNew.map((r) => ({ key: r.id, name: r.full_name, href: '#/requests', detail: new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }))} />
-              <Attention title="Documents waiting for a staff check" tone="bg-gold-wash text-gold-deep" note="Uploaded or re-uploaded. Open the student's Documents tab to approve or reject."
+              <Attention title="Documents waiting for a staff check" tone="bg-gold-wash text-gold-deep" note="Uploaded or re-uploaded. Check them on the Review page."
                 rows={view.toCheck.map((r) => ({ ...r, detail: r.list.map(docName).join(', ') }))} />
               <Attention title="Rejected documents, waiting on the student" tone="bg-rose-wash text-rose-text"
                 rows={view.rejected.map((r) => ({ ...r, detail: r.list.map((d) => `${docName(d)}${d.reason ? ` (${d.reason})` : ''}`).join(', ') }))} />
