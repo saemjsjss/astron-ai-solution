@@ -21,5 +21,7 @@ export const STUDENT_LIST = `id, hangeul_student_id, full_name, stage, program, 
 export const say = (e) => String(e?.message || e || 'Something went wrong').replace(/^.*?ERROR:\s*/, '');
 
 // A document's name without Hangeul's placeholder and status words ("Passport Resubmitted", "… Not uploaded Request from student").
+// Kinds of file staff send to a student (sent_files.kind).
+export const SENT_KINDS = { swift: 'SWIFT copy', coa: 'COA', tuition_invoice: 'Tuition invoice', admission_letter: 'Admission letter', visa: 'Visa', ticket: 'Air ticket', other: 'Other' };
 export const docName = (d) => (d.label || d.doc_type || '').replace(/\s*\(PLACEHOLDER.*$/, '')
   .replace(/\s+Not uploaded.*$/i, '').replace(/\s+(Resubmitted|Uploaded|Checking|Approved|Rejected)$/i, '').replace(/_/g, ' ');

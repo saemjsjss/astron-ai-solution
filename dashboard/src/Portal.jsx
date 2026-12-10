@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LogOut, Upload, CheckCircle2, Clock, AlertCircle, FileText } from 'lucide-react';
-import { db, STAGES, say } from './lib.js';
+import { LogOut, Upload, CheckCircle2, Clock, AlertCircle, FileText, Download } from 'lucide-react';
+import { db, STAGES, say, docName as cleanName, SENT_KINDS } from './lib.js';
 
 // Student portal: phone-first, English / বাংলা. A student sees only their own file (the database enforces it).
 const T = {
   en: {
     hello: 'Hello', stage: 'Your stage', of: 'of', now: 'What happens now', todo: 'What you need to do', nothing: 'Nothing for you to do right now. We will tell you when the next step is ready.',
+    fromUs: 'Files from us', newF: 'New', open: 'Open', sentOn: 'Sent', kinds: SENT_KINDS,
     docs: 'Your documents', upload: 'Upload', again: 'Upload again', uploading: 'Uploading…', sent: 'Sent. Staff will check it.', rejected: 'Not accepted', reason: 'Why', missing: 'Not sent yet',
     checking: 'Sent, being checked', approved: 'Approved', resubmitted: 'Sent again, being checked', waiting_staff: 'Being checked', view: 'View',
     payment: 'Payment', paid: 'Paid', verified: 'Verified', pending: 'Waiting', unis: 'Universities', applied: 'Applied', accepted: 'Accepted', rejectedUni: 'Not accepted', pendingUni: 'Waiting',
@@ -20,6 +21,8 @@ const T = {
   },
   bn: {
     hello: 'স্বাগতম', stage: 'আপনার ধাপ', of: 'এর মধ্যে', now: 'এখন কী হচ্ছে', todo: 'আপনার যা করতে হবে', nothing: 'এই মুহূর্তে আপনার কিছু করার নেই। পরের ধাপ তৈরি হলে আমরা জানাব।',
+    fromUs: 'আমাদের পাঠানো ফাইল', newF: 'নতুন', open: 'খুলুন', sentOn: 'পাঠানো হয়েছে',
+    kinds: { swift: 'SWIFT কপি', coa: 'COA', tuition_invoice: 'টিউশন ইনভয়েস', admission_letter: 'ভর্তির চিঠি', visa: 'ভিসা', ticket: 'বিমান টিকিট', other: 'অন্যান্য' },
     docs: 'আপনার কাগজপত্র', upload: 'আপলোড', again: 'আবার আপলোড', uploading: 'আপলোড হচ্ছে…', sent: 'পাঠানো হয়েছে। স্টাফ যাচাই করবেন।', rejected: 'গ্রহণ হয়নি', reason: 'কারণ', missing: 'এখনও পাঠানো হয়নি',
     checking: 'পাঠানো হয়েছে, যাচাই চলছে', approved: 'অনুমোদিত', resubmitted: 'আবার পাঠানো হয়েছে, যাচাই চলছে', waiting_staff: 'যাচাই চলছে', view: 'দেখুন',
     payment: 'পেমেন্ট', paid: 'পরিশোধ', verified: 'যাচাই হয়েছে', pending: 'অপেক্ষমাণ', unis: 'বিশ্ববিদ্যালয়', applied: 'আবেদন করা হয়েছে', accepted: 'গৃহীত', rejectedUni: 'গৃহীত হয়নি', pendingUni: 'অপেক্ষমাণ',
@@ -48,7 +51,7 @@ export default function Portal({ studentId }) {
   const [msg, setMsg] = useState(null);
 
   const load = useCallback(async () => {
-    const { data, error } = await db.from('students').select('id, full_name, hangeul_student_id, program, intake, stage, consultant_id, documents(id, doc_type, label, status, reason, storage_path, uploaded_at), payments(status, amount), applications(status, university:universities(name)), visa_cases(vin_status, result), deadlines(id, title, due_on, due_time, done_at)').eq('id', studentId).single();
+    const { data, error } = await db.from('students').select('id, full_name, hangeul_student_id, program, intake, stage, consultant_id, documents(id, doc_type, label, status, reason, storage_path, uploaded_at), sent_files(id, kind, title, file_name, storage_path, sent_at, seen_at), payments(status, amount), applications(status, university:universities(name)), visa_cases(vin_status, result), deadlines(id, title, due_on, due_time, done_at)').eq('id', studentId).single();
     if (error) setMsg({ bad: true, text: say(error) }); else setS(data);
   }, [studentId]);
   useEffect(() => { load(); }, [load]);
@@ -63,6 +66,7 @@ export default function Portal({ studentId }) {
     setBusy(null);
     if (done.error) setMsg({ bad: true, text: say(done.error) }); else { setMsg({ text: t.sent }); load(); }
   };
+  const openSent = (f) => { view(f.storage_path); if (!f.seen_at) db.rpc('student_saw_file', { p_file: f.id }).then(load); };
   const view = async (path) => {
     const w = window.open('', '_blank');
     const { data, error } = await db.storage.from('student-files').createSignedUrl(path, 120);
@@ -72,7 +76,8 @@ export default function Portal({ studentId }) {
 
   if (!s) return <p className="p-6 text-sm text-slate-500">{msg?.text || '…'}</p>;
   const n = stageIndex(s.stage);
-  const docName = (d) => (lang === 'bn' && BN_DOCS[d.doc_type]) || (d.doc_type === 'payment_receipt' ? 'Payment receipt' : (d.label || d.doc_type).replace(/\s*\(PLACEHOLDER.*$/, ''));
+  const docName = (d) => (lang === 'bn' && BN_DOCS[d.doc_type]) || (d.doc_type === 'payment_receipt' ? 'Payment receipt' : cleanName(d));
+  const sentList = [...(s.sent_files || [])].sort((a, b) => b.sent_at.localeCompare(a.sent_at));
   const todo = s.documents.filter((d) => d.status === 'rejected' || d.status === 'missing');
   const order = { rejected: 0, missing: 1, checking: 2, resubmitted: 2, waiting_staff: 2, approved: 3 };
   const docs = [...s.documents].sort((a, b) => order[a.status] - order[b.status]);
@@ -135,6 +140,23 @@ export default function Portal({ studentId }) {
             </ul>
           )}
         </section>
+
+        {sentList.length > 0 && (
+          <section className="card p-4" aria-labelledby="sent-h">
+            <h2 id="sent-h" className="flex items-center gap-2 text-base font-semibold"><Download size={17} aria-hidden="true" />{t.fromUs}</h2>
+            <ul className="mt-2 divide-y divide-line">
+              {sentList.map((f) => (
+                <li key={f.id} className="flex items-center gap-3 py-2.5 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{t.kinds[f.kind] || f.kind}{!f.seen_at && <span className="chip ml-2 bg-gold-wash text-gold-deep">{t.newF}</span>}</p>
+                    <p className="truncate text-xs text-slate-500">{f.title ? `${f.title} · ` : ''}{t.sentOn} {new Date(f.sent_at).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                  </div>
+                  <button className="btn-dark shrink-0 px-3 py-1.5 text-xs" onClick={() => openSent(f)}><Download size={14} aria-hidden="true" />{t.open}</button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {s.deadlines?.length > 0 && (
           <section className="card p-4" aria-labelledby="dates-h">

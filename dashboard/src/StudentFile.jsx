@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Check, ArrowRight } from 'lucide-react';
-import { db, stageName, flagName, taka, dash, say } from './lib.js';
+import { db, stageName, flagName, taka, dash, say, docName, SENT_KINDS } from './lib.js';
 import { changed } from './Notify.jsx';
 import { StudentDeadlines } from './Calendar.jsx';
 import StageBar from './StageBar.jsx';
 
 const SELECT = `*, consultant:staff!students_consultant_id_fkey(full_name), chosen:universities!students_chosen_university_id_fkey(name),
   applications(id, status, program, university:universities(id, name)), flags(id, kind, note, closed_at, created_at),
-  payments(*), documents(*), visa_cases(*), student_checklist(item_id, done),
+  payments(*), documents(*), visa_cases(*), sent_files(*, by:staff!sent_files_sent_by_fkey(full_name)), student_checklist(item_id, done),
   notes(id, body, created_at, by:staff!notes_by_staff_fkey(full_name)),
   stage_events(id, from_stage, to_stage, reason, skipped, created_at, by:staff!stage_events_by_staff_fkey(full_name))`;
 
-const TABS = ['Now', 'Deadlines', 'Details', 'Documents', 'Applications', 'Payments', 'Visa', 'History', 'Notes', 'Hangeul record'];
+const TABS = ['Now', 'Deadlines', 'Details', 'Documents', 'Send files', 'Applications', 'Payments', 'Visa', 'History', 'Notes', 'Hangeul record'];
 // Same names as Hangeul's documents, so an added document counts toward the key-document list.
 const DOC_LABEL = { passport: 'Passport', picture: 'Photo', academic_cert: 'Academic certificates', birth_cert: 'Birth certificate',
   student_nid: 'Student NID', father_nid: 'Father NID', mother_nid: 'Mother NID', family_cert: 'Family certificate',
@@ -109,6 +109,7 @@ export default function StudentFile({ id, me }) {
         {tab === 'Deadlines' && <StudentDeadlines s={s} me={me} />}
         {tab === 'Details' && <Details s={s} />}
         {tab === 'Documents' && <Documents s={s} act={act} />}
+        {tab === 'Send files' && <SendFiles s={s} act={act} />}
         {tab === 'Applications' && <Applications s={s} act={act} />}
         {tab === 'Payments' && <Payments s={s} me={me} act={act} />}
         {tab === 'Visa' && <Visa s={s} visa={visa} act={act} />}
@@ -138,8 +139,8 @@ function PortalLink({ s, me }) {
     <div className="mt-4 rounded-lg border border-line px-3 py-2.5 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">Student portal</span>
-        <span className="text-slate-500">{s.user_id ? 'has a login' : 'no login yet'}{s.email ? ` · ${s.email}` : ' · no email on file'}</span>
-        <button className="btn-line ml-auto px-2.5 py-1 text-xs" onClick={make} disabled={busy || !s.email}>{busy ? 'Making…' : s.user_id ? 'New one-time link' : 'Make one-time link'}</button>
+        <span className="text-slate-500">{s.user_id ? 'has a login' : `no login yet${s.email ? ` · ${s.email}` : ' · no email on file'}`}</span>
+        <button className="btn-line ml-auto px-2.5 py-1 text-xs" onClick={make} disabled={busy || (!s.email && !s.user_id)}>{busy ? 'Making…' : s.user_id ? 'New one-time link' : 'Make one-time link'}</button>
       </div>
       {err && <p role="alert" className="mt-2 text-xs text-rose-text">{err}</p>}
       {link && (
@@ -263,7 +264,7 @@ function Documents({ s, act }) {
         {docs.map((d) => (
           <li key={d.id} className="py-2.5 text-sm">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="min-w-[11rem] font-medium">{d.label || nice(d.doc_type)}</span>
+              <span className="min-w-[11rem] font-medium">{docName(d)}</span>
               <span className={`chip ${STATUS_CHIP[d.status] || STATUS_CHIP.checking}`}>{nice(d.status)}</span>
               {d.uploaded_at && <span className="text-xs text-slate-500">{d.uploaded_at}</span>}
               {d.required && <span className="chip bg-slate-100 text-slate-600">Required</span>}
@@ -272,7 +273,7 @@ function Documents({ s, act }) {
                   ? <button type="button" className="btn-line px-2.5 py-1 text-xs" onClick={async () => { const err = await openFile(d.storage_path); if (err) act(async () => ({ error: err })); }}>Open file</button>
                   : d.hangeul_file ? <span className="text-xs text-slate-400">File not copied yet</span> : null}
                 <label className="btn-line cursor-pointer px-2.5 py-1 text-xs">Upload<input type="file" className="sr-only" onChange={upload(d)} /></label>
-                <label><span className="sr-only">Status of {d.label || nice(d.doc_type)}</span>
+                <label><span className="sr-only">Status of {docName(d)}</span>
                   <select className="field w-36 py-1 text-xs" value={d.status} onChange={(e) => { const status = e.target.value; let reason; if (status === 'rejected') { reason = window.prompt('Why is it rejected? The student sees this.', d.reason || ''); if (!reason?.trim()) return; } act(() => db.from('documents').update(status === 'rejected' ? { status, reason: reason.trim() } : { status }).eq('id', d.id), 'Document updated.'); }}>
                     {DOC_STATUS.map((o) => <option key={o} value={o}>{nice(o)}</option>)}</select></label>
               </span>
@@ -288,6 +289,57 @@ function Documents({ s, act }) {
         <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} />Required</label>
         <button className="btn-line">Add</button>
       </form>}
+    </div>
+  );
+}
+
+// Files staff send to this student (COA, invoice, SWIFT copy, admission letter…). The student opens them in
+// their portal. Sending a COA, invoice, SWIFT copy or admission letter also ticks its Offer & tuition item.
+function SendFiles({ s, act }) {
+  const [kind, setKind] = useState('swift');
+  const [title, setTitle] = useState('');
+  const [file, setFile] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const list = [...(s.sent_files || [])].sort((a, b) => b.sent_at.localeCompare(a.sent_at));
+  const send = async (e) => {
+    e.preventDefault(); if (!file) return;
+    setBusy(true);
+    await act(async () => {
+      const key = `${s.id}/sent/${Date.now()}_${file.name.replace(/[^\w.\-]+/g, '_')}`;
+      const up = await db.storage.from('student-files').upload(key, file, { contentType: file.type || undefined });
+      if (up.error) return up;
+      return db.from('sent_files').insert({ agency_id: s.agency_id, student_id: s.id, kind, title: title.trim() || null, storage_path: key, file_name: file.name });
+    }, `Sent to ${s.full_name}. They see it in their portal.`);
+    setBusy(false); setTitle(''); setFile(null); e.target.reset();
+  };
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-slate-500">Files you send here go only to {s.full_name}. {s.user_id ? 'They open them in their portal.' : 'They have no portal login yet, so they cannot see them until they get one.'}</p>
+      <form className="flex flex-wrap items-end gap-2" onSubmit={send}>
+        <label className="block"><span className="label">What is it</span>
+          <select className="field mt-1 w-48" value={kind} onChange={(e) => setKind(e.target.value)}>{Object.entries(SENT_KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="block"><span className="label">Note for the student (optional)</span>
+          <input className="field mt-1 w-64" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Jungwon University COA" /></label>
+        <label className="block"><span className="label">File</span>
+          <input type="file" required className="field mt-1 w-64 py-1.5 text-xs" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label>
+        <button className="btn-dark" disabled={busy || !file}>{busy ? 'Sending…' : 'Send to student'}</button>
+      </form>
+      {list.length === 0 ? <p className="text-sm text-slate-500">Nothing sent yet.</p> : (
+        <ul className="divide-y divide-line">
+          {list.map((f) => (
+            <li key={f.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm">
+              <span className="min-w-[11rem] font-medium">{SENT_KINDS[f.kind] || f.kind}</span>
+              <span className="text-slate-600">{f.title || f.file_name}</span>
+              <span className="text-xs text-slate-500">{when(f.sent_at)}{f.by?.full_name ? ` · ${f.by.full_name}` : ''}</span>
+              <span className={`chip ${f.seen_at ? 'bg-teal-wash text-teal-text' : 'bg-slate-100 text-slate-600'}`}>{f.seen_at ? `Opened ${when(f.seen_at)}` : 'Not opened yet'}</span>
+              <span className="ml-auto flex gap-2">
+                <button type="button" className="btn-line px-2.5 py-1 text-xs" onClick={async () => { const err = await openFile(f.storage_path); if (err) act(async () => ({ error: err })); }}>Open file</button>
+                <button type="button" className="btn-line px-2.5 py-1 text-xs" onClick={() => { if (window.confirm('Take this file back? The student will no longer see it.')) act(() => db.from('sent_files').delete().eq('id', f.id), 'File taken back.'); }}>Take back</button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

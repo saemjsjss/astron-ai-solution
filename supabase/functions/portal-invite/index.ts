@@ -43,9 +43,14 @@ Deno.serve(async (req) => {
     // The caller's own access rules decide whether they may see this student.
     const { data: st } = await caller.from('students').select('id, email, user_id').eq('id', student_id).maybeSingle();
     if (!st) return reply(403, { error: 'Not one of your students.' });
-    if (!st.email) return reply(400, { error: 'This student has no email address. Add one first.' });
-
     let userId = st.user_id as string | null;
+    // A student who already has a login: the link is for that login's own email (it may not be the student's email).
+    if (userId) {
+      const u = await admin.auth.admin.getUserById(userId);
+      if (u.error || !u.data.user?.email) return reply(500, { error: "Could not find this student's login." });
+      return reply(200, { link: await linkFor(u.data.user.email), email: u.data.user.email });
+    }
+    if (!st.email) return reply(400, { error: 'This student has no email address. Add one first.' });
     if (!userId) {
       const pw = crypto.randomUUID() + crypto.randomUUID(); // never shown to anyone; the student sets their own
       const made = await admin.auth.admin.createUser({ email: st.email, password: pw, email_confirm: true, user_metadata: { kind: 'student' } });
