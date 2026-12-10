@@ -3,9 +3,7 @@
   "configurations": [
     {
       "name": "astron-dashboard",
-      "runtimeExecutable": "npm.cmd",
-      "runtimeArgs": ["--prefix", "C:\ALL AI\astron-ai-solution\dashboard", "run", "dev", "--", "--strictPort"],
-      "port": 5180
+      "url": "http://localhost:5180"
     }
   ]
 }

@@ -52,12 +52,23 @@ test('each stage needs its proof', () => {
   assert.equal(canMove('visa_decided', 'departure', { visa: { result: 'refused' } }).ok, false);
 });
 
-import { deriveStage } from '../stages.js';
+import { deriveStage, CORE_DOC_TYPES } from '../stages.js';
 test('import walks from Lead and stops at the first missing proof', () => {
   const docs = [{ type: 'passport', status: 'checking' }, { type: 'payment_receipt', status: 'approved' }];
   assert.deepEqual(deriveStage({ docs: [{ type: 'payment_receipt', status: 'approved' }], payments: [{ status: 'verified' }] }), { stage: 'lead', missing: ['passport not uploaded'] });
   assert.equal(deriveStage({ docs, payments: [{ status: 'verified' }] }).stage, 'documents');
-  const far = deriveStage({ docs, payments: [{ status: 'verified' }], applications: [{ status: 'accepted' }], confirmedThrough: new Set(['documents', 'file_ready']) });
+  const full = [...docs, ...CORE_DOC_TYPES.filter((t) => t !== 'passport').map((type) => ({ type, status: 'approved', file: true })), { type: 'passport', status: 'approved', file: true }];
+  const far = deriveStage({ docs: full, payments: [{ status: 'verified' }], applications: [{ status: 'accepted' }], confirmedThrough: new Set(['file_ready']) });
   assert.deepEqual(far, { stage: 'offer_tuition', missing: ['checklist not complete'] });
-  assert.equal(deriveStage({ docs, payments: [{ status: 'verified' }], applications: [{ status: 'accepted' }], confirmedThrough: new Set(['file_ready']) }).stage, 'documents');
+  // A person confirming Documents no longer skips it: the key documents must really be there.
+  assert.equal(deriveStage({ docs, payments: [{ status: 'verified' }], applications: [{ status: 'accepted' }], confirmedThrough: new Set(['documents', 'file_ready']) }).stage, 'documents');
+});
+
+test('documents: every key document approved with its file, same as the database', () => {
+  const all = CORE_DOC_TYPES.map((type) => ({ type, status: 'approved', file: true }));
+  assert.deepEqual(missingProof('documents', { docs: all }), []);
+  assert.deepEqual(missingProof('documents', { docs: all.map((d) => (d.type === 'passport' ? { ...d, file: false } : d)) }), ['passport not approved']);
+  assert.deepEqual(missingProof('documents', { docs: all.filter((d) => d.type !== 'bank_statement') }), ['bank statement not approved']);
+  assert.deepEqual(missingProof('documents', { docs: [...all, { type: 'ielts_cert', status: 'checking', required: true, file: true }] }), ['ielts cert not approved']);
+  assert.equal(missingProof('documents', { docs: [], confirmed: true }).length, 9);
 });

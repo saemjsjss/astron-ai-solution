@@ -50,9 +50,13 @@ export function canAutoFileReady(docs, requiredListSet) {
 }
 
 // ---- Real-life order: one stage at a time, each stage's proof first ----
-// facts = { docs: [{type, status, required}], payments: [{status}], applications: [{status}],
+// facts = { docs: [{type, status, required, file}], payments: [{status}], applications: [{status}],
 //           checklist: {stageKey: [{done}]}, visa: {vin_status, embassy_date, result}, confirmed: boolean }
 export const NEXT = Object.fromEntries(STAGES.map((s, i) => [s.key, STAGES[i + 1]?.key ?? 'completed']));
+
+// Key documents every student needs approved, with the file, to leave Documents (same as core_doc_types()).
+export const CORE_DOC_TYPES = ['passport', 'picture', 'academic_cert', 'birth_cert', 'student_nid', 'family_cert',
+  'bank_statement', 'personal_statement', 'recommendation'];
 
 const uploaded = (docs, type) => docs.some((d) => d.type === type && d.status !== 'missing');
 const allDone = (items) => items.length > 0 && items.every((i) => i.done);
@@ -68,9 +72,12 @@ export function missingProof(stage, f = {}) {
       if (!(f.payments || []).some((p) => p.status === 'verified')) m.push('payment not verified');
       break;
     case 'documents': {
-      const req = docs.filter((d) => d.required);
-      if (req.length === 0 && !f.confirmed) m.push('required document list not set; a person must confirm the file');
-      req.filter((d) => d.status !== 'approved').forEach((d) => m.push(`${d.type} not approved`));
+      // Same rule as the database (stage_missing_proof): every key document approved with its file,
+      // plus any other document a person marked required. No "person confirms" shortcut.
+      const ok = (d) => d.status === 'approved' && !!d.file;
+      CORE_DOC_TYPES.filter((t) => !docs.some((d) => d.type === t && ok(d))).forEach((t) => m.push(`${t.replace(/_/g, ' ')} not approved`));
+      [...new Set(docs.filter((d) => d.required && !CORE_DOC_TYPES.includes(d.type) && !ok(d)).map((d) => d.type))]
+        .forEach((t) => m.push(`${t.replace(/_/g, ' ')} not approved`));
       break;
     }
     case 'file_ready':
