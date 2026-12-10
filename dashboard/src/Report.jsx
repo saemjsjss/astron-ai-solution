@@ -57,7 +57,7 @@ export default function Report() {
     <div className="flex flex-wrap items-end gap-3">
       <div className="flex-1">
         <h1 className="text-2xl font-semibold">Weekly report</h1>
-        <p className="mt-1 text-sm text-slate-500">{nice(from)} – {nice(end)} · Hangeul Bangladesh · Master's</p>
+        <p className="mt-1 text-sm text-slate-500">{nice(from)} – {nice(end)} · Hangeul Bangladesh · all programs</p>
       </div>
       <label className="text-sm print:hidden">Week ending
         <input type="date" value={end} max={iso(new Date())} onChange={(e) => e.target.value && setEnd(e.target.value)} className="input ml-2 w-auto" />

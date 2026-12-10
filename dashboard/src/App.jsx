@@ -132,7 +132,7 @@ export default function App() {
       <header className="sticky top-0 z-10 border-b print:hidden border-line bg-paper/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
           <a href="#/" className="mr-2 text-sm font-semibold tracking-[0.2em]">ASTRON</a>
-          <span className="hidden text-sm text-slate-500 sm:inline">{me.agency?.name} · Master's · March 2027</span>
+          <span className="hidden text-sm text-slate-500 sm:inline">{me.agency?.name}</span>
           <nav className="ml-auto flex flex-wrap items-center gap-1" aria-label="Main">
             {me.role !== 'accounts' && tab('#/', 'Home', HomeIcon, route === '/')}
             {['owner', 'consultant'].includes(me.role) && tab('#/requests', 'Requests', Inbox, route === '/requests', <Count n={alerts.requests} label={`${alerts.requests} new`} />)}
