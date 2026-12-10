@@ -23,6 +23,12 @@ $envFile = Join-Path $repo 'supabase\.env'
 $lines = @(Get-Content $envFile -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch '^ASTRON_SITE_URL=' })
 $changed = -not (Get-Content $envFile -ErrorAction SilentlyContinue | Where-Object { $_ -eq "ASTRON_SITE_URL=http://${ip}:5180" })
 [IO.File]::WriteAllLines($envFile, [string[]]($lines + "ASTRON_SITE_URL=http://${ip}:5180"))   # UTF-8, no BOM
+# The dashboard puts the same address in student reminders (only when it changed, so the app is not reloaded for nothing)
+$dashEnv = Join-Path $repo 'dashboard\.env.local'
+$dl = @(Get-Content $dashEnv -ErrorAction SilentlyContinue)
+if (-not ($dl -contains "VITE_OFFICE_URL=http://${ip}:5180")) {
+  [IO.File]::WriteAllLines($dashEnv, [string[]](@($dl | Where-Object { $_ -notmatch '^VITE_OFFICE_URL=' }) + "VITE_OFFICE_URL=http://${ip}:5180"))
+}
 Write-Log "Office address http://${ip}:5180"
 
 # 3. The database. Restart it only when the office address changed (it reads the address at start).

@@ -82,6 +82,7 @@ export default function StudentFile({ id, me }) {
           <div className="w-full sm:w-72"><StageBar stage={s.stage} /></div>
         </div>
         <PortalLink s={s} me={me} />
+        <Remind s={s} me={me} act={act} />
         {openFlags.length > 0 && (
           <ul className="mt-4 space-y-2">
             {openFlags.map((f) => (
@@ -151,6 +152,52 @@ function PortalLink({ s, me }) {
             {phone && <a className="btn-line px-2.5 py-1 text-xs" href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Send on WhatsApp</a>}
           </div>
           <p className="text-xs text-slate-500">Works once. The student chooses their own password; nobody else sees it. On this PC-only setup the link opens only on this computer.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Key documents, plus anything marked required, that the student still has to upload or fix.
+const KEY_DOCS = ['passport', 'picture', 'academic_cert', 'birth_cert', 'student_nid', 'family_cert', 'bank_statement', 'personal_statement', 'recommendation'];
+function docsToAsk(docs) {
+  const bad = (d) => ['missing', 'rejected', 'failed'].includes(d.status);
+  const have = (t) => docs.some((d) => d.doc_type === t && !bad(d));
+  const out = docs.filter((d) => bad(d) && (KEY_DOCS.includes(d.doc_type) || d.required) && !have(d.doc_type));
+  KEY_DOCS.filter((t) => !docs.some((d) => d.doc_type === t)).forEach((t) => out.push({ doc_type: t, label: DOC_LABEL[t], status: 'missing' }));
+  return out.filter((d, i) => out.findIndex((x) => x.doc_type === d.doc_type) === i);
+}
+
+// A ready-made WhatsApp message asking the student for what is still missing. Staff read it, then send it themselves.
+function Remind({ s, me, act }) {
+  const ask = docsToAsk(s.documents);
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  if (!['owner', 'consultant'].includes(me.role) || ask.length === 0) return null;
+  const phone = String(s.mobile || '').replace(/\D/g, '').replace(/^0/, '880');
+  const draft = () => {
+    const lines = ask.map((d) => `- ${docName(d)}${d.status === 'rejected' || d.status === 'failed' ? ` (needs fixing${d.reason ? `: ${d.reason}` : ''})` : ''}`);
+    return `Dear ${s.full_name},\nThis is ASTRON (Hangeul Bangladesh). Please upload these documents in your student portal (${import.meta.env.VITE_OFFICE_URL || window.location.origin}):\n${lines.join('\n')}\n\nপ্রিয় ${s.full_name},\nঅনুগ্রহ করে আপনার স্টুডেন্ট পোর্টালে উপরের ডকুমেন্টগুলো আপলোড করুন। কোনো প্রশ্ন থাকলে আমাদের জানান। ধন্যবাদ।`;
+  };
+  const record = () => act(() => db.from('notes').insert({ agency_id: s.agency_id, student_id: s.id, body: `Reminder sent to the student for: ${ask.map(docName).join(', ')}` }), 'Reminder saved in Notes.');
+  return (
+    <div className="mt-3 rounded-lg border border-line px-3 py-2.5 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-medium">Waiting on the student</span>
+        <span className="text-slate-500">{ask.length} document{ask.length > 1 ? 's' : ''}: {ask.map(docName).join(', ')}</span>
+        <button className="btn-line ml-auto px-2.5 py-1 text-xs" onClick={() => { setText(draft()); setOpen(!open); }}>{open ? 'Close' : 'Remind student'}</button>
+      </div>
+      {open && (
+        <div className="mt-2 space-y-2">
+          <label className="block"><span className="sr-only">Reminder message</span>
+            <textarea className="field text-xs" rows={8} value={text} onChange={(e) => setText(e.target.value)} /></label>
+          <div className="flex flex-wrap gap-2">
+            {phone
+              ? <a className="btn-dark px-2.5 py-1 text-xs" href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" onClick={() => { record(); setOpen(false); }}>Send on WhatsApp</a>
+              : <span className="text-xs text-slate-500">No mobile number on file.</span>}
+            <button className="btn-line px-2.5 py-1 text-xs" onClick={() => { navigator.clipboard.writeText(text); record(); setOpen(false); }}>Copy message</button>
+          </div>
+          <p className="text-xs text-slate-500">You can change the text first. WhatsApp opens with the message ready; you press send. A line is saved in Notes.</p>
         </div>
       )}
     </div>
