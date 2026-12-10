@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(11);
 
 -- Seed: consultant K1 (…a1) has Invented One; K2 has Invented Two. A student login for Invented One.
 insert into stage_checklist_items (agency_id, stage, label, position)
@@ -31,9 +31,11 @@ select throws_ok($$insert into sent_files (agency_id, student_id, kind, storage_
   'a student cannot add a sent file');
 select student_saw_file((select id from sent_files));
 select isnt((select seen_at from sent_files), null, 'opening it marks it seen');
+select is(my_consultant(), 'Consultant One', 'the student sees their own consultant''s name');
 
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a2')::text, true);
 select is((select count(*)::int from sent_files), 0, 'another consultant does not see it');
+select is(my_consultant(), null, 'a staff login gets no consultant name');
 
 select * from finish();
 rollback;

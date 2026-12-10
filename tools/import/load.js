@@ -50,6 +50,13 @@ export async function load(c, agencyId, out, { verifiers = [] } = {}) {
   const docs = (out.documents || []).map((d) => ({ agency_id: agencyId, student_id: sid[d.hangeulId], doc_type: d.doc_type, label: d.label ?? null, status: d.status,
     reason: d.reason ?? null, previous_reason: d.previous_reason ?? null, uploaded_at: d.uploaded_at ?? null, hangeul_file: d.hangeul_file ?? null, source: 'hangeul' }));
   if (docs.length) { const { error } = await c.from('documents').insert(docs); if (error) throw error; }
+  // ASTRON lists key documents as "not sent yet" before Hangeul has them. Once Hangeul has that document, drop
+  // the empty ASTRON row so the student is not asked twice (rows a student or staff already used stay).
+  for (const d of docs) {
+    const { error } = await c.from('documents').delete().eq('student_id', d.student_id).eq('doc_type', d.doc_type)
+      .eq('source', 'astron').eq('status', 'missing').is('storage_path', null);
+    if (error) throw error;
+  }
   const visa = (out.visa || []).map((x) => ({ agency_id: agencyId, student_id: sid[x.hangeulId], vin_status: x.vin_status, result: x.result }));
   if (visa.length) { const { error } = await c.from('visa_cases').upsert(visa, { onConflict: 'student_id' }); if (error) throw error; }
   await c.from('stage_events').delete().in('student_id', ids).eq('reason', 'import');

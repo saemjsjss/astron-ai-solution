@@ -1,5 +1,7 @@
 begin;
 select plan(10);
+-- These tests set up their own documents: drop the automatic "not sent yet" key-document rows first.
+delete from documents where source = 'astron' and status = 'missing' and student_id in (select id from students where full_name like 'Invented%');
 
 -- An invented student login linked to the seed's "Invented One" (agency A); "Invented Two" is someone else.
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000e1', 'student1@invented.test');

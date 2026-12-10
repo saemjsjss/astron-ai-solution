@@ -1,5 +1,7 @@
 begin;
 select plan(9);
+-- These tests set up their own documents: drop the automatic "not sent yet" key-document rows first.
+delete from documents where source = 'astron' and status = 'missing' and student_id in (select id from students where full_name like 'Invented%');
 
 -- Seed: agency A consultant K1 (…a1) has Invented One, who is at the Documents stage.
 insert into documents (agency_id, student_id, doc_type, label, status, storage_path) values

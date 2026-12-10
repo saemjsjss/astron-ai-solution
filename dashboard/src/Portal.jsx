@@ -8,9 +8,9 @@ const T = {
     hello: 'Hello', stage: 'Your stage', of: 'of', now: 'What happens now', todo: 'What you need to do', nothing: 'Nothing for you to do right now. We will tell you when the next step is ready.',
     fromUs: 'Files from us', newF: 'New', open: 'Open', sentOn: 'Sent', kinds: SENT_KINDS,
     docs: 'Your documents', upload: 'Upload', again: 'Upload again', uploading: 'Uploading…', sent: 'Sent. Staff will check it.', rejected: 'Not accepted', reason: 'Why', missing: 'Not sent yet',
-    checking: 'Sent, being checked', approved: 'Approved', resubmitted: 'Sent again, being checked', waiting_staff: 'Being checked', view: 'View',
+    checking: 'Sent, being checked', failed: 'Not accepted', approved: 'Approved', resubmitted: 'Sent again, being checked', waiting_staff: 'Being checked', view: 'View',
     payment: 'Payment', paid: 'Paid', verified: 'Verified', pending: 'Waiting', unis: 'Universities', applied: 'Applied', accepted: 'Accepted', rejectedUni: 'Not accepted', pendingUni: 'Waiting',
-    visa: 'Visa', vin: 'VIN', result: 'Result', signout: 'Sign out', help: 'Questions? Contact your consultant', dates: 'Dates to remember', late: 'late', todayW: 'today', done: 'done', placeholder: 'sample receipt',
+    visa: 'Visa', vin: 'VIN', result: 'Result', signout: 'Sign out', help: 'Questions? Contact your consultant', dates: 'Dates to remember', late: 'late', todayW: 'today', done: 'done',
     stages: { lead: 'Enquiry', enrolled: 'Enrolled', documents: 'Documents', file_ready: 'File ready', applied: 'Applied to universities', offer_tuition: 'Offer & tuition', vin: 'VIN', visa_filed: 'Visa filed', visa_decided: 'Visa decision', departure: 'Departure', completed: 'Completed' },
     nowText: {
       lead: 'Upload your passport and your payment receipt.', enrolled: 'Our staff are checking your payment.', documents: 'Send every document on the list. We check each one.',
@@ -24,9 +24,9 @@ const T = {
     fromUs: 'আমাদের পাঠানো ফাইল', newF: 'নতুন', open: 'খুলুন', sentOn: 'পাঠানো হয়েছে',
     kinds: { swift: 'SWIFT কপি', coa: 'COA', tuition_invoice: 'টিউশন ইনভয়েস', admission_letter: 'ভর্তির চিঠি', visa: 'ভিসা', ticket: 'বিমান টিকিট', other: 'অন্যান্য' },
     docs: 'আপনার কাগজপত্র', upload: 'আপলোড', again: 'আবার আপলোড', uploading: 'আপলোড হচ্ছে…', sent: 'পাঠানো হয়েছে। স্টাফ যাচাই করবেন।', rejected: 'গ্রহণ হয়নি', reason: 'কারণ', missing: 'এখনও পাঠানো হয়নি',
-    checking: 'পাঠানো হয়েছে, যাচাই চলছে', approved: 'অনুমোদিত', resubmitted: 'আবার পাঠানো হয়েছে, যাচাই চলছে', waiting_staff: 'যাচাই চলছে', view: 'দেখুন',
+    checking: 'পাঠানো হয়েছে, যাচাই চলছে', failed: 'গ্রহণ হয়নি', approved: 'অনুমোদিত', resubmitted: 'আবার পাঠানো হয়েছে, যাচাই চলছে', waiting_staff: 'যাচাই চলছে', view: 'দেখুন',
     payment: 'পেমেন্ট', paid: 'পরিশোধ', verified: 'যাচাই হয়েছে', pending: 'অপেক্ষমাণ', unis: 'বিশ্ববিদ্যালয়', applied: 'আবেদন করা হয়েছে', accepted: 'গৃহীত', rejectedUni: 'গৃহীত হয়নি', pendingUni: 'অপেক্ষমাণ',
-    visa: 'ভিসা', vin: 'VIN', result: 'ফলাফল', signout: 'সাইন আউট', help: 'প্রশ্ন থাকলে আপনার কনসালট্যান্টের সাথে যোগাযোগ করুন', dates: 'মনে রাখার তারিখ', late: 'দেরি হয়েছে', todayW: 'আজ', done: 'সম্পন্ন', placeholder: 'নমুনা রসিদ',
+    visa: 'ভিসা', vin: 'VIN', result: 'ফলাফল', signout: 'সাইন আউট', help: 'প্রশ্ন থাকলে আপনার কনসালট্যান্টের সাথে যোগাযোগ করুন', dates: 'মনে রাখার তারিখ', late: 'দেরি হয়েছে', todayW: 'আজ', done: 'সম্পন্ন',
     stages: { lead: 'আগ্রহী', enrolled: 'ভর্তি', documents: 'কাগজপত্র', file_ready: 'ফাইল প্রস্তুত', applied: 'বিশ্ববিদ্যালয়ে আবেদন', offer_tuition: 'অফার ও টিউশন', vin: 'VIN', visa_filed: 'ভিসা জমা', visa_decided: 'ভিসার সিদ্ধান্ত', departure: 'যাত্রা', completed: 'সম্পন্ন' },
     nowText: {
       lead: 'আপনার পাসপোর্ট ও পেমেন্টের রসিদ আপলোড করুন।', enrolled: 'আমাদের স্টাফ আপনার পেমেন্ট যাচাই করছেন।', documents: 'তালিকার প্রতিটি কাগজ পাঠান। আমরা একে একে যাচাই করি।',
@@ -40,8 +40,9 @@ const BN_DOCS = { passport: 'পাসপোর্ট', payment_receipt: 'পে
   father_nid: 'পিতার এনআইডি', mother_nid: 'মাতার এনআইডি', father_death_cert: 'পিতার মৃত্যু সনদ', mother_death_cert: 'মাতার মৃত্যু সনদ', affidavit: 'হলফনামা', academic_cert: 'শিক্ষাগত সনদ',
   bank_statement: 'ব্যাংক স্টেটমেন্ট', trade_license: 'ট্রেড লাইসেন্স', ielts_cert: 'IELTS/TOPIK সনদ', id_card_cv: 'আইডি কার্ড/সিভি', income_tax: 'আয়কর সনদ',
   personal_statement: 'ব্যক্তিগত বিবৃতি ও স্টাডি প্ল্যান', recommendation: 'সুপারিশপত্র', eca: 'সহশিক্ষা কার্যক্রম' };
+const KEY_DOCS = ['passport', 'picture', 'academic_cert', 'birth_cert', 'student_nid', 'family_cert', 'bank_statement', 'personal_statement', 'recommendation'];
 const stageIndex = (k) => (k === 'completed' ? 10 : STAGES.findIndex((s) => s.key === k) + 1);
-const chip = { approved: 'bg-teal-wash text-teal-text', rejected: 'bg-rose-wash text-rose-text', missing: 'bg-slate-100 text-slate-600', checking: 'bg-gold-wash text-gold-deep', resubmitted: 'bg-gold-wash text-gold-deep', waiting_staff: 'bg-gold-wash text-gold-deep' };
+const chip = { approved: 'bg-teal-wash text-teal-text', rejected: 'bg-rose-wash text-rose-text', failed: 'bg-rose-wash text-rose-text', missing: 'bg-slate-100 text-slate-600', checking: 'bg-gold-wash text-gold-deep', resubmitted: 'bg-gold-wash text-gold-deep', waiting_staff: 'bg-gold-wash text-gold-deep' };
 
 export default function Portal({ studentId }) {
   const [lang, setLang] = useState(() => localStorage.getItem('lang') || 'en');
@@ -49,12 +50,13 @@ export default function Portal({ studentId }) {
   const [s, setS] = useState(null);
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useState(null);
+  const [consultant, setConsultant] = useState(null);
 
   const load = useCallback(async () => {
     const { data, error } = await db.from('students').select('id, full_name, hangeul_student_id, program, intake, stage, consultant_id, documents(id, doc_type, label, status, reason, storage_path, uploaded_at), sent_files(id, kind, title, file_name, storage_path, sent_at, seen_at), payments(status, amount), applications(status, university:universities(name)), visa_cases(vin_status, result), deadlines(id, title, due_on, due_time, done_at)').eq('id', studentId).single();
     if (error) setMsg({ bad: true, text: say(error) }); else setS(data);
   }, [studentId]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); db.rpc('my_consultant').then(({ data }) => setConsultant(data)); }, [load]);
   useEffect(() => { localStorage.setItem('lang', lang); document.documentElement.lang = lang === 'bn' ? 'bn' : 'en'; }, [lang]);
 
   const send = (d) => async (e) => {
@@ -78,9 +80,12 @@ export default function Portal({ studentId }) {
   const n = stageIndex(s.stage);
   const docName = (d) => (lang === 'bn' && BN_DOCS[d.doc_type]) || (d.doc_type === 'payment_receipt' ? 'Payment receipt' : cleanName(d));
   const sentList = [...(s.sent_files || [])].sort((a, b) => b.sent_at.localeCompare(a.sent_at));
-  const todo = s.documents.filter((d) => d.status === 'rejected' || d.status === 'missing');
-  const order = { rejected: 0, missing: 1, checking: 2, resubmitted: 2, waiting_staff: 2, approved: 3 };
-  const docs = [...s.documents].sort((a, b) => order[a.status] - order[b.status]);
+  // Ask only for key documents and ones staff marked required. Optional papers (death certificates,
+  // affidavit, tax papers...) appear only once uploaded or asked for. Sample placeholders are never shown.
+  const shown = s.documents.filter((d) => !d.label?.includes('PLACEHOLDER') && (d.status !== 'missing' || d.required || KEY_DOCS.includes(d.doc_type)));
+  const todo = shown.filter((d) => ['rejected', 'failed', 'missing'].includes(d.status));
+  const order = { rejected: 0, failed: 0, missing: 1, checking: 2, resubmitted: 2, waiting_staff: 2, approved: 3 };
+  const docs = [...shown].sort((a, b) => order[a.status] - order[b.status]);
   const visa = Array.isArray(s.visa_cases) ? s.visa_cases[0] : s.visa_cases;
   const pay = s.payments[0];
   const uniLabel = { applied: t.applied, accepted: t.accepted, rejected: t.rejectedUni, pending: t.pendingUni };
@@ -130,9 +135,9 @@ export default function Portal({ studentId }) {
                 <li key={d.id} className="rounded-xl border border-line p-3">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-sm font-medium">{docName(d)}</p>
-                    <UploadBtn d={d} label={d.status === 'rejected' ? t.again : t.upload} />
+                    <UploadBtn d={d} label={['rejected', 'failed'].includes(d.status) ? t.again : t.upload} />
                   </div>
-                  {d.status === 'rejected'
+                  {['rejected', 'failed'].includes(d.status)
                     ? <p className="mt-1.5 text-xs text-rose-text">{t.rejected}{d.reason ? ` · ${t.reason}: ${d.reason}` : ''}</p>
                     : <p className="mt-1.5 text-xs text-slate-500">{t.missing}</p>}
                 </li>
@@ -186,7 +191,7 @@ export default function Portal({ studentId }) {
             {docs.map((d) => (
               <li key={d.id} className="flex items-center gap-2 py-2.5 text-sm">
                 {d.status === 'approved' ? <CheckCircle2 size={16} className="shrink-0 text-jade" aria-hidden="true" /> : <Clock size={16} className="shrink-0 text-slate-400" aria-hidden="true" />}
-                <span className="min-w-0 flex-1 truncate">{docName(d)}{d.label?.includes('PLACEHOLDER') && <span className="text-xs text-slate-400"> ({t.placeholder})</span>}</span>
+                <span className="min-w-0 flex-1 truncate">{docName(d)}</span>
                 <span className={`chip shrink-0 ${chip[d.status] || chip.checking}`}>{t[d.status] || d.status}</span>
                 {d.storage_path && <button className="shrink-0 text-xs font-medium text-cobalt underline" onClick={() => view(d.storage_path)}>{t.view}</button>}
               </li>
@@ -214,7 +219,7 @@ export default function Portal({ studentId }) {
             </ul>
           </section>
         )}
-        <p className="text-center text-xs text-slate-500">{t.help}</p>
+        <p className="text-center text-xs text-slate-500">{t.help}{consultant ? `: ${consultant}` : ''}</p>
       </main>
     </div>
   );
