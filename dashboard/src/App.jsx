@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LogOut, Home as HomeIcon, Users, Inbox, Wallet, UserCog, CalendarDays, FileCheck2, History, ClipboardList } from 'lucide-react';
+import { LogOut, Home as HomeIcon, Users, Inbox, Wallet, UserCog, CalendarDays, FileCheck2, History, ClipboardList, Send } from 'lucide-react';
 import { db, say } from './lib.js';
 import Home from './Home.jsx';
 import Students from './Students.jsx';
@@ -13,9 +13,10 @@ import Calendar from './Calendar.jsx';
 import Review from './Review.jsx';
 import Activity from './Activity.jsx';
 import Report from './Report.jsx';
+import SendBulk from './SendBulk.jsx';
 import { useAlerts, Count, BellMenu } from './Notify.jsx';
 
-// Routes: #/ (home), #/students, #/student/<id>, #/requests, #/review, #/calendar, #/activity (owner), #/report (owner), #/payments, #/staff, #/apply (public)
+// Routes: #/ (home), #/students, #/student/<id>, #/requests, #/review, #/calendar, #/activity (owner), #/report (owner), #/send, #/payments, #/staff, #/apply (public)
 function useRoute() {
   const read = () => window.location.hash.replace(/^#/, '') || '/';
   const [route, setRoute] = useState(read);
@@ -137,6 +138,7 @@ export default function App() {
             {['owner', 'consultant'].includes(me.role) && tab('#/requests', 'Requests', Inbox, route === '/requests', <Count n={alerts.requests} label={`${alerts.requests} new`} />)}
             {['owner', 'consultant'].includes(me.role) && tab('#/review', 'Review', FileCheck2, route === '/review', <Count n={alerts.review} label={`${alerts.review} to check`} />)}
             {['owner', 'consultant'].includes(me.role) && tab('#/students', 'Students', Users, route === '/students' || !!studentId)}
+            {['owner', 'consultant'].includes(me.role) && tab('#/send', 'Send files', Send, route === '/send')}
             {['owner', 'consultant'].includes(me.role) && tab('#/calendar', 'Calendar', CalendarDays, route === '/calendar', <Count n={alerts.late} tone="bg-rose-text text-white" label={`${alerts.late} late or due today`} />)}
             {['owner', 'accounts'].includes(me.role) && tab('#/payments', 'Payments', Wallet, route === '/payments' || (me.role === 'accounts' && route === '/'))}
             {me.role === 'owner' && tab('#/activity', 'Activity', History, route === '/activity')}
@@ -153,6 +155,7 @@ export default function App() {
           : route === '/students' ? <Students />
           : route === '/requests' ? <Requests me={me} />
           : route === '/review' && ['owner', 'consultant'].includes(me.role) ? <Review me={me} />
+          : route === '/send' && ['owner', 'consultant'].includes(me.role) ? <SendBulk />
           : route === '/calendar' && ['owner', 'consultant'].includes(me.role) ? <Calendar me={me} />
           : route === '/payments' || me.role === 'accounts' ? <Payments me={me} />
           : route === '/activity' && me.role === 'owner' ? <Activity />
