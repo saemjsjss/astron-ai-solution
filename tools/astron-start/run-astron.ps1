@@ -1,11 +1,16 @@
 # Starts ASTRON with no window and keeps it running: Docker Desktop, the local database, then the app on
-# port 5180. If the app stops, it starts again after 10 seconds. Run by the "ASTRON dashboard" task at sign-in.
+# port 5180. If the app stops, it starts again after 10 seconds. Run by the "ASTRON dashboard" task at sign-in,
+# and every 5 minutes after that in case this script itself was stopped (Windows skips it while it is running).
 # Log: C:\ALL AI\ASTRON\private\astron-log.txt
 $ErrorActionPreference = 'Continue'
 $repo = Split-Path (Split-Path $PSScriptRoot)
 $log = 'C:\ALL AI\ASTRON\private\astron-log.txt'
 function Write-Log($t) { Add-Content -Path $log -Value ("{0:yyyy-MM-dd HH:mm:ss}  {1}" -f (Get-Date), $t) -Encoding utf8 }
 Set-Location $repo
+# Ignore Ctrl+C (this script and everything it starts). A stray Ctrl+C once stopped the app and left npm's
+# "Terminate batch job (Y/N)?" waiting forever, so nothing restarted it.
+Add-Type -Namespace Astron -Name Console -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool SetConsoleCtrlHandler(IntPtr h, bool add);'
+[Astron.Console]::SetConsoleCtrlHandler([IntPtr]::Zero, $true) | Out-Null
 Write-Log 'Starting ASTRON'
 
 # 1. Docker Desktop (the database runs inside it)
@@ -41,7 +46,8 @@ while ($true) {
   $busy = Get-NetTCPConnection -LocalPort 5180 -State Listen -ErrorAction SilentlyContinue
   if ($busy) { Start-Sleep 30; continue }   # already running (e.g. started by hand)
   Write-Log 'App starting on port 5180'
-  cmd /c "npm --prefix dashboard run dev >> `"$log`" 2>&1"
+  # node directly, not "npm run dev": npm is a batch file, and a batch file can stop to ask a question
+  cmd /c "cd /d dashboard && node node_modules\vite\bin\vite.js --port 5180 >> `"$log`" 2>&1"
   Write-Log "App stopped (code $LASTEXITCODE); starting again in 10 seconds"
   Start-Sleep 10
 }
