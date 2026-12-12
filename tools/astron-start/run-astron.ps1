@@ -1,5 +1,5 @@
-# Starts ASTRON with no window and keeps it running: Docker Desktop, the local database, then the app on
-# port 5180. If the app stops, it starts again after 10 seconds. Run by the "ASTRON dashboard" task at sign-in,
+﻿# Starts ASTRON with no window and keeps it running: Docker Desktop, the local database, then the app on
+# port 5180 (also reachable from the internet through Tailscale Funnel, when that is set up). If the app stops, it starts again after 10 seconds. Run by the "ASTRON dashboard" task at sign-in,
 # and every 5 minutes after that in case this script itself was stopped (Windows skips it while it is running).
 # Log: C:\ALL AI\ASTRON\private\astron-log.txt (console signals it ignored: astron-signals.txt)
 $ErrorActionPreference = 'Continue'
@@ -43,21 +43,43 @@ if ($LASTEXITCODE -ne 0) {
   if ($LASTEXITCODE -ne 0) { Write-Log 'Docker did not start within 10 minutes; stopping'; exit 1 }
 }
 
-# 2. This PC's office address (the router can change it), for students' one-time links
+# 2. The addresses. Office: this PC on the office network (the router can change it). Public: the https address
+#    Tailscale Funnel gives this PC, which students can open from home; it goes in their links and reminders.
 $ip = (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1).IPv4Address.IPAddress
+$office = "http://${ip}:5180"
 $envFile = Join-Path $repo 'supabase\.env'
-$lines = @(Get-Content $envFile -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch '^ASTRON_SITE_URL=' })
-$changed = -not (Get-Content $envFile -ErrorAction SilentlyContinue | Where-Object { $_ -eq "ASTRON_SITE_URL=http://${ip}:5180" })
-[IO.File]::WriteAllLines($envFile, [string[]]($lines + "ASTRON_SITE_URL=http://${ip}:5180"))   # UTF-8, no BOM
-# The dashboard puts the same address in student reminders (only when it changed, so the app is not reloaded for nothing)
+$old = @(Get-Content $envFile -ErrorAction SilentlyContinue)
+$public = $null
+$ts = 'C:\Program Files\Tailscale\tailscale.exe'
+if (Test-Path $ts) {
+  $until = (Get-Date).AddMinutes(2)   # Tailscale may still be starting after a restart
+  do {
+    try {
+      $fs = & $ts funnel status --json 2>$null | ConvertFrom-Json
+      $on = @($fs.AllowFunnel.PSObject.Properties | Where-Object { $_.Value } | ForEach-Object { $_.Name })
+      if ($on.Count) { $public = 'https://' + ($on[0] -replace ':443$', '') }
+      if ($fs) { break }
+    } catch { }
+    Start-Sleep 5
+  } while ((Get-Date) -lt $until)
+  if (-not $fs) {   # could not ask Tailscale: keep the address from last time
+    $last = $old | Where-Object { $_ -match '^ASTRON_SITE_URL=https://' } | Select-Object -First 1
+    if ($last) { $public = $last -replace '^ASTRON_SITE_URL=', '' }
+  }
+}
+$site = if ($public) { $public } else { $office }
+$want = @("ASTRON_SITE_URL=$site", "ASTRON_OFFICE_URL=$office")
+$changed = @($want | Where-Object { $old -notcontains $_ }).Count -gt 0
+[IO.File]::WriteAllLines($envFile, [string[]](@($old | Where-Object { $_ -notmatch '^ASTRON_(SITE|OFFICE)_URL=' }) + $want))   # UTF-8, no BOM
+# The app puts the same address in student links and reminders
 $dashEnv = Join-Path $repo 'dashboard\.env.local'
 $dl = @(Get-Content $dashEnv -ErrorAction SilentlyContinue)
-if (-not ($dl -contains "VITE_OFFICE_URL=http://${ip}:5180")) {
-  [IO.File]::WriteAllLines($dashEnv, [string[]](@($dl | Where-Object { $_ -notmatch '^VITE_OFFICE_URL=' }) + "VITE_OFFICE_URL=http://${ip}:5180"))
+if (-not ($dl -contains "VITE_PUBLIC_URL=$site") -or ($dl -match '^VITE_OFFICE_URL=')) {
+  [IO.File]::WriteAllLines($dashEnv, [string[]](@($dl | Where-Object { $_ -notmatch '^VITE_(OFFICE|PUBLIC)_URL=' }) + "VITE_PUBLIC_URL=$site"))
 }
-Write-Log "Office address http://${ip}:5180"
+Write-Log "Office address $office; public address $(if ($public) { $public } else { '(none: Tailscale Funnel is not on)' })"
 
-# 3. The database. Restart it only when the office address changed (it reads the address at start).
+# 3. The database. Restart it only when an address changed (it reads them at start).
 if ($changed) { cmd /c "npm --prefix tools exec -- supabase stop >nul 2>&1" }
 cmd /c "npm --prefix tools exec -- supabase start >> `"$log`" 2>&1"
 if ($LASTEXITCODE -ne 0) { Write-Log 'Database did not start'; exit 1 }
@@ -66,9 +88,18 @@ if ($LASTEXITCODE -ne 0) { Write-Log 'Database did not start'; exit 1 }
 while ($true) {
   $busy = Get-NetTCPConnection -LocalPort 5180 -State Listen -ErrorAction SilentlyContinue
   if ($busy) { Start-Sleep 30; continue }   # already running (e.g. started by hand)
+  # Build the app, then serve the built files ("vite preview"): it can be opened from the internet, and the
+  # built app shows only the finished pages, never the source files. Picks up any update to the code.
+  # node directly, not npm: npm is a batch file, and a batch file can stop to ask a question.
+  Write-Log 'Building the app'
+  cmd /c "cd /d dashboard && node node_modules\vite\bin\vite.js build --logLevel warn >> `"$log`" 2>&1"
+  if ($LASTEXITCODE -ne 0) { Write-Log 'Build failed; serving the last build' }
   Write-Log 'App starting on port 5180'
-  # node directly, not "npm run dev": npm is a batch file, and a batch file can stop to ask a question
-  cmd /c "cd /d dashboard && node node_modules\vite\bin\vite.js --port 5180 >> `"$log`" 2>&1"
+  if (Test-Path (Join-Path $repo 'dashboard\dist\index.html')) {
+    cmd /c "cd /d dashboard && node node_modules\vite\bin\vite.js preview --port 5180 >> `"$log`" 2>&1"
+  } else {
+    cmd /c "cd /d dashboard && node node_modules\vite\bin\vite.js --port 5180 >> `"$log`" 2>&1"
+  }
   Write-Log "App stopped (code $LASTEXITCODE); starting again in 10 seconds"
   Start-Sleep 10
 }

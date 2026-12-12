@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { db, say } from './lib.js';
+import { db, say, publicUrl } from './lib.js';
 
 const ROLES = { owner: 'Owner', ceo: 'CEO (totals only)', consultant: 'Consultant', accounts: 'Accounts' };
 
@@ -21,7 +21,7 @@ export default function Staff({ me }) {
   const makeLink = async (s) => {
     setBusy(s.id); setMsg(null);
     const email = (emails[s.id] ?? s.email ?? '').trim();
-    const { data, error } = await db.functions.invoke('portal-invite', { body: { staff_id: s.id, email, redirect_to: `${window.location.origin}/?setpw=1` } });
+    const { data, error } = await db.functions.invoke('portal-invite', { body: { staff_id: s.id, email, redirect_to: `${publicUrl}/?setpw=1` } });
     setBusy(null);
     if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch { /* keep */ } setMsg({ bad: true, text: m }); return; }
     setLinks({ ...links, [s.id]: data.link }); load();

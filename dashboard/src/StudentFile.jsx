@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Check, ArrowRight } from 'lucide-react';
-import { db, stageName, flagName, taka, dash, say, docName, SENT_KINDS } from './lib.js';
+import { db, publicUrl, stageName, flagName, taka, dash, say, docName, SENT_KINDS } from './lib.js';
 import { changed } from './Notify.jsx';
 import { StudentDeadlines } from './Calendar.jsx';
 import StageBar from './StageBar.jsx';
@@ -130,7 +130,7 @@ function PortalLink({ s, me }) {
   if (!['owner', 'consultant'].includes(me.role)) return null;
   const make = async () => {
     setBusy(true); setErr(''); setLink(null);
-    const { data, error } = await db.functions.invoke('portal-invite', { body: { student_id: s.id, redirect_to: `${window.location.origin}/?setpw=1` } });
+    const { data, error } = await db.functions.invoke('portal-invite', { body: { student_id: s.id, redirect_to: `${publicUrl}/?setpw=1` } });
     setBusy(false);
     if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch { /* keep message */ } setErr(m); } else setLink(data.link);
   };
@@ -177,7 +177,7 @@ function Remind({ s, me, act }) {
   const phone = String(s.mobile || '').replace(/\D/g, '').replace(/^0/, '880');
   const draft = () => {
     const lines = ask.map((d) => `- ${docName(d)}${d.status === 'rejected' || d.status === 'failed' ? ` (needs fixing${d.reason ? `: ${d.reason}` : ''})` : ''}`);
-    return `Dear ${s.full_name},\nThis is ASTRON (Hangeul Bangladesh). Please upload these documents in your student portal (${import.meta.env.VITE_OFFICE_URL || window.location.origin}):\n${lines.join('\n')}\n\nপ্রিয় ${s.full_name},\nঅনুগ্রহ করে আপনার স্টুডেন্ট পোর্টালে উপরের ডকুমেন্টগুলো আপলোড করুন। কোনো প্রশ্ন থাকলে আমাদের জানান। ধন্যবাদ।`;
+    return `Dear ${s.full_name},\nThis is ASTRON (Hangeul Bangladesh). Please upload these documents in your student portal (${publicUrl}):\n${lines.join('\n')}\n\nপ্রিয় ${s.full_name},\nঅনুগ্রহ করে আপনার স্টুডেন্ট পোর্টালে উপরের ডকুমেন্টগুলো আপলোড করুন। কোনো প্রশ্ন থাকলে আমাদের জানান। ধন্যবাদ।`;
   };
   const record = () => act(() => db.from('notes').insert({ agency_id: s.agency_id, student_id: s.id, body: `Reminder sent to the student for: ${ask.map(docName).join(', ')}` }), 'Reminder saved in Notes.');
   return (

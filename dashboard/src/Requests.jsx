@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Copy } from 'lucide-react';
-import { db, say } from './lib.js';
+import { db, say, publicUrl } from './lib.js';
 import { changed } from './Notify.jsx';
 
 export const PROGRAMS = ["Master's Degree", "Bachelor's Degree", 'KLP', 'EAP', 'PhD Program'];
@@ -49,7 +49,7 @@ export default function Requests({ me }) {
     const stat = (id) => { const mine = (rows || []).filter((r) => r.program === p && r.consultant_id === id && !r.repeat_of); return [mine.length, Math.max(0, ...mine.map((r) => +new Date(r.assigned_at || r.created_at)))]; };
     return [...list].sort((a, b) => stat(a.id)[0] - stat(b.id)[0] || stat(a.id)[1] - stat(b.id)[1])[0];
   };
-  const formLink = `${window.location.origin}/#/apply`;
+  const formLink = `${publicUrl}/#/apply`;
 
   if (!rows) return <p className="text-sm text-slate-500">{msg?.text || 'Loading…'}</p>;
   return (

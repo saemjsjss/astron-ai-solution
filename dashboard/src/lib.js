@@ -5,6 +5,8 @@ import { STAGES, FLAGS, NEXT } from '@shared/stages.js';
 // The database is reached through this app's own address (/sb), so it works on this PC and on office phones alike.
 export const db = createClient(import.meta.env.VITE_SUPABASE_URL || `${window.location.origin}/sb`, import.meta.env.VITE_SUPABASE_ANON_KEY);
 export { STAGES, FLAGS, NEXT };
+// The address students and staff can open from anywhere (Tailscale Funnel); this PC's office address when it is not set up.
+export const publicUrl = import.meta.env.VITE_PUBLIC_URL || window.location.origin;
 
 export const stageName = (k) => (k === 'completed' ? 'Completed' : STAGES.find((s) => s.key === k)?.name ?? k);
 export const stageOrder = (k) => (k === 'completed' ? 11 : STAGES.find((s) => s.key === k)?.order ?? 0);
