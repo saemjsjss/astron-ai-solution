@@ -1,7 +1,7 @@
 # Starts ASTRON with no window and keeps it running: Docker Desktop, the local database, then the app on
 # port 5180. If the app stops, it starts again after 10 seconds. Run by the "ASTRON dashboard" task at sign-in,
 # and every 5 minutes after that in case this script itself was stopped (Windows skips it while it is running).
-# Log: C:\ALL AI\ASTRON\private\astron-log.txt
+# Log: C:\ALL AI\ASTRON\private\astron-log.txt (console signals it ignored: astron-signals.txt)
 $ErrorActionPreference = 'Continue'
 $repo = Split-Path (Split-Path $PSScriptRoot)
 $log = 'C:\ALL AI\ASTRON\private\astron-log.txt'
@@ -9,8 +9,29 @@ function Write-Log($t) { Add-Content -Path $log -Value ("{0:yyyy-MM-dd HH:mm:ss}
 Set-Location $repo
 # Ignore Ctrl+C (this script and everything it starts). A stray Ctrl+C once stopped the app and left npm's
 # "Terminate batch job (Y/N)?" waiting forever, so nothing restarted it.
-Add-Type -Namespace Astron -Name Console -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool SetConsoleCtrlHandler(IntPtr h, bool add);'
-[Astron.Console]::SetConsoleCtrlHandler([IntPtr]::Zero, $true) | Out-Null
+# Ctrl+Break also arrived after a PC restart (exit 0xC000013A), so a handler takes every console signal,
+# writes which one came to the log, and keeps the script running. The app (node) may still stop on one;
+# the loop below starts it again.
+Add-Type -TypeDefinition @'
+using System; using System.IO; using System.Runtime.InteropServices;
+public static class AstronSignals {
+  delegate bool Handler(uint type);
+  [DllImport("kernel32.dll")] static extern bool SetConsoleCtrlHandler(Handler h, bool add);
+  [DllImport("kernel32.dll", EntryPoint = "SetConsoleCtrlHandler")] static extern bool IgnoreCtrlC(IntPtr h, bool add);
+  static Handler keep; static string log;
+  public static void Install(string logFile) {
+    log = logFile; IgnoreCtrlC(IntPtr.Zero, true);
+    keep = On; SetConsoleCtrlHandler(keep, true);
+  }
+  static bool On(uint type) {
+    string[] names = { "Ctrl+C", "Ctrl+Break", "window close", "", "", "sign-out", "shutdown" };
+    try { File.AppendAllText(log, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  Got console signal: " + (type < names.Length ? names[type] : type.ToString()) + " (ignored)\r\n"); } catch { }
+    return type == 0 || type == 1;   // ignore Ctrl+C and Ctrl+Break; Windows ends us anyway on close/sign-out/shutdown
+  }
+}
+'@
+# Its own file: while the app runs, the app's output holds the main log open.
+[AstronSignals]::Install((Join-Path (Split-Path $log) 'astron-signals.txt'))
 Write-Log 'Starting ASTRON'
 
 # 1. Docker Desktop (the database runs inside it)
