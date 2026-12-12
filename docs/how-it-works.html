@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How ASTRON works</title>
+<meta name="claude:search" content="A one-page explainer with five hand-drawn diagrams of how the ASTRON student-agency system works: the office PC that runs it, how it differs from the public sales website, how one sign-in page sends students and staff to different screens, how the database tables link to each student file, and the checks the database runs on every request. Deep green opening band, white sections below. Contains no student data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a17);--ink:light-dark(#10201c,#e8efe9);--card:light-dark(#f2f7f3,#13241f);--acc:light-dark(#00463c,#e6f5c8);--accbg:light-dark(#e6f5c8,#1e3b33);--warn:#ff6f59;--line:light-dark(#d5e0da,#29403a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:24px}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0 0 14px}
+h1{font-size:clamp(36px,6vw,52px)}
+h2{font-size:clamp(26px,3.6vw,34px)}
+p{margin:0 0 14px;max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.hero{background:#00463c;color:#fff;--card:rgba(255,255,255,.07);--acc:#e6f5c8;--accbg:rgba(230,245,200,.18);padding:48px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.hero p{font-size:18px;color:#e6f5c8}
+.hero ul{margin:0;padding-left:18px;color:#fff}
+.hero li{margin:6px 0}
+nav{border-bottom:1px solid var(--line);background:var(--bg)}
+nav .scroll{display:flex;gap:6px;padding:10px 20px;max-width:1240px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 14px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
+.scroll{overflow-x:auto}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+section .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px;align-items:start}
+figure{margin:0}
+figcaption{font-size:14px;opacity:.8;margin-top:10px;max-width:70ch}
+.d{width:100%;height:auto;display:block}
+.d rect{fill:var(--card);stroke:currentColor;stroke-opacity:.45;stroke-width:1}
+.d .k rect{fill:var(--accbg);stroke:var(--acc);stroke-opacity:1;stroke-width:1.5}
+.d .o rect{fill:none;stroke-dasharray:4 4}
+.d text{fill:currentColor;font:600 13px Inter,sans-serif;text-anchor:middle;dominant-baseline:central}
+.d text.s{font-weight:400;font-size:11.5px;opacity:.8}
+.d text.l{font-weight:400;font-size:11.5px;text-anchor:start;opacity:.85}
+.d line,.d path{stroke:currentColor;stroke-width:1.2;fill:none;stroke-opacity:.8}
+.d .dash{stroke-dasharray:4 4}
+.d .wall{stroke:var(--warn);stroke-width:1.6;stroke-dasharray:6 5;stroke-opacity:1}
+.d text.w{fill:var(--warn);font-size:12px}
+.key{font-weight:600;color:var(--acc)}
+footer{padding:28px 0 40px;font-size:14px;opacity:.75}
+@media(max-width:860px){.hero .wrap,section .wrap{grid-template-columns:minmax(0,1fr);gap:20px}.hero{padding-top:32px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>How ASTRON works</h1>
+      <p>One office PC runs everything. Students, staff and the owner all come in through the same security gate, and the database itself decides what each person may see.</p>
+      <ul>
+        <li>Students sign in from home over a public link.</li>
+        <li>Staff sign in over the office Wi-Fi.</li>
+        <li>The PC starts ASTRON by itself when it is switched on.</li>
+        <li>GitHub keeps the code; the student data never leaves the office.</li>
+      </ul>
+    </div>
+    <figure>
+      <svg class="d" viewBox="0 0 680 656" role="img" aria-label="Students, staff and the owner reach the office PC through a public link or the office Wi-Fi; a security gate sits in front of the database, sign-in and file storage; code is on GitHub and data in local backups.">
+        <defs><marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" stroke="currentColor" stroke-width="1.5"/></marker></defs>
+        <g><rect x="60" y="40" width="180" height="56" rx="8"/><text x="150" y="60">Students</text><text class="s" x="150" y="78">At home, on phones</text></g>
+        <g><rect x="250" y="40" width="180" height="56" rx="8"/><text x="340" y="60">Staff</text><text class="s" x="340" y="78">Consultants, accounts</text></g>
+        <g><rect x="440" y="40" width="180" height="56" rx="8"/><text x="530" y="60">Owner</text><text class="s" x="530" y="78">Sees everything</text></g>
+        <line x1="150" y1="96" x2="150" y2="138" marker-end="url(#m1)"/>
+        <path d="M340 96 L340 117 L420 117 L420 138" marker-end="url(#m1)"/>
+        <line x1="530" y1="96" x2="530" y2="138" marker-end="url(#m1)"/>
+        <g><rect x="60" y="140" width="240" height="56" rx="8"/><text x="180" y="160">Tailscale Funnel</text><text class="s" x="180" y="178">Public https link</text></g>
+        <g><rect x="380" y="140" width="240" height="56" rx="8"/><text x="500" y="160">Office Wi-Fi</text><text class="s" x="500" y="178">Local office address</text></g>
+        <g class="o"><rect x="40" y="230" width="600" height="290" rx="20"/></g>
+        <text x="340" y="252">Office PC</text><text class="s" x="340" y="270">Starts itself when switched on</text>
+        <path d="M180 196 L180 318 L198 318" marker-end="url(#m1)"/>
+        <path d="M500 196 L500 318 L482 318" marker-end="url(#m1)"/>
+        <g class="k"><rect x="200" y="290" width="280" height="56" rx="8"/><text x="340" y="310">Security gate (the app)</text><text class="s" x="340" y="328">Blocks admin, limits logins</text></g>
+        <line x1="340" y1="346" x2="340" y2="378" marker-end="url(#m1)"/>
+        <g class="o"><rect x="75" y="380" width="530" height="116" rx="12"/></g>
+        <text class="s" x="340" y="400">Supabase, running in Docker</text>
+        <g><rect x="95" y="420" width="150" height="56" rx="8"/><text x="170" y="440">Database</text><text class="s" x="170" y="458">Students, payments</text></g>
+        <g><rect x="265" y="420" width="150" height="56" rx="8"/><text x="340" y="440">Sign-in</text><text class="s" x="340" y="458">Logins, invites</text></g>
+        <g><rect x="435" y="420" width="150" height="56" rx="8"/><text x="510" y="440">File storage</text><text class="s" x="510" y="458">Student documents</text></g>
+        <line class="dash" x1="180" y1="520" x2="180" y2="558" marker-end="url(#m1)"/>
+        <line class="dash" x1="500" y1="520" x2="500" y2="558" marker-end="url(#m1)"/>
+        <g><rect x="60" y="560" width="240" height="56" rx="8"/><text x="180" y="580">GitHub (private)</text><text class="s" x="180" y="598">Code only, no student data</text></g>
+        <g><rect x="380" y="560" width="240" height="56" rx="8"/><text x="500" y="580">Local backups</text><text class="s" x="500" y="598">Copies of the real data</text></g>
+      </svg>
+    </figure>
+  </div>
+</header>
+
+<nav><div class="scroll">
+  <a href="#website">Website vs ASTRON</a>
+  <a href="#portal">Who sees which screen</a>
+  <a href="#tables">Database tables</a>
+  <a href="#checks">Checks on every request</a>
+</div></nav>
+
+<section id="website"><div class="wrap">
+  <div>
+    <h2>The public website is a separate thing</h2>
+    <p>The sales website sells ASTRON to other agencies. It is published by Vercel, has no backend and holds no student data; its demo form only opens WhatsApp.</p>
+    <p>ASTRON gets its student data from the Hangeul portal, <span class="key">one way only</span>: the portal is read, never changed.</p>
+  </div>
+  <figure>
+    <svg class="d" viewBox="0 0 680 436" role="img" aria-label="Left of a dashed wall: the Hangeul portal is read by import tools that load ASTRON, which an auto-start script builds from the GitHub dashboard branch. Right of the wall: GitHub main publishes through Vercel to the sales website, whose demo form opens WhatsApp.">
+      <defs><marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" stroke="currentColor" stroke-width="1.5"/></marker></defs>
+      <g><rect x="40" y="40" width="180" height="56" rx="8"/><text x="130" y="60">Hangeul portal</text><text class="s" x="130" y="78">The source</text></g>
+      <g><rect x="40" y="140" width="180" height="56" rx="8"/><text x="130" y="160">Import tools</text><text class="s" x="130" y="178">Copy, check, load</text></g>
+      <g><rect x="250" y="40" width="180" height="56" rx="8"/><text x="340" y="60">GitHub: dashboard</text><text class="s" x="340" y="78">Branch with the code</text></g>
+      <g><rect x="250" y="140" width="180" height="56" rx="8"/><text x="340" y="160">Auto-start script</text><text class="s" x="340" y="178">On the office PC</text></g>
+      <line x1="130" y1="96" x2="130" y2="138" marker-end="url(#m2)"/><text class="l" x="138" y="117">read only</text>
+      <line x1="340" y1="96" x2="340" y2="138" marker-end="url(#m2)"/><text class="l" x="348" y="117">code</text>
+      <line x1="130" y1="196" x2="130" y2="238" marker-end="url(#m2)"/><text class="l" x="138" y="217">loads</text>
+      <line x1="340" y1="196" x2="340" y2="238" marker-end="url(#m2)"/><text class="l" x="348" y="217">builds, runs</text>
+      <g class="k"><rect x="40" y="240" width="390" height="56" rx="8"/><text x="235" y="260">ASTRON on the office PC</text><text class="s" x="235" y="278">Database, student portal, staff dashboard</text></g>
+      <line class="wall" x1="445" y1="30" x2="445" y2="406"/>
+      <text class="w" x="235" y="340">No link between the two sides</text>
+      <g><rect x="460" y="40" width="180" height="56" rx="8"/><text x="550" y="60">GitHub: main</text><text class="s" x="550" y="78">Website code</text></g>
+      <g><rect x="460" y="140" width="180" height="56" rx="8"/><text x="550" y="160">Vercel</text><text class="s" x="550" y="178">Hosts the site</text></g>
+      <g><rect x="460" y="240" width="180" height="56" rx="8"/><text x="550" y="260">Sales website</text><text class="s" x="550" y="278">Sells ASTRON to agencies</text></g>
+      <g><rect x="460" y="340" width="180" height="56" rx="8"/><text x="550" y="360">WhatsApp</text><text class="s" x="550" y="378">Visitor presses Send</text></g>
+      <line x1="550" y1="96" x2="550" y2="138" marker-end="url(#m2)"/><text class="l" x="558" y="117">on push</text>
+      <line x1="550" y1="196" x2="550" y2="238" marker-end="url(#m2)"/><text class="l" x="558" y="217">publishes</text>
+      <line x1="550" y1="296" x2="550" y2="338" marker-end="url(#m2)"/><text class="l" x="558" y="317">demo form</text>
+    </svg>
+    <figcaption>Changing the website never touches ASTRON, and ASTRON's data never reaches the website.</figcaption>
+  </figure>
+</div></section>
+
+<section id="portal"><div class="wrap">
+  <div>
+    <h2>One address, and the login decides the screen</h2>
+    <p>Everyone opens the same ASTRON address. Without a login a visitor only gets the apply form. A student login opens the phone-friendly student portal in English or Bangla. A staff login opens the dashboard.</p>
+    <p>Requests from the apply form are handed out to consultants in fair turns; opening one creates a new student file.</p>
+  </div>
+  <figure>
+    <svg class="d" viewBox="0 0 680 436" role="img" aria-label="The ASTRON address branches three ways: no login goes to the apply form and request inbox, a student login to the student portal, a staff login to the staff dashboard; all three use one database whose rules decide access.">
+      <defs><marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" stroke="currentColor" stroke-width="1.5"/></marker></defs>
+      <g><rect x="230" y="40" width="220" height="56" rx="8"/><text x="340" y="60">ASTRON address</text><text class="s" x="340" y="78">Office or public link</text></g>
+      <path d="M340 96 L340 117 L130 117 L130 138" marker-end="url(#m3)"/>
+      <line x1="340" y1="96" x2="340" y2="138" marker-end="url(#m3)"/>
+      <path d="M340 96 L340 117 L550 117 L550 138" marker-end="url(#m3)"/>
+      <g><rect x="40" y="140" width="180" height="56" rx="8"/><text x="130" y="160">No login</text><text class="s" x="130" y="178">Apply form only</text></g>
+      <g><rect x="250" y="140" width="180" height="56" rx="8"/><text x="340" y="160">Student login</text><text class="s" x="340" y="178">Invite link, own password</text></g>
+      <g><rect x="460" y="140" width="180" height="56" rx="8"/><text x="550" y="160">Staff login</text><text class="s" x="550" y="178">Owner, consultants</text></g>
+      <line x1="130" y1="196" x2="130" y2="238" marker-end="url(#m3)"/>
+      <line x1="340" y1="196" x2="340" y2="238" marker-end="url(#m3)"/>
+      <line x1="550" y1="196" x2="550" y2="238" marker-end="url(#m3)"/>
+      <g><rect x="40" y="240" width="180" height="56" rx="8"/><text x="130" y="260">Request inbox</text><text class="s" x="130" y="278">Fair turns to consultants</text></g>
+      <g><rect x="250" y="240" width="180" height="56" rx="8"/><text x="340" y="260">Student portal</text><text class="s" x="340" y="278">Own file, uploads</text></g>
+      <g><rect x="460" y="240" width="180" height="56" rx="8"/><text x="550" y="260">Staff dashboard</text><text class="s" x="550" y="278">Students, review, payments</text></g>
+      <line x1="130" y1="296" x2="130" y2="338" marker-end="url(#m3)"/>
+      <line x1="340" y1="296" x2="340" y2="338" marker-end="url(#m3)"/>
+      <line x1="550" y1="296" x2="550" y2="338" marker-end="url(#m3)"/>
+      <g class="k"><rect x="40" y="340" width="600" height="56" rx="8"/><text x="340" y="360">One database</text><text class="s" x="340" y="378">Its rules decide who sees and changes what</text></g>
+    </svg>
+    <figcaption>A consultant sees their own students, accounts staff see payments only, the owner sees everything.</figcaption>
+  </figure>
+</div></section>
+
+<section id="tables"><div class="wrap">
+  <div>
+    <h2>Everything hangs off the student file</h2>
+    <p>Each student has one file. Documents, payments, university applications, the visa case, stage history, files sent to them, deadlines, notes and checklist items all point back to it.</p>
+    <p>The scans themselves sit in a private file store; the documents table only says whose file it is and whether it is approved. A separate <span class="key">activity log</span> records every change with the old and new value.</p>
+  </div>
+  <figure>
+    <svg class="d" viewBox="0 0 760 480" role="img" aria-label="The student file sits in the middle. Logins belong to staff or students; staff are consultants for students; requests become students. Each student has documents, payments, applications, a visa case, stage history, sent files, deadlines, notes and flags, and checklist items. Documents keep scans in file storage, applications point to universities, and the activity log records every change.">
+      <defs><marker id="m4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" stroke="currentColor" stroke-width="1.5"/></marker></defs>
+      <g><rect x="40" y="30" width="160" height="56" rx="8"/><text x="120" y="50">Logins</text><text class="s" x="120" y="68">Email and password</text></g>
+      <g><rect x="300" y="30" width="160" height="56" rx="8"/><text x="380" y="50">Staff</text><text class="s" x="380" y="68">Role decides access</text></g>
+      <g><rect x="560" y="30" width="160" height="56" rx="8"/><text x="640" y="50">Requests</text><text class="s" x="640" y="68">From the apply form</text></g>
+      <line x1="200" y1="58" x2="298" y2="58" marker-end="url(#m4)"/><text class="l" x="236" y="48">is a</text>
+      <line x1="460" y1="58" x2="558" y2="58" marker-end="url(#m4)"/><text class="l" x="494" y="48">takes</text>
+      <line x1="150" y1="86" x2="300" y2="190" marker-end="url(#m4)"/><text class="l" x="232" y="124">or is a</text>
+      <line x1="380" y1="86" x2="380" y2="178" marker-end="url(#m4)"/><text class="l" x="388" y="132">consultant for</text>
+      <path d="M600 86 L600 118 L440 118 L440 178" marker-end="url(#m4)"/><text class="l" x="608" y="104">becomes</text>
+      <g class="k"><rect x="300" y="180" width="160" height="64" rx="8"/><text x="380" y="202">Student file</text><text class="s" x="380" y="222">One per student</text></g>
+      <g><rect x="40" y="150" width="150" height="48" rx="8"/><text x="115" y="174">Sent files</text></g>
+      <g><rect x="40" y="214" width="150" height="48" rx="8"/><text x="115" y="238">Deadlines</text></g>
+      <g><rect x="600" y="150" width="140" height="48" rx="8"/><text x="670" y="174">Notes and flags</text></g>
+      <g><rect x="600" y="214" width="140" height="48" rx="8"/><text x="670" y="238">Checklist</text></g>
+      <line x1="300" y1="200" x2="192" y2="176" marker-end="url(#m4)"/>
+      <line x1="300" y1="228" x2="192" y2="238" marker-end="url(#m4)"/>
+      <line x1="460" y1="200" x2="598" y2="176" marker-end="url(#m4)"/>
+      <line x1="460" y1="228" x2="598" y2="238" marker-end="url(#m4)"/>
+      <line x1="380" y1="244" x2="380" y2="290"/><text class="l" x="388" y="268">each student has many</text>
+      <line x1="104" y1="290" x2="672" y2="290"/>
+      <line x1="104" y1="290" x2="104" y2="328" marker-end="url(#m4)"/>
+      <line x1="246" y1="290" x2="246" y2="328" marker-end="url(#m4)"/>
+      <line x1="388" y1="290" x2="388" y2="328" marker-end="url(#m4)"/>
+      <line x1="530" y1="290" x2="530" y2="328" marker-end="url(#m4)"/>
+      <line x1="672" y1="290" x2="672" y2="328" marker-end="url(#m4)"/>
+      <g><rect x="40" y="330" width="128" height="48" rx="8"/><text x="104" y="354">Documents</text></g>
+      <g><rect x="182" y="330" width="128" height="48" rx="8"/><text x="246" y="354">Payments</text></g>
+      <g><rect x="324" y="330" width="128" height="48" rx="8"/><text x="388" y="354">Applications</text></g>
+      <g><rect x="466" y="330" width="128" height="48" rx="8"/><text x="530" y="354">Visa case</text></g>
+      <g><rect x="608" y="330" width="128" height="48" rx="8"/><text x="672" y="354">Stage history</text></g>
+      <line x1="104" y1="378" x2="104" y2="408" marker-end="url(#m4)"/><text class="l" x="112" y="393">scan kept in</text>
+      <line x1="388" y1="378" x2="388" y2="408" marker-end="url(#m4)"/><text class="l" x="396" y="393">to</text>
+      <g><rect x="40" y="410" width="160" height="48" rx="8"/><text x="120" y="434">File storage</text></g>
+      <g><rect x="324" y="410" width="128" height="48" rx="8"/><text x="388" y="434">Universities</text></g>
+      <g class="o"><rect x="520" y="410" width="216" height="48" rx="8"/></g>
+      <text x="628" y="426">Activity log</text><text class="s" x="628" y="443">Every change, old and new</text>
+    </svg>
+    <figcaption>21 tables in all; the smaller ones (admission windows, request rotation, import runs, view log) are left out here.</figcaption>
+  </figure>
+</div></section>
+
+<section id="checks"><div class="wrap">
+  <div>
+    <h2>The database checks every request itself</h2>
+    <p>The rules live inside the database, not only in the screens, so nobody can get around them by skipping the app.</p>
+    <p>Example: an invented test student, Dummy 3, uploads a passport scan from a phone.</p>
+  </div>
+  <figure>
+    <svg class="d" viewBox="0 0 680 496" role="img" aria-label="Five steps for every request: it arrives with a login, the database works out who is asking, row rules limit the rows, checks block wrong changes, and the activity log records it. In the example the student may only add to their own file, the upload is set to being checked, and the change is logged.">
+      <defs><marker id="m5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" stroke="currentColor" stroke-width="1.5"/></marker></defs>
+      <g><rect x="40" y="40" width="280" height="56" rx="8"/><text x="180" y="60">Request arrives</text><text class="s" x="180" y="78">Carries the person's login</text></g>
+      <g><rect x="40" y="130" width="280" height="56" rx="8"/><text x="180" y="150">Who is asking?</text><text class="s" x="180" y="168">Staff role, or which student</text></g>
+      <g class="k"><rect x="40" y="220" width="280" height="56" rx="8"/><text x="180" y="240">Row rules</text><text class="s" x="180" y="258">Only rows they may touch</text></g>
+      <g><rect x="40" y="310" width="280" height="56" rx="8"/><text x="180" y="330">Checks</text><text class="s" x="180" y="348">Block wrong changes</text></g>
+      <g><rect x="40" y="400" width="280" height="56" rx="8"/><text x="180" y="420">Activity log</text><text class="s" x="180" y="438">Who changed what, and when</text></g>
+      <line x1="180" y1="96" x2="180" y2="128" marker-end="url(#m5)"/>
+      <line x1="180" y1="186" x2="180" y2="218" marker-end="url(#m5)"/>
+      <line x1="180" y1="276" x2="180" y2="308" marker-end="url(#m5)"/>
+      <line x1="180" y1="366" x2="180" y2="398" marker-end="url(#m5)"/>
+      <line class="dash" x1="320" y1="68" x2="360" y2="68"/>
+      <line class="dash" x1="320" y1="158" x2="360" y2="158"/>
+      <line class="dash" x1="320" y1="248" x2="360" y2="248"/>
+      <line class="dash" x1="320" y1="338" x2="360" y2="338"/>
+      <line class="dash" x1="320" y1="428" x2="360" y2="428"/>
+      <g class="o"><rect x="360" y="40" width="280" height="56" rx="8"/></g><text x="500" y="60">Dummy 3 uploads</text><text class="s" x="500" y="78">Passport scan from a phone</text>
+      <g class="o"><rect x="360" y="130" width="280" height="56" rx="8"/></g><text x="500" y="150">A student</text><text class="s" x="500" y="168">Login linked to own file</text>
+      <g class="o"><rect x="360" y="220" width="280" height="56" rx="8"/></g><text x="500" y="240">Allowed</text><text class="s" x="500" y="258">Only into their own file</text>
+      <g class="o"><rect x="360" y="310" width="280" height="56" rx="8"/></g><text x="500" y="330">Set to "being checked"</text><text class="s" x="500" y="348">Students can't approve</text>
+      <g class="o"><rect x="360" y="400" width="280" height="56" rx="8"/></g><text x="500" y="420">Logged</text><text class="s" x="500" y="438">From the portal, with time</text>
+    </svg>
+    <figcaption>Other checks: stages only move in order, and only the owner can reassign a request or give a deadline to someone else.</figcaption>
+  </figure>
+</div></section>
+
+<footer><div class="wrap">Diagrams only. No student data appears on this page; Dummy 3 is an invented test student.</div></footer>
+</body>
+</html>
